@@ -8,7 +8,7 @@ PAPER_FILES = {
     'index.html', 'service-config.json',
     'add/index.html', 'add/legacy.html', 'add/favicon.svg', 'add/classification.mjs',
     'add/keywords.mjs', 'add/keyword-vocabulary.json', 'add/paper-library-web.xpi',
-    'add/updates.json', 'add/assets/app.js', 'add/assets/app.css',
+    'add/assets/lakeside.webp', 'add/updates.json', 'add/assets/app.js', 'add/assets/app.css',
     'add/integrations/zotero.mjs', 'add/pdfjs/legacy/pdf.mjs', 'add/pdfjs/legacy/pdf.worker.mjs',
     'reader/index.html', 'reader/reader.js', 'reader/reader.css', 'reader/reading-text.js', 'reader/cloud-translation.js',
     'reader/account-client.js', 'reader/library-accounts.js', 'reader/owner-session.js', 'reader/web-projection.js',
@@ -18,7 +18,7 @@ PAPER_FILES = {
 def public_paper_asset(path):
     return path in PAPER_FILES or path.startswith('reader/assets/vendor/')
 
-EXCLUDED = {'.git', '.github', 'tools', '.paper-inbox', '.paper-results', '_site',
+EXCLUDED = {'.playwright-cli', '.git', '.github', 'tools', '.paper-inbox', '.paper-results', '_site',
             '__pycache__', '.paper-library-private', '.gitignore', '.gitattributes', 'README.md'}
 
 

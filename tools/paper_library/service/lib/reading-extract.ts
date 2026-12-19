@@ -186,7 +186,7 @@ export function extractDocx(data:Uint8Array){
    if(wordName(part)==='t')text+=part.textContent||'';
    if(wordName(part)==='br')text+='\n';
    if(wordName(part)==='tab')text+='\t';
-   if(wordName(part)==='pStyle'&&/^heading/i.test(part.getAttribute('w:val')||''))kind='heading';
+   if(wordName(part)==='pStyle'&&/^(heading|title$)/i.test(part.getAttribute('w:val')||''))kind='heading';
   }
   if(text.trim())blocks.push({kind,text:text.trim()});
  }
@@ -195,5 +195,6 @@ export function extractDocx(data:Uint8Array){
   const properties=new DOMParser().parseFromString(decoder.decode(files['docProps/core.xml']),'text/xml');
   title=[...properties.querySelectorAll('*')].find(node=>wordName(node)==='title')?.textContent?.trim()||'';
  }
+ if(!title&&blocks[0]?.kind==='heading')title=blocks[0].text;
  return {title:title.slice(0,500),blocks:validateBlocks(blocks)};
 }

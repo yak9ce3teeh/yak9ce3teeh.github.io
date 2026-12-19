@@ -48,5 +48,5 @@ export default {async fetch(request:Request){
  }catch(error){response=error instanceof AccountError?json({error:error.message},error.status):json({error:'Service unavailable'},500);}
  const out=new Response(response.body,response);out.headers.delete('Access-Control-Allow-Origin');
  if(origin)out.headers.set('Access-Control-Allow-Origin',origin);
- out.headers.set('Cache-Control','private, no-store');out.headers.set('Vary','Origin, Authorization');out.headers.set('Access-Control-Allow-Methods','GET,POST,PATCH,OPTIONS');out.headers.set('Access-Control-Allow-Headers','Authorization,Content-Type,Range');return out;
+ out.headers.set('Cache-Control','private, no-store');out.headers.set('Vary','Origin, Authorization');out.headers.set('Access-Control-Allow-Methods','GET,POST,PATCH,OPTIONS');out.headers.set('Access-Control-Allow-Headers','Authorization,Content-Type,Range,X-Library-Metadata');return out;
 }};

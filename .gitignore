@@ -19,3 +19,5 @@ Thumbs.db
 /papers/add/pdfjs/pdf.worker.mjs
 
 __pycache__/
+
+.playwright-cli/

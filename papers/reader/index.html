@@ -6,7 +6,7 @@
 <title>Paper Library Reader</title>
 <script>if(location.protocol==='file:')location.replace('https://yak9ce3teeh.github.io/papers/reader/'+location.search);</script>
 <link rel="stylesheet" href="./assets/vendor/pdfjs/web/pdf_viewer.css">
-<link rel="stylesheet" href="./reader.css?v=web-projection-1">
+<link rel="stylesheet" href="./reader.css?v=lakeside-3">
 <script type="importmap">
 {"imports":{"pdfjs-dist/build/pdf.mjs":"./assets/vendor/pdfjs/legacy/build/pdf.mjs?v=20261104-pdf-compat-1"}}
 </script>
@@ -15,18 +15,18 @@
 <a class="skip" href="#notesPane">Skip to notes</a>
 <header class="topbar">
   <div class="title-wrap">
-    <a class="back" id="backLink" href="../index.html" aria-label="Back to paper library">&larr; Library</a>
+    <a class="back" id="backLink" href="../" aria-label="Back to paper library"><svg viewBox="0 0 40 32" width="27" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true"><path d="M3 12Q9 2 19 10T37 8M3 23Q9 13 19 21T37 19"/></svg> Library</a>
     <h1 id="paperTitle" class="paper-title">Loading paper&hellip;</h1>
   </div>
   <div class="top-actions">
     <button class="btn" id="btnUndoDelete" type="button" disabled>Undo local deletion</button>
     <a class="btn" id="pdfDirect" href="#" target="_blank" rel="noopener" aria-label="Open PDF file directly">Open PDF</a>
-    <button class="btn" id="btnSettings" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">Settings / Connect</button>
+    <button class="btn" id="btnSettings" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">Settings</button>
   </div>
 </header>
 
 <div class="statusbar" role="status" aria-live="polite">
-  <span class="chip" id="stateChip" data-state="snapshot">Published snapshot</span>
+  <span class="chip" id="stateChip" data-state="snapshot">Loading…</span>
   <span class="chip" id="zoteroChip" data-state="off">Zotero: not connected</span>
   <span class="chip" id="translationChip" data-state="off">Translation: unknown</span>
   <span class="status-msg" id="statusMsg"></span>
@@ -75,9 +75,9 @@
 
   <aside class="notes-pane" id="notesPane" aria-label="Notes and annotations">
     <div class="pane-tabs" role="tablist" aria-label="Side panel">
-      <button role="tab" id="tabAnno" class="pane-tab active" aria-selected="true" aria-controls="annoPanel" type="button">Annotations <span class="count" id="annoCount">0</span></button>
-      <button role="tab" id="tabNotes" class="pane-tab" aria-selected="false" aria-controls="notesPanel" type="button">Notes <span class="count" id="noteCount">0</span></button>
-      <button role="tab" id="tabTrans" class="pane-tab" aria-selected="false" aria-controls="transPanel" type="button">Translation</button>
+      <button role="tab" disabled id="tabAnno" class="pane-tab active" aria-selected="true" aria-controls="annoPanel" type="button">Annotations <span class="count" id="annoCount">0</span></button>
+      <button role="tab" disabled id="tabNotes" class="pane-tab" aria-selected="false" aria-controls="notesPanel" type="button">Notes <span class="count" id="noteCount">0</span></button>
+      <button role="tab" disabled id="tabTrans" class="pane-tab" aria-selected="false" aria-controls="transPanel" type="button">Translation</button>
     </div>
 
     <div class="pane-body" id="annoPanel" role="tabpanel" aria-labelledby="tabAnno">
@@ -92,7 +92,7 @@
 
     <div class="pane-body" id="notesPanel" role="tabpanel" aria-labelledby="tabNotes" hidden>
       <div class="pane-head">
-        <button class="btn small primary" id="btnNewNote" type="button">New note</button>
+        <button class="btn small primary" id="btnNewNote" disabled type="button">New note</button>
         <span class="hint" id="noteSaveState" aria-live="polite">Saved</span>
       </div>
       <div class="note-editor">
@@ -117,16 +117,16 @@
           <button class="btn small danger" id="btnDeleteNote" type="button">Delete note</button>
         </div>
       </div>
-      <div class="pane-head sub"><span class="hint">Existing notes from the published snapshot are shown below and open by default.</span></div>
+      <div class="pane-head sub"><span class="hint">Notes on this device</span></div>
       <div class="anno-list" id="noteList"></div>
     </div>
 
     <div class="pane-body" id="transPanel" role="tabpanel" aria-labelledby="tabTrans" hidden>
       <div class="pane-head">
-        <span class="hint">Translate with DeepSeek in the cloud. The connection is shared by all papers. Zotero is optional. Text is sent only when you press Translate.</span>
+        <span class="hint">DeepSeek receives the selected text only when you press Translate.</span>
       </div>
       <div class="trans-block">
-        <p class="hint" id="transSetupStatus" role="status">Connect cloud translation once for all papers. Your DeepSeek API key stays encrypted on the server.</p>
+        <p class="hint" id="transSetupStatus" role="status">Checking translation access…</p>
         <button class="btn small" id="btnTranslationSetup" type="button">Connect cloud translation</button>
         <label class="sr-only" for="transSource">Text to translate</label>
         <textarea id="transSource" rows="4" class="trans-text" maxlength="4000" placeholder="Select text in the PDF, then press Translate selection" aria-label="Source text"></textarea>
@@ -144,10 +144,10 @@
 <dialog id="settingsDialog" class="dialog" aria-label="Library connection">
   <form method="dialog" class="dialog-inner">
     <h2>Library connection</h2>
-    <p class="hint">One connection for every paper and tab on this site, in this browser. Keep Zotero open. Sessions refresh automatically; Disconnect applies to all papers.</p>
-    <p>DeepSeek translation uses your Paper Library login.</p><div class="dialog-actions"><button class="btn primary" type="button" id="btnLibraryConnect">Connect Zotero</button><button type="button" class="btn" id="btnDisconnect">Disconnect</button><a class="btn" href="../add/#connections">Library settings</a></div>
+    <p class="hint" data-zotero-settings>Keep Zotero open to sync. Its connection is shared by papers in this browser.</p>
+    <p>Cloud translation is available to the site owner.</p><div class="dialog-actions"><button class="btn primary" type="button" id="btnLibraryConnect">Connect Zotero</button><button type="button" class="btn" id="btnDisconnect">Disconnect</button><a class="btn" href="../add/#connections">Library settings</a></div>
     <p class="hint" id="connectStatus" aria-live="polite"></p>
-    <p class="hint">Paper Library Web 1.2.0 or later synchronizes notes and annotations with local Zotero. Translation has its own cloud connection and sends only the passage you choose when you click Translate.</p>
+    <p class="hint" data-zotero-settings>Paper Library Web 1.2.0 or later synchronizes notes and annotations with local Zotero. Translation has its own cloud connection and sends only the passage you choose when you click Translate.</p>
     <details data-zotero-settings><summary>Legacy local reader connection</summary>
     <fieldset>
       <legend>Local companion</legend>
@@ -162,7 +162,7 @@
       </div>
     </fieldset>
     </details>
-    <fieldset>
+    <fieldset data-zotero-settings>
       <legend>Zotero</legend>
       <div class="dialog-actions">
         <button type="button" class="btn" id="btnAuthorize">Authorize Zotero</button>
@@ -208,6 +208,6 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="assertive" hidden></div>
-<script type="module" src="./reader.js?v=web-projection-1"></script>
+<script type="module" src="./reader.js?v=lakeside-3"></script>
 </body>
 </html>

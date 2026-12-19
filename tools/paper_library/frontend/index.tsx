@@ -4,6 +4,7 @@ import Library from './library';
 import Usage,{SpaceSummary,useSpaceUsage} from './usage';
 import {api,selectSpace} from './service';
 import {accountApi,accountSession,saveSession,jsonRequest,SESSION_KEY,SESSION_EVENT} from '../../../papers/reader/account-client.js';
+import {Brand,Icon} from './ui';
 import './style.css';
 
 type Space = {id:string;name:string;kind:'legacy'|'r2'};
@@ -14,30 +15,40 @@ const returnPath = nextPaper && /^(0|[1-9]\d{0,8})$/.test(nextPaper)
  : '';
 
 function AccountForm({onSignedIn}:{onSignedIn:(session:any)=>void}){
+ const [visible,reveal]=useState(false);
  const [mode,setMode]=useState<Mode>('login');
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState('');
  async function submit(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault();
   const fields=Object.fromEntries(new FormData(event.currentTarget));
+  if(mode==='signup'&&fields.password!==fields.confirmation){setNotice('Passwords do not match.');return;}
   setBusy(true);setNotice('');
   try{onSignedIn(await accountApi('/api/account/'+mode,jsonRequest(fields),null));}
   catch(error){setNotice((error as Error).message);}
   finally{setBusy(false);}
  }
  const signingUp=mode==='signup', title=signingUp?'Create an account':'Log in';
- return <main className="cloud-shell account-shell">
-  <header className="site-header"><a href="/">← Home</a><span>WE VIBE THE VIBES</span></header>
-  <section className="form-section account-card">
-   <h1>{title}</h1>
-   <p>{returnPath?'Log in to open the requested paper.':'Log in to open your Paper Library.'}</p>
-   <form onSubmit={submit} key={mode}>
-    <label>Username<input name="username" autoComplete="username" autoCapitalize="none" required minLength={3} maxLength={32} disabled={busy}/></label>
-    <label>Password<input name="password" type="password" autoComplete={signingUp?'new-password':'current-password'} required minLength={signingUp?12:undefined} maxLength={128} disabled={busy}/></label>
-    {signingUp&&<><label>Confirm password<input name="confirmation" type="password" autoComplete="new-password" aria-describedby="password-length" minLength={12} maxLength={128} required disabled={busy}/></label><small id="password-length">Use at least 12 characters.</small></>}
-    <button type="submit" className="primary" disabled={busy}>{busy?'Please wait…':title}</button>
-    <p className="form-status" role="status">{notice}</p>
-   </form>
-   <button type="button" disabled={busy} onClick={()=>{setMode(signingUp?'login':'signup');setNotice('');}}>{signingUp?'Back to login':'Sign up'}</button>
+ return <main className="account-shell">
+  <header className="site-header"><Brand/><a className="home-link" href="/"><Icon name="home"/>Home</a></header>
+  <section className="welcome">
+   <div className="welcome-inner">
+    <section className="account-card">
+     <div className="book-label"><Icon name="book"/>Paper Library</div>
+     <h1>{signingUp?'Create account':'Welcome back'}</h1>
+     <p>{signingUp?'Start your private reading collection.':returnPath?'Log in to continue reading.':'Log in to your personal library.'}</p>
+     <form onSubmit={submit} key={mode}>
+      <label>Username<input name="username" placeholder="Your username" autoComplete="username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={32} disabled={busy}/></label>
+      <div><label htmlFor="password">Password</label><div className="password">
+       <input id="password" placeholder={signingUp?'At least 12 characters':'Your password'} name="password" type={visible?'text':'password'} autoComplete={signingUp?'new-password':'current-password'} required minLength={signingUp?12:undefined} maxLength={128} disabled={busy}/>
+       <button type="button" disabled={busy} aria-label={visible?'Hide password':'Show password'} aria-pressed={visible} onClick={()=>reveal(!visible)}><Icon name={visible?'hide':'eye'}/></button>
+      </div></div>
+      {signingUp&&<label>Confirm password<input name="confirmation" placeholder="Repeat your password" type={visible?'text':'password'} autoComplete="new-password" minLength={12} maxLength={128} required disabled={busy}/></label>}
+      <p className="form-status" role="alert">{notice}</p>
+      <button type="submit" className="primary" disabled={busy}>{busy?'Please wait…':title}<Icon name="arrow"/></button>
+     </form>
+     <div className="switch-auth">{signingUp?'Already registered?':'New here?'} <button type="button" className="text-button" disabled={busy} onClick={()=>{reveal(false);setMode(signingUp?'login':'signup');setNotice('');}}>{signingUp?'Log in':'Sign up'}</button></div>
+    </section>
+   </div>
   </section>
  </main>;
 }
@@ -85,16 +96,26 @@ function Workspace({user,onLogout}:{user:{id:string;username:string;admin:boolea
  async function initialize(){
   setNotice('');setLoading(true);
   try{
-   const [response,options]=await Promise.all([accountApi('/api/spaces'),api('/api/categories')]);
+   const response=await accountApi('/api/spaces');
    if(accountSession()?.user.id!==user.id)return;
    setSpaces(response.spaces);
-   setCategories(options.categories);
+
    const preferred=localStorage.getItem(selectedKey);
    choose(response.spaces.find((space:Space)=>space.id===preferred)?.id||response.spaces[0]?.id||'');
   }catch(error){setNotice((error as Error).message);}
   finally{setLoading(false);}
  }
- useEffect(()=>{initialize();},[user.id]);
+ async function loadCategories(){
+  try{const options=await accountApi('/api/categories');setCategories(options.categories);}
+  catch{setNotice('Categories unavailable. Retry to enable adding papers.');}
+ }
+ useEffect(()=>{
+  initialize();loadCategories();
+  const handleHash=()=>{if(location.hash==='#connections')openSettings(user.admin?'integrations':'access');};
+  handleHash();
+  window.addEventListener('hashchange',handleHash);
+  return ()=>window.removeEventListener('hashchange',handleHash);
+ },[user.id]);
  function openSettings(tab='access'){
   setView(tab);setSettings(true);
  }
@@ -117,8 +138,8 @@ function Workspace({user,onLogout}:{user:{id:string;username:string;admin:boolea
   finally{setBusy(false);}
  }
  const picker=<section className="space-card">
-  <div className="section-head"><span className="eyebrow">YOUR ACCOUNT</span><h2>{user.username}</h2></div>
-  <label>Destination space<select value={selected} aria-label="Destination space" disabled={loading||busy||locked} onChange={event=>{
+  <div className="section-head"><span className="avatar">{user.username.slice(0,1).toUpperCase()}</span><strong>{user.username}</strong></div>
+  <label>Cloud space<select value={selected} aria-label="Destination space" disabled={loading||busy||locked} onChange={event=>{
     if(event.target.value==='__add__')addSpace();else choose(event.target.value);
   }}>
    <option value="" disabled>{loading?'Loading spaces…':'Choose a space'}</option>
@@ -127,6 +148,7 @@ function Workspace({user,onLogout}:{user:{id:string;username:string;admin:boolea
   </select></label>
   {!loading&&!selected&&<button type="button" disabled={busy||locked} onClick={addSpace}>Add Cloudflare R2 space</button>}
   {loading===false&&notice&&!settings&&<p className="inline-notice" role="status">{notice}</p>}
+  {!loading&&selected&&!categories.length&&notice&&<button type="button" onClick={()=>{setNotice('');loadCategories();}}>Retry categories</button>}
   {!loading&&!selected&&notice&&<button type="button" onClick={initialize}>Retry loading spaces</button>}
  </section>;
  const management=<><section className="settings-section">
@@ -148,7 +170,7 @@ function Workspace({user,onLogout}:{user:{id:string;username:string;admin:boolea
   owner={!!selected} githubConnection={githubConnection} setGithubConnection={setGithubConnection} categories={categories} destination={picker} destinationName={current?.name||'your cloud space'}
   accountControls={<button type="button" className="text-button" disabled={busy||locked} onClick={logout}>{busy?'Please wait…':'Log out'}</button>}
   onConnect={openSettings} onBusy={setLocked} settingsOpen={settings}
-  onSettingsChange={open=>{if(!open&&busy)return;setSettings(open);if(!open){setAdding(false);setNotice('');}}}
+  onSettingsChange={open=>{if(!open&&(busy||locked))return;setSettings(open);if(!open){setAdding(false);setNotice('');if(location.hash==='#connections')history.replaceState(null,'',location.pathname+location.search);}}}
   settingsView={view} onSettingsViewChange={setView} connectionSettings={management}
   usage={<Usage data={usage}/>}/>;
 }
@@ -167,8 +189,7 @@ function App(){
     if(returnPath)location.replace(returnPath);
    }catch(error){
     if(run!==version||accountSession()?.token!==session.token)return;
-    setUser(null);
-    if((error as any).status===401)saveSession(null);
+    if((error as any).status===401){setUser(null);saveSession(null);}
     else setNotice((error as Error).message);
    }finally{if(run===version)setChecking(false);}
   }
@@ -182,6 +203,7 @@ function App(){
   verify();
   const verification=window.setInterval(verify,60000);
   const timer=window.setInterval(()=>{if(!accountSession())setUser(null);},1000);
+  window.addEventListener('pageshow',changed);
   window.addEventListener('focus',verify);window.addEventListener(SESSION_EVENT,changed);window.addEventListener('storage',storage);
   return ()=>{version++;clearInterval(timer);clearInterval(verification);window.removeEventListener('focus',verify);window.removeEventListener(SESSION_EVENT,changed);window.removeEventListener('storage',storage);};
  },[]);
@@ -189,7 +211,7 @@ function App(){
   saveSession(session);
   if(returnPath)location.replace(returnPath);
   else{
-   history.replaceState(null,'','/papers/#library');
+   history.replaceState(null,'',location.hash==='#connections'?'/papers/#connections':'/papers/'+(location.pathname.startsWith('/papers/add/')?'#add':'#library'));
    setNotice('');setUser(session.user);setChecking(false);
   }
  }
@@ -197,12 +219,13 @@ function App(){
   const session=accountSession();
   if(accountSession()?.token===session?.token)saveSession(null);
   if(session)try{await accountApi('/api/account/logout',{method:'POST'},session);}
-  catch{setNotice('Signed out on this device. The service could not confirm session revocation.');}
-  history.replaceState(null,'','/papers/');
+  catch{if(!accountSession())setNotice('Signed out on this device. The service could not confirm session revocation.');}
+  if(!accountSession())history.replaceState(null,'','/papers/');
  }
  if(checking)return <main className="cloud-shell account-shell"><p role="status">Checking your session…</p></main>;
- return user?<Workspace key={user.id} user={user} onLogout={logout}/>:<>
-  <AccountForm onSignedIn={signedIn}/>{notice&&<p className="cloud-shell inline-notice" role="status">{notice}</p>}
+ return <>
+  {notice&&<p className="network-warning" role="status">{notice} <button onClick={()=>window.dispatchEvent(new Event('focus'))}>Retry</button></p>}
+  {user?<Workspace key={user.id} user={user} onLogout={logout}/>:<AccountForm onSignedIn={signedIn}/>}
  </>;
 }
 

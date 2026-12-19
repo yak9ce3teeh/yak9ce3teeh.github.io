@@ -1,7 +1,7 @@
 import {selectedSpace} from '../../../lib/spaces';
 import {AccountError,digest,limit} from '../../../lib/accounts';
 import {MAX_PDF} from '../../../lib/papers.mjs';
-import {bySource,saveMaterial} from '../../../lib/material-store';
+import {bySource,saveMaterial,pdfMetadata,savePdfStream} from '../../../lib/material-store';
 import {extractDocx,isPdf,MAX_READING_JSON,readingUrl,validateBlocks} from '../../../lib/reading-extract';
 import {readingMetadata} from '../../../lib/reading-metadata';
 import {json,record} from '../../../lib/cloud';
@@ -9,6 +9,15 @@ import {json,record} from '../../../lib/cloud';
 export async function POST(request:Request){
  const space=await selectedSpace(request);
  await limit(request,'reading-upload',15,space.user_id);
+ const pdf=pdfMetadata(request);
+ if(pdf){
+  const source=pdf.source?readingUrl(pdf.source).href:'';
+  const sourceId=source?'reading:'+await digest(source):null;
+  const title=String(pdf.extractedTitle||'Uploaded PDF').slice(0,500);
+  const body=String(pdf.sample||'').slice(0,15000);
+  const meta={...await readingMetadata(pdf,{title,body,spaceId:space.id}),source,format:'pdf',originalFormat:'pdf'};
+  return savePdfStream(request,space,sourceId,meta);
+ }
  if(Number(request.headers.get('content-length'))>MAX_PDF+MAX_READING_JSON+50000)
   throw new AccountError('Reading upload is too large.',413);
  const form=await request.formData();

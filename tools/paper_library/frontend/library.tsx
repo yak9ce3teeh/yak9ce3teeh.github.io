@@ -5,15 +5,39 @@ import baselineKeywords from './public/keyword-vocabulary.json';
 import {api,serviceFetch,openPdf,readerUrl,nativeZoteroAvailable} from './service';
 import CategoryPicker from './category-picker';
 import KeywordEditor from './keyword-editor';
+import {inspectPdf,submitUpload,MAX_UPLOAD} from './pdf-upload';
+import {Brand,Icon} from './ui';
 import Catalogue from './catalogue';
 import ReadingDialog from './reading-dialog';
 import {materialType} from './material-types.mjs';
 import {backUpPaper,connectGithub} from './github-backup.mjs';
 const loadBrowser=(name:string)=>import(/* @vite-ignore */ '/papers/add'+name);
 const empty={source:'',title:'',date:'',category:'',method:'',keywords:'',authors:[] as string[],abstract:''};
-async function fileDraft(draftKey:string,value?:File){return new Promise<File|undefined>((resolve)=>{const request=indexedDB.open('pl-cloud-upload',1);request.onupgradeneeded=()=>request.result.createObjectStore('draft');request.onerror=()=>resolve(undefined);request.onsuccess=()=>{const db=request.result,tx=db.transaction('draft',value?'readwrite':'readonly'),store=tx.objectStore('draft');const r=value?store.put(value,draftKey):store.get(draftKey);r.onsuccess=()=>{resolve(value||r.result);db.close();};r.onerror=()=>resolve(undefined);};});}
+async function fileDraft(draftKey:string,value?:File|null):Promise<File|undefined>{
+ // File caching is optional. A blocked database must never stall an upload.
+ try{
+  return await new Promise(resolve=>{
+   const request=indexedDB.open('pl-cloud-upload',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('draft');
+   request.onerror=request.onblocked=()=>resolve(undefined);
+   request.onsuccess=()=>{
+    const db=request.result;
+    try{
+     const tx=db.transaction('draft',value===undefined?'readonly':'readwrite'),store=tx.objectStore('draft');
+     const r=value===null?store.delete(draftKey):value?store.put(value,draftKey):store.get(draftKey);
+     tx.oncomplete=()=>resolve(value===undefined?r.result:undefined);
+     tx.onabort=tx.onerror=()=>resolve(undefined);
+    }catch{resolve(undefined);}
+    finally{db.close();}
+   };
+  });
+ }catch{return undefined;}
+}
 export default function Library({accountId,admin,accountControls,githubConnection,setGithubConnection,owner,categories,onConnect,destination,destinationName,destinationId,onBusy,settingsOpen,onSettingsChange,settingsView,onSettingsViewChange,connectionSettings,usage}:{accountId:string;admin:boolean;accountControls:ReactNode;githubConnection:any;setGithubConnection:(connection:any)=>void;owner:boolean;categories:string[];onConnect:(view?:string)=>void;destination:ReactNode;destinationName:string;destinationId:string;onBusy:(busy:boolean)=>void;settingsOpen:boolean;onSettingsChange:(open:boolean)=>void;settingsView:string;onSettingsViewChange:(view:string)=>void;connectionSettings:ReactNode;usage:ReactNode}){
  const draftKey='pl.cloud.form.'+accountId+'.'+(destinationId||'unassigned');
+ const viewKey=draftKey+'.view';
+ const [viewRevision,setViewRevision]=useState(0);
+ const [saveError,setSaveError]=useState('');
  const [connectionNotice,setConnectionNotice]=useState(''),[connecting,setConnecting]=useState('');
  const epoch=useRef(0),catalogJob=useRef(0),settingsDialog=useRef<HTMLDialogElement>(null),usageDialog=useRef<HTMLDialogElement>(null);
  const [addOpen,setAddOpen]=useState(false),addDialog=useRef<HTMLDialogElement>(null);
@@ -29,32 +53,117 @@ export default function Library({accountId,admin,accountControls,githubConnectio
  },[addOpen]);
  useEffect(()=>{const dialog=settingsDialog.current;if(settingsOpen&&!dialog?.open)dialog?.showModal();else if(!settingsOpen&&dialog?.open)dialog.close();},[settingsOpen]);
  useEffect(()=>{const dialog=usageDialog.current;if(usageOpen&&!dialog?.open)dialog?.showModal();else if(!usageOpen&&dialog?.open)dialog.close();},[usageOpen]);
+ useEffect(()=>{
+  if(!destinationId||settingsOpen)return;
+  function openFromLink(){
+   if(location.hash==='#add'||(location.pathname.startsWith('/papers/add/')&&!location.hash)){
+    setAddOpen(true);history.replaceState(null,'','/papers/#library');
+   }
+  }
+  openFromLink();window.addEventListener('hashchange',openFromLink);
+  return ()=>window.removeEventListener('hashchange',openFromLink);
+ },[destinationId,settingsOpen]);
+ useEffect(()=>{
+  if(!settingsOpen){setGithubToken('');setGithubNotice('');setConnectionNotice('');}
+ },[settingsOpen]);
  const openAccess=()=>onConnect('access');
+ useEffect(()=>{
+  function closeMenus(event:Event){
+   document.querySelectorAll<HTMLDetailsElement>('.paper-actions[open]').forEach(menu=>{
+    if(event instanceof KeyboardEvent?event.key==='Escape':!event.composedPath().includes(menu))menu.open=false;
+   });
+  }
+  document.addEventListener('click',closeMenus);
+  document.addEventListener('keydown',closeMenus);
+  return ()=>{document.removeEventListener('click',closeMenus);document.removeEventListener('keydown',closeMenus);};
+ },[]);
  const [vocabulary,setVocabulary]=useState<string[]>(baselineKeywords);
  const [form,setForm]=useState(empty),[mode,setMode]=useState('link'),[file,setFile]=useState<File>(),[papers,setPapers]=useState<any[]>([]),[busy,setBusy]=useState(''),[notice,setNotice]=useState(''),[aiNotice,setAiNotice]=useState(''),[classifying,setClassifying]=useState(false),[saved,setSaved]=useState<any>(),[syncNotice,setSyncNotice]=useState(''),[backupUrl,setBackupUrl]=useState('');
  useEffect(()=>{onBusy(!!busy||classifying||!!connecting);return ()=>onBusy(false);},[busy,classifying,connecting,onBusy]);
- useEffect(()=>{try{const draft=JSON.parse(localStorage.getItem(draftKey)||'null');if(draft){setForm({...empty,...draft.form});setMode(draft.mode||'link');if(draft.mode==='file')fileDraft(draftKey).then(setFile);}}catch{}},[]);
  useEffect(()=>{epoch.current++;setSaved(undefined);setPapers([]);setVocabulary(baselineKeywords);setNotice('');setSyncNotice('');setAiNotice('');if(destinationId)refresh();else catalogJob.current++;},[destinationId]);
- useEffect(()=>{if(form.title||form.source)localStorage.setItem(draftKey,JSON.stringify({form,mode}));},[form,mode]);
+ useEffect(()=>{
+  try{
+   const draft=JSON.parse(localStorage.getItem(draftKey)||'null');
+   if(!draft)return;
+   setForm({...empty,...draft.form});
+   if(draft.mode==='file'){
+    setMode('file');
+    const job=epoch.current;
+    fileDraft(draftKey).then(restored=>{
+     if(job!==epoch.current)return;
+     if(restored&&draft.fileName===restored.name&&draft.fileSize===restored.size)setFile(restored);
+     else setNotice('Choose the PDF again to continue this draft.');
+    });
+   }
+  }catch{}
+ },[draftKey]);
+ useEffect(()=>{
+  if(!form.title&&!form.source&&!file)return;
+  try{localStorage.setItem(draftKey,JSON.stringify({form,mode,fileName:file?.name,fileSize:file?.size}));}catch{}
+ },[form,mode,file,draftKey]);
+ function clearDraft(nextMode='link'){
+  epoch.current++;setSaveError('');setMode(nextMode);setForm(empty);setFile(undefined);setAiNotice('');setNotice('');setSaved(undefined);
+  try{localStorage.removeItem(draftKey);}catch{}
+  void fileDraft(draftKey,null);
+ }
+ async function afterSave(){
+  try{sessionStorage.removeItem(viewKey);}catch{}
+  setViewRevision(v=>v+1);
+  await refresh();
+ }
  async function refresh(){
   const job=++catalogJob.current;
   setCatalogState('loading');
   try{
-   const result=await api('/api/papers');
-   if(job!==catalogJob.current)return;
-   setPapers(result.papers);
-   setVocabulary(mergeKeywordVocabulary(result.keywordVocabulary||[]));
+   const all:any[]=[];
+   let before=0,words:string[]=[];
+   do{
+    const result=await api('/api/papers?limit=150'+(before?'&before='+before:''));
+    if(job!==catalogJob.current)return;
+    all.push(...result.papers);
+    if(result.keywordVocabulary)words=result.keywordVocabulary;
+    if(!result.nextBefore)break;
+    if(before&&result.nextBefore>=before)throw Error('Invalid catalogue page.');
+    before=result.nextBefore;
+   }while(before);
+   setPapers(all.map(paper=>{
+    try{
+     const local=JSON.parse(localStorage.getItem('pl.counts.'+accountId+'.'+destinationId+'.'+paper.fileId)||'null');
+     if(local&&Number.isInteger(local.notesCount)&&Number.isInteger(local.annotationCount))
+      return {...paper,notesCount:local.notesCount,annotationCount:local.annotationCount};
+    }catch{}
+    return paper;
+   }));
+   setVocabulary(mergeKeywordVocabulary(baselineKeywords,words,all.flatMap(item=>item.keywords||[])));
    setCatalogState('ready');
   }catch{
    if(job===catalogJob.current)setCatalogState('error');
   }
  }
- const update=(key:string,value:string)=>{epoch.current++;setForm(prev=>key==='source'?{...empty,source:value}:{...prev,[key]:value});};
- async function inspect(source=form.source,existingJob?:number){const job=existingJob??++epoch.current;setBusy('metadata');setNotice('Fetching paper details…');try{const v=await api('/api/metadata?source='+encodeURIComponent(source));if(job!==epoch.current)return;const {keywordVocabulary:responseVocabulary,...details}=v;setVocabulary(prev=>mergeKeywordVocabulary(prev,responseVocabulary||[]));setForm(prev=>({...prev,...details,category:v.suggestion.category,keywords:suggestKeywords(v,mergeKeywordVocabulary(vocabulary,v.keywordVocabulary||[])).join(', ')}));setNotice('Details loaded with English keywords. Review the category and keywords, then Add to cloud.');}catch(e){if(job===epoch.current)setNotice((e as Error).message);}finally{if(job===epoch.current)setBusy('');}}
- async function upload(value?:File){if(!value)return;const job=++epoch.current;setForm({...empty});setFile(undefined);setSaved(undefined);setMode('file');if(value.size>25*1024*1024){setNotice('Choose a PDF up to 25 MB.');return;}setFile(value);setBusy('metadata');setNotice('Reading PDF details…');await fileDraft(draftKey,value);try{const pdfjs=await loadBrowser('/pdfjs/legacy/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/papers/add/pdfjs/legacy/pdf.worker.mjs?v=20261104-pdf-compat-1';const task=pdfjs.getDocument({data:await value.arrayBuffer(),isEvalSupported:false});const doc=await task.promise;let text='';for(let p=1;p<=Math.min(doc.numPages,2);p++){const page=await doc.getPage(p);text+=(await page.getTextContent()).items.map((i:any)=>i.str||'').join('\n')+'\n';}await task.destroy();if(job!==epoch.current)return;const id=text.match(/arXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i)?.[1];if(id){setForm({...empty,source:'https://arxiv.org/abs/'+id});await inspect(id,job);}else{const details={title:text.split('\n').find(x=>x.trim().length>12)?.slice(0,500)||'',abstract:text.slice(0,8000)};setForm({...empty,...details,keywords:suggestKeywords(details,vocabulary).join(', ')});setNotice('Text extracted. Review the title and enter its date. English keywords were extracted; free AI suggestions are optional.');}}catch{if(job===epoch.current)setNotice('PDF selected. Enter its title and date manually; saving remains available.');}finally{if(job===epoch.current)setBusy('');}}
+ const update=(key:string,value:string)=>{epoch.current++;setSaveError('');if(key==='source'){setNotice('');setAiNotice('');}setForm(prev=>key==='source'?{...empty,source:value}:{...prev,[key]:value});};
+ async function inspect(source=form.source,existingJob?:number){const job=existingJob??++epoch.current;setSaveError('');setBusy('metadata');setNotice('Fetching paper details…');try{const v=await api('/api/metadata?source='+encodeURIComponent(source));if(job!==epoch.current)return;const {keywordVocabulary:responseVocabulary,...details}=v;setVocabulary(prev=>mergeKeywordVocabulary(prev,responseVocabulary||[]));setForm(prev=>({...prev,...details,category:v.suggestion.category,keywords:suggestKeywords(v,mergeKeywordVocabulary(vocabulary,v.keywordVocabulary||[])).join(', ')}));setNotice('Details loaded. Review the category and keywords below.');}catch(e){if(job===epoch.current)setNotice((e as Error).message);}finally{if(job===epoch.current)setBusy('');}}
+ async function upload(value?:File){
+  if(!value)return;
+  clearDraft('file');
+  const job=epoch.current;
+  if(value.size>MAX_UPLOAD){setNotice('Choose a PDF up to 90 MiB.');return;}
+  setFile(value);setBusy('metadata');setNotice('Reading PDF details…');
+  void fileDraft(draftKey,value);
+  try{
+   const {extractedTitle,sample}=await inspectPdf(value);
+   if(job!==epoch.current)return;
+   const id=sample.match(/arXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i)?.[1];
+   const details={title:extractedTitle,abstract:sample.slice(0,8000)};
+   setForm({...empty,...details,source:id?'https://arxiv.org/abs/'+id:'',keywords:suggestKeywords(details,vocabulary).join(', ')});
+   if(id)await inspect(id,job);
+   else setNotice('Check the title, publication date and category before saving.');
+  }catch(error){
+   if(job===epoch.current){clearDraft('file');setNotice((error as Error).message);}
+  }finally{setBusy('');}
+ }
  async function classify(){const job=epoch.current;setClassifying(true);setAiNotice('Loading free classification…');try{const m=await loadBrowser('/classification.mjs?v=20261104-tags-2');const v=await m.classify(form,categories,(message:string)=>{if(epoch.current===job)setAiNotice(message);},vocabulary);if(epoch.current!==job){setAiNotice('Details changed. Request a fresh classification if needed.');return;}setForm(prev=>({...prev,category:v.category,keywords:v.keywords?.length?v.keywords.join(', '):prev.keywords}));setAiNotice(v.basis);}catch(e){setAiNotice((e as Error).message);}finally{setClassifying(false);}}
- async function save(e:React.FormEvent){e.preventDefault();epoch.current++;setSaved(undefined);if(!owner){setNotice('Choose an account storage space to save. Your draft is kept.');return;}setBusy('save');setNotice(`Saving the paper and its PDF to ${destinationName}…`);try{const data=new FormData();data.set('metadata',JSON.stringify({...form,source:mode==='link'?form.source:form.source||'',keywords:form.keywords.split(',').map(s=>s.trim()).filter(Boolean)}));if(mode==='file'){if(!file)throw new Error('Choose a PDF first.');data.set('pdf',file);}const v=await api('/api/papers',{method:'POST',body:data});setSaved(v.paper);window.dispatchEvent(new Event('papers-space-updated'));setNotice(v.already?'Already in the cloud library. The existing record was kept.':`Saved to ${destinationName}. Log in on your other devices to read it.`);await refresh();}catch(e){setNotice((e as Error).message);}finally{setBusy('');}}
- const keywordsSaved=(paper:any)=>{setVocabulary(prev=>mergeKeywordVocabulary(prev,paper.keywords||[]));setPapers(prev=>prev.map(p=>p.fileId===paper.fileId?paper:p));setSaved((prev:any)=>prev?.fileId===paper.fileId?paper:prev);};
+ async function save(e:React.FormEvent){e.preventDefault();if(busy||classifying)return;epoch.current++;setSaved(undefined);if(!owner){setNotice('Choose an account storage space to save. Your draft is kept.');return;}setBusy('save');setSaveError('');setNotice(`Saving the paper and its PDF to ${destinationName}…`);try{const data=new FormData();data.set('metadata',JSON.stringify({...form,source:mode==='link'?form.source:form.source||'',keywords:form.keywords.split(',').map(s=>s.trim()).filter(Boolean)}));if(mode==='file'){if(!file)throw new Error('Choose a PDF first.');data.set('pdf',file);}const v=await submitUpload('/api/papers',data,mode==='file'?file:undefined);clearDraft();setSaved(v.paper);addDialog.current?.scrollTo(0,0);window.dispatchEvent(new Event('papers-space-updated'));setNotice(v.already?'Already in the cloud library. The existing record was kept.':`Saved to ${destinationName}. Log in on your other devices to read it.`);await afterSave();}catch(e){setNotice('');setSaveError((e as Error).message);}finally{setBusy('');}}
+ const keywordsSaved=(paper:any)=>{setVocabulary(prev=>mergeKeywordVocabulary(prev,paper.keywords||[]));setPapers(prev=>prev.map(p=>p.fileId===paper.fileId?{...p,keywords:paper.keywords}:p));setSaved((prev:any)=>prev?.fileId===paper.fileId?paper:prev);};
  async function native(){return loadBrowser('/integrations/zotero.mjs');}
  useEffect(()=>{
   if(!admin||!settingsOpen||settingsView!=='integrations')return;
@@ -109,49 +218,53 @@ export default function Library({accountId,admin,accountControls,githubConnectio
   try{await openPdf(p.pdfUrl);}catch(error){setSyncNotice((error as Error).message);}finally{setBusy('');}
  }
  async function pdf64(p:any){const r=await serviceFetch(p.pdfUrl);if(!r.ok)throw new Error('Cloud PDF unavailable.');const bytes=new Uint8Array(await r.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(binary);}
- async function syncZotero(p:any){if(p.archived&&nativeZoteroAvailable()){location.href=readerUrl(p.fileId);return;}if(!nativeZoteroAvailable()){setSyncNotice('The installed Zotero extension supports the original cloud space only. Your paper and private drafts remain available in this space.');return;}setSaved(p);setBusy('zotero');try{const z=await native(),c=z.connection();if(!c)throw new Error('Use Connections → Connect Zotero. Your cloud paper is already saved.');const r=await z.zotero('/import',{requestId:crypto.randomUUID(),serverId:c.serverId,metadata:p,pdfBase64:await pdf64(p)});await api('/api/papers/'+p.fileId+'/link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...r,serverId:c.serverId})});setSyncNotice('Synced to Zotero. The reader can now synchronize notes and annotations.');await refresh();}catch(e){setSyncNotice((e as Error).message);}finally{setBusy('');}}
+ async function syncZotero(p:any){if(p.archived&&nativeZoteroAvailable()){location.href=readerUrl(p.fileId);return;}if(!nativeZoteroAvailable()){setSyncNotice('The installed Zotero extension supports the original cloud space only. Your paper and private drafts remain available in this space.');return;}setBackupUrl('');setSyncNotice('Syncing to Zotero…');setBusy('zotero');try{const z=await native(),c=z.connection();if(!c)throw new Error('Use Connections → Connect Zotero. Your cloud paper is already saved.');const r=await z.zotero('/import',{requestId:crypto.randomUUID(),serverId:c.serverId,metadata:p,pdfBase64:await pdf64(p)});await api('/api/papers/'+p.fileId+'/link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...r,serverId:c.serverId})});setSyncNotice('Synced to Zotero. The reader can now synchronize notes and annotations.');await refresh();}catch(e){setSyncNotice((e as Error).message);}finally{setBusy('');}}
  function paperActions(paper:any){
-  return <details className="paper-actions">
-   <summary>Manage</summary>
+  return <details className="paper-actions" onToggle={event=>{
+   const menu=event.currentTarget;
+   if(menu.open)menu.querySelector('.manage-menu')?.scrollIntoView({block:'nearest'});
+  }}>
+   <summary aria-label={'Manage '+paper.title} title="Manage material">•••</summary><div className="manage-menu">
    {paper.format!=='text'&&<button type="button" disabled={!!busy} onClick={()=>download(paper)}>Download PDF</button>}
    <KeywordEditor paper={paper} vocabulary={vocabulary} onSaved={keywordsSaved}/>
    {admin&&materialType(paper)==='paper'&&<>
     <button type="button" disabled={!!busy||!nativeZoteroAvailable()} onClick={()=>syncZotero(paper)}>{paper.archived?'Open reader to sync':'Sync to Zotero'}</button>
     <button type="button" disabled={!!busy} onClick={()=>backup(paper)}>Back up to GitHub</button>
    </>}
+   </div>
   </details>;
  }
  return <main className="cloud-shell">
-  <header className="site-header"><a href="/">← Home</a><span>WE VIBE THE VIBES</span><div className="header-tools">{accountControls}</div></header>
-  <div className="page-heading"><p className="eyebrow">LIBRARY TOOLS</p><h1>My Library</h1><p>Papers and readings in your selected private space.</p></div>
+  <header className="site-header"><Brand/><div className="header-tools"><a href="/">Home</a>{accountControls}</div></header>
+  <div className="library-hero"><div><div className="book-label"><Icon name="book"/>My collection</div><h1>Paper Library</h1></div></div>
   <div className="library-layout">
    <div className="library-results">
-    {destinationId?<Catalogue papers={papers} state={catalogState} retry={refresh} actions={paperActions}/>
+    {destinationId?<Catalogue key={viewRevision} viewKey={viewKey} papers={papers} state={catalogState} retry={refresh} actions={paperActions}/>
      :<section className="empty-state"><h2>Choose a cloud space</h2><p>Materials from your selected space will appear here.</p></section>}
    </div>
    <aside className="library-sidebar" aria-label="Library tools">
-    <div className="library-sidebar-actions">
-     <button type="button" className="primary" disabled={!destinationId} aria-haspopup="dialog" onClick={()=>setAddOpen(true)}>＋ Add paper</button>
-     <button type="button" disabled={!destinationId||!!busy} aria-haspopup="dialog" onClick={()=>setReadingsOpen(true)}>＋ Add readings</button>
-     {admin&&<button type="button" aria-haspopup="dialog" onClick={()=>onConnect('integrations')}>Connections</button>}
-     <button type="button" aria-haspopup="dialog" onClick={()=>setUsageOpen(true)}>Storage &amp; usage</button>
-     <button type="button" aria-haspopup="dialog" onClick={openAccess}>Space &amp; account settings</button>
-    </div>
     {destination}
+    <div className="library-sidebar-actions">
+     <button type="button" className="primary" disabled={!destinationId||!!busy} aria-haspopup="dialog" onClick={()=>{if(saved)clearDraft();setSyncNotice('');setBackupUrl('');setAddOpen(true);}}><Icon name="add"/>Add paper</button>
+     <button type="button" disabled={!destinationId||!!busy} aria-haspopup="dialog" onClick={()=>setReadingsOpen(true)}><Icon name="book"/>Add readings</button>
+     {admin&&<button type="button" aria-haspopup="dialog" onClick={()=>onConnect('integrations')}><Icon name="link"/>Connections</button>}
+     <button type="button" aria-haspopup="dialog" onClick={()=>setUsageOpen(true)}><Icon name="cloud"/>Storage &amp; usage</button>
+     <button type="button" aria-haspopup="dialog" onClick={openAccess}><Icon name="settings"/>Space &amp; account</button>
+    </div>
     {!addOpen&&syncNotice&&<p className="form-status" role="status">{syncNotice} {backupUrl&&<a href={backupUrl} target="_blank" rel="noopener noreferrer">View backup ↗</a>}</p>}
    </aside>
   </div>
-  <ReadingDialog open={readingsOpen} close={()=>setReadingsOpen(false)} onBusy={active=>setBusy(active?'reading':'')} onSaved={refresh} categories={categories} spaceName={destinationName}/>
+  <ReadingDialog open={readingsOpen} close={()=>setReadingsOpen(false)} onBusy={active=>setBusy(active?'reading':'')} onSaved={afterSave} categories={categories} spaceName={destinationName}/>
   <dialog className="settings-dialog add-paper-dialog" ref={addDialog} aria-labelledby="add-paper-title" onCancel={event=>{if(busy||classifying)event.preventDefault();else setAddOpen(false);}} onClose={()=>setAddOpen(false)}>
    <div className="dialog-heading"><div><h2 id="add-paper-title">Add paper</h2><p>{destinationName}</p></div><button type="button" className="dialog-close" aria-label="Close add paper" disabled={!!busy||classifying} onClick={()=>setAddOpen(false)}>×</button></div>
    <div className="dialog-content">
-    <form className="paper-form" id="add-paper" onSubmit={save}>
+    {!saved&&<form className="paper-form" id="add-paper" onSubmit={save}>
      <section className="form-section source-section"><div className="step-heading"><span className="step-number">01</span><h3>Paper source</h3></div>
-      <div className="source-switch" role="group" aria-label="Paper source"><label className={mode==='link'?'selected':''}><input disabled={!!busy} type="radio" name="paper-source" checked={mode==='link'} onChange={()=>setMode('link')}/>arXiv link or ID</label><label className={mode==='file'?'selected':''}><input disabled={!!busy} type="radio" name="paper-source" checked={mode==='file'} onChange={()=>setMode('file')}/>Upload PDF</label></div>
-      {mode==='link'?<label>arXiv ID or link<div className="source-entry"><input disabled={!!busy} placeholder="2610.23127 or https://arxiv.org/abs/…" value={form.source} onChange={e=>update('source',e.target.value)}/><button type="button" className="fetch-button" disabled={!!busy||!owner||!form.source.trim()} onClick={()=>inspect()}>{busy==='metadata'?'Fetching…':'Fetch details ↗'}</button></div><small>Paste a link or an ID in YYMM.XXXXX format.</small></label>:<label className="upload-zone"><span className="upload-symbol" aria-hidden="true">↑</span><strong>Choose a PDF</strong><span>Up to 25 MB · details extracted automatically</span><input disabled={!!busy} type="file" accept="application/pdf,.pdf" onChange={e=>upload(e.target.files?.[0])}/>{file&&<small className="selected-file">{file.name}</small>}</label>}
-      {!saved&&notice&&(busy==='metadata'||!form.title)&&<p className="form-status" role="status" aria-live="polite">{notice}</p>}
+      <div className="source-switch" role="group" aria-label="Paper source"><label className={mode==='link'?'selected':''}><input disabled={!!busy||classifying} type="radio" name="paper-source" checked={mode==='link'} onChange={()=>clearDraft('link')}/>arXiv link or ID</label><label className={mode==='file'?'selected':''}><input disabled={!!busy||classifying} type="radio" name="paper-source" checked={mode==='file'} onChange={()=>clearDraft('file')}/>Upload PDF</label></div>
+      {mode==='link'?<label>arXiv ID or link<div className="source-entry"><input disabled={!!busy} required onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(!busy&&form.source.trim())inspect();}}} placeholder="2610.23127 or https://arxiv.org/abs/…" value={form.source} onChange={e=>update('source',e.target.value)}/><button type="button" className="fetch-button" disabled={!!busy||!owner||!form.source.trim()} onClick={()=>inspect()}>{busy==='metadata'?'Fetching…':'Fetch details'}</button></div><small>Paste a link or an ID in YYMM.XXXXX format.</small></label>:<label className="upload-zone"><span className="upload-symbol" aria-hidden="true">↑</span><strong>Choose a PDF</strong><span>Up to 90 MiB · details extracted automatically</span><input disabled={!!busy} type="file" accept="application/pdf,.pdf" onChange={e=>upload(e.target.files?.[0])}/>{file&&<small className="selected-file">{file.name}</small>}</label>}
+      {notice&&busy!=='save'&&<p className="form-status" role="status" aria-live="polite">{notice}</p>}
      </section>
-     <section className="form-section"><div className="step-heading"><span className="step-number">02</span><h2>Make it yours</h2><span className="step-caption">Review the details</span></div>
+     <section className="form-section"><div className="step-heading"><span className="step-number">02</span><h2>Paper details</h2></div>
       <label>Title<input disabled={!!busy} required value={form.title} onChange={e=>update('title',e.target.value)} placeholder="Paper title"/></label>
       <div className="fields"><label>Publication date<input disabled={!!busy} required placeholder="YYYY-MM or YYYY-MM-DD" value={form.date} onChange={e=>update('date',e.target.value)}/></label><label>Method short name<input disabled={!!busy} value={form.method} onChange={e=>update('method',e.target.value)} placeholder="e.g. BeJEPA"/></label></div>
       <CategoryPicker categories={categories} value={form.category} disabled={!!busy} onChange={value=>update('category',value)}/>
@@ -159,13 +272,15 @@ export default function Library({accountId,admin,accountControls,githubConnectio
       <div className="ai-row"><button type="button" className="ai-button" disabled={!!busy||classifying||!form.title||!categories.length} onClick={classify}>{classifying?'Suggesting…':'✧ Suggest category & keywords'}<span>Free AI</span></button></div><p className="form-status" role="status">{aiNotice}</p>
       <details className="source-details"><summary>Abstract &amp; authors</summary><label>Abstract<textarea disabled={!!busy} value={form.abstract} onChange={e=>update('abstract',e.target.value)}/></label><p className="authors">{form.authors.join(', ')||'Authors will appear after fetching details.'}</p></details>
      </section>
-     <div className="save-section"><div><span className="eyebrow">READY WHEN YOU ARE</span><p>The paper and PDF will be saved to your private cloud space.</p>{!owner&&<button type="button" className="text-button" aria-haspopup="dialog" onClick={openAccess}>Choose a space to save →</button>}</div><button className="primary save-button" disabled={!!busy||classifying||!owner||!categories.length} type="submit">{busy==='save'?'Saving…':'Add to cloud →'}</button></div>
-     {notice&&(saved||form.title&&busy!=='metadata')&&<p className="form-status save-status" role="status" aria-live="polite">{notice}</p>}
-    </form>
+     <div className="save-section"><div><p>Save to <strong>{destinationName}</strong></p>{!owner&&<button type="button" className="text-button" aria-haspopup="dialog" onClick={openAccess}>Choose a space to save →</button>}</div><button className="primary save-button" disabled={!!busy||classifying||!owner||!categories.length||(mode==='file'?!file:!form.source.trim())} type="submit">{busy==='save'?'Saving…':'Add to cloud →'}</button></div>
+     {saveError&&<p className="form-status" role="alert">{saveError}</p>}
+     {notice&&busy==='save'&&<p className="form-status save-status" role="status" aria-live="polite">{notice}</p>}
+    </form>}
     {saved&&<section className="saved-result" aria-label="Saved paper">
-     <h3>{saved.title}</h3>
+     <p className="form-status" role="status">{notice}</p><h3>{saved.title}</h3>
      <div className="actions">
       <a className="primary" href={readerUrl(saved.fileId)}>Read paper →</a>
+      <button type="button" disabled={!!busy} onClick={()=>{setSyncNotice('');clearDraft();}}>Add another</button>
       {saved.format!=='text'&&<button type="button" disabled={!!busy} onClick={()=>download(saved)}>Download PDF</button>}
       {admin&&materialType(saved)==='paper'&&<>
        <button type="button" disabled={!!busy||!nativeZoteroAvailable()} onClick={()=>syncZotero(saved)}>{saved.archived?'Open reader to sync':'Sync to Zotero'}</button>
@@ -176,10 +291,10 @@ export default function Library({accountId,admin,accountControls,githubConnectio
     {addOpen&&syncNotice&&<p className="form-status" role="status">{syncNotice} {backupUrl&&<a href={backupUrl} target="_blank" rel="noopener noreferrer">View backup ↗</a>}</p>}
    </div>
   </dialog>
-  <dialog className="settings-dialog" id="connections" ref={settingsDialog} aria-labelledby="settings-title" onCancel={()=>onSettingsChange(false)} onClose={()=>onSettingsChange(false)}>
-   <div className="dialog-heading"><div><p className="eyebrow">YOUR LIBRARY</p><h2 id="settings-title">Library settings</h2></div><button type="button" className="dialog-close" aria-label="Close settings" onClick={()=>onSettingsChange(false)}>×</button></div>
+  <dialog className="settings-dialog" id="connections" ref={settingsDialog} aria-labelledby="settings-title" onCancel={event=>{event.preventDefault();if(!connecting)onSettingsChange(false);}} onClose={()=>onSettingsChange(false)}>
+   <div className="dialog-heading"><div><p className="eyebrow">YOUR LIBRARY</p><h2 id="settings-title">Library settings</h2></div><button type="button" className="dialog-close" aria-label="Close settings" disabled={!!connecting} onClick={()=>onSettingsChange(false)}>×</button></div>
    <div className="dialog-tabs" role="group" aria-label="Settings view"><button type="button" aria-pressed={settingsView==='access'} onClick={()=>onSettingsViewChange('access')}>Cloud spaces</button>{admin&&<button type="button" aria-pressed={settingsView==='integrations'} onClick={()=>onSettingsViewChange('integrations')}>Connections</button>}</div>
-   <div className="dialog-content" hidden={settingsView!=='access'}>{connectionSettings}</div>
+   <div className="dialog-content" hidden={settingsView!=='access'}>{settingsOpen&&connectionSettings}</div>
    {admin&&<div className="dialog-content" hidden={settingsView!=='integrations'}>
     <section className="settings-section integration-section">
      <h3>Zotero</h3><p className="helper">Connect the Paper Library Web extension to sync with your local Zotero library.</p>
@@ -204,6 +319,6 @@ export default function Library({accountId,admin,accountControls,githubConnectio
    </div>}
   </dialog>
   <dialog className="usage-dialog" ref={usageDialog} aria-labelledby="usage-title" onCancel={()=>setUsageOpen(false)} onClose={()=>setUsageOpen(false)}><div className="dialog-heading"><div><p className="eyebrow">YOUR CLOUD SPACE</p><h2 id="usage-title">Storage &amp; usage</h2></div><button type="button" className="dialog-close" aria-label="Close usage" onClick={()=>setUsageOpen(false)}>×</button></div><div className="dialog-content">{usageOpen&&usage}</div></dialog>
-  <footer><span>Paper Library</span><p>Your papers and notes are private.</p></footer>
+  <footer><span>Paper Library</span><p>WE VIBE THE VIBES</p></footer>
  </main>;
 }

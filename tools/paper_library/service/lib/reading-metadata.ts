@@ -35,6 +35,11 @@ function inferCategory(title:string,sample:string,records:any[]){
  }
  for(const [category,tags] of matched)scores.set(category,scores.get(category)!+Math.min(tags.size,5)*2);
  const text=title+' '+sample;
+ if(/\bworld[- ](?:action[- ])?models?\b/i.test(title)){
+  const topic=/\b(?:survey|review|overview|foundation)\b/i.test(title)?'Surveys and Foundation Models':'World Action Model Methods';
+  const category='World Models and World Action Models/'+topic;
+  if(scores.has(category))scores.set(category,(scores.get(category)||0)+7);
+ }
  const humanoid=/\b(?:humanoids?|unitree\s+g1)\b/i.test(text);
  const wholeBody='Humanoid Robotics/Whole-Body Control and Loco-Manipulation';
  if(humanoid&&/\b(?:closed kinematic loops?|ankles?|whole[- ]body control|loco[- ]manipulation)\b/i.test(text))
@@ -64,7 +69,7 @@ export async function readingMetadata(value:any,{title,body,spaceId}:{title:stri
  let supplied;
  try{supplied=normalizeKeywords(value.keywords??[]);}
  catch{throw new AccountError('Enter up to 30 keywords, each up to 100 characters.',400);}
- const rows=await bindings().DB.prepare('SELECT metadata FROM papers WHERE space_id=? ORDER BY id DESC LIMIT 2000').bind(spaceId).all();
+ const rows=await bindings().DB.prepare("SELECT json_object('category',json_extract(metadata,'$.category'),'keywords',json_extract(metadata,'$.keywords')) AS metadata FROM papers WHERE space_id=? ORDER BY id DESC").bind(spaceId).all();
  const documents=rows.results.map((row:any)=>JSON.parse(row.metadata));
  const vocabulary=mergeKeywordVocabulary(documents.flatMap(doc=>doc.keywords||[]));
  const abstract=body.slice(0,15000);

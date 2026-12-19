@@ -95,6 +95,14 @@ assert.equal((await api('papers/0/pdf','GET',undefined,admin.token)).status,200)
 const legacy=await (await api('papers?space=personal','GET',undefined,admin.token)).json();
 assert.equal(legacy.papers.some(p=>p.fileId===1000001),true);
 assert.ok(legacy.keywordVocabulary.includes('Legacy private term'));
+const first=await (await api('papers?space=personal&limit=1','GET',undefined,admin.token)).json();
+assert.equal(first.papers.length,1);
+assert.ok(first.nextBefore);
+const next=await (await api('papers?space=personal&limit=1&before='+first.nextBefore,'GET',undefined,admin.token)).json();
+assert.deepEqual([...first.papers,...next.papers],legacy.papers);
+assert.equal(next.nextBefore,null);
+assert.equal((await api('papers?space=personal&limit=-1','GET',undefined,admin.token)).status,400);
+assert.equal((await api('papers?space=personal&limit=1','GET',undefined,user.token)).status,404);
 const legacyUsage=await (await api('usage?space=personal','GET',undefined,admin.token)).json();
 assert.equal(legacyUsage.r2.bytes,22);
 const remote=new Map();
@@ -256,4 +264,47 @@ assert.equal(report.materialType,'technical-report');
 assert.equal(report.format,'pdf');
 assert.equal((await api('papers/'+report.fileId+'/pdf','GET',undefined,admin.token)).status,200);
 assert.equal((await (await api('papers/1000001/reader','GET',undefined,admin.token)).json()).materialType,'paper');
+const titled=zipSync({'word/document.xml':strToU8('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>Learning World Models</w:t></w:r></w:p></w:body></w:document>')});
+const titleOnly=await (await api('readings?space='+space.id,'POST',reading({materialType:'technical-report'},null,new File([titled],'untitled.docx')),currentReader.token)).json();
+assert.equal(titleOnly.paper.title,'Learning World Models');
+assert.match(titleOnly.paper.category,/^World Models/);
+console.log('PASS cursor pagination, scoped page access and Word heading fallback');
 console.log('PASS web and linked PDF capture, redirect/IP guard, optional dates, Word text in external R2, material types, deduplication, private reads and sync exclusion.');
+
+// Use small deterministic bodies to exercise the streaming path and its cleanup.
+// The local workerd integration run covers the native fixed-length binding.
+globalThis.FixedLengthStream=class extends TransformStream {constructor(){super();}};
+crypto.DigestStream=class extends WritableStream {
+ constructor(){
+  const hash=createHash('sha256');
+  let resolve;
+  const done=new Promise(r=>{resolve=r});
+  super({write(chunk){hash.update(chunk);},close(){resolve(hash.digest());}});
+  this.digest=done;
+ }
+};
+const originalPut=BUCKET.put;
+BUCKET.put=async(key,stream)=>originalPut(key,await new Response(stream).arrayBuffer());
+const rawUpload=(input,options={})=>{
+ const metadata=options.metadata||{materialType:'technical-report',extractedTitle:'Test report'};
+ return worker.fetch(new Request('https://service.example/api/'+(options.route||'readings')+'?space=personal',{
+  method:'POST',body:input,headers:{Origin:origin,Authorization:'Bearer '+(options.token||admin.token),
+   'Content-Type':'application/pdf','Content-Length':String(options.size||input.length),
+   'X-Library-Metadata':Buffer.from(JSON.stringify(metadata)).toString('base64')}
+ }));
+};
+const bytes='%PDF-1.7 streamed upload';
+const beforeCount=objects.size;
+const streamed=await rawUpload(bytes);
+assert.equal(streamed.status,201);
+const streamedReport=(await streamed.json()).paper;
+assert.equal(streamedReport.sha256,createHash('sha256').update(bytes).digest('hex'));
+assert.equal((await (await rawUpload(bytes)).json()).paper.fileId,streamedReport.fileId);
+assert.equal(objects.size,beforeCount+1);
+assert.equal((await rawUpload(bytes,{token:currentReader.token})).status,404);
+assert.equal((await rawUpload(bytes,{size:91*1024*1024})).status,413);
+assert.equal((await rawUpload('invalid-pdf')).status,422);
+assert.equal((await rawUpload(bytes,{size:bytes.length+2})).status,400);
+assert.equal(objects.size,beforeCount+1);
+assert.equal((await rawUpload(bytes+'paper',{route:'papers',metadata:{title:'Paper',category:categories[0],date:'2026-11'}})).status,201);
+console.log('PASS streamed PDFs, server-side checksum, duplicate cleanup, scope, file limits and incomplete data');

@@ -4,27 +4,40 @@ import categories from '../../../lib/categories.json';
 import {keywordVocabulary} from '../../../lib/keywords';
 import {AccountError,limit} from '../../../lib/accounts';
 import {selectedSpace} from '../../../lib/spaces';
-import {bySource,saveMaterial} from '../../../lib/material-store';
+import {bySource,saveMaterial,pdfMetadata,savePdfStream} from '../../../lib/material-store';
 
 export async function GET(request:Request){
  const space=await selectedSpace(request);
- const rows=await bindings().DB.prepare('SELECT * FROM papers WHERE space_id=? ORDER BY id DESC LIMIT 2000').bind(space.id).all();
- return json({papers:rows.results.map(record),keywordVocabulary:await keywordVocabulary(space.id)});
+ const params=new URL(request.url).searchParams;
+ // Old clients expect one response. New clients request bounded pages by immutable row ID.
+ const paged=params.has('limit');
+ const size=Number(params.get('limit')??2000);
+ const before=Number(params.get('before')??Number.MAX_SAFE_INTEGER);
+ if(!Number.isSafeInteger(size)||size<1||size>2000||!Number.isSafeInteger(before)||before<1)
+  throw new AccountError('Invalid catalogue page.',400);
+ const rows=await bindings().DB.prepare('SELECT * FROM papers WHERE space_id=? AND id<? ORDER BY id DESC LIMIT ?')
+  .bind(space.id,before,size+1).all();
+ const papers=rows.results.slice(0,size).map(record);
+ const nextBefore=rows.results.length>size?rows.results[size-1].id:null;
+ if(paged)return json({papers,nextBefore});
+ return json({papers,nextBefore,keywordVocabulary:await keywordVocabulary(space.id)});
 }
 
 export async function POST(request:Request){
  const space=await selectedSpace(request);
  try{
-  if(Number(request.headers.get('content-length'))>MAX_PDF+50000)throw new AccountError('PDF limit: 25 MB.',413);
+  const pdf=pdfMetadata(request);
+  if(!pdf&&Number(request.headers.get('content-length'))>MAX_PDF+50000)throw new AccountError('PDF limit: 25 MB.',413);
   await limit(request,'paper-upload',15,space.user_id);
-  const form=await request.formData();
-  const input=JSON.parse(String(form.get('metadata')||'{}'));
+  const form=pdf?new FormData():await request.formData();
+  const input=pdf||JSON.parse(String(form.get('metadata')||'{}'));
   const meta=validate(input,categories,input?.keywords?.length?[]:await keywordVocabulary(space.id));
   const sourceId=meta.source?arxiv(meta.source).id:null;
   if(sourceId){
    const existing=await bySource(space,sourceId);
    if(existing)return json({already:true,paper:record(existing)});
   }
+  if(pdf)return await savePdfStream(request,space,sourceId,meta);
   const file=form.get('pdf');
   let data:Uint8Array<ArrayBuffer>;
   if(file instanceof File){

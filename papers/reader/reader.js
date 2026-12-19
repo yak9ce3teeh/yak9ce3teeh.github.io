@@ -17,7 +17,7 @@ const LS = (() => { try { const k='__pl_probe'; localStorage.setItem(k,'1'); loc
 const STATUS_KEY='plr.status', SETTINGS_KEY='plr.settings', TRANS_KEY='plr.translation', TOKEN_KEY='plr.token';
 const CONNECTION_KEY='plr.connection', CONNECTION_TTL=8*60*60*1000;
 let connectionGeneration=0, fragmentSession=null, connectionRenewal=null, statusRefresh=null, lastStatusCheck=0;
-const hostedLibrary=location.hostname==='yak9ce3teeh.github.io';
+const hostedLibrary=location.hostname==='yak9ce3teeh.github.io'||location.origin==='http://127.0.0.1:8000';
 const cloudTranslation=createCloudTranslation(()=>renderStateChips());
 const paperKey = (id, suffix) => `plr.${id>=1000000&&state.cloudOrigin&&state.cloudSpaceId!=='personal'?'space'+encodeURIComponent(state.cloudSpaceId)+'.':''}p${id}.${suffix}`;
 
@@ -91,7 +91,7 @@ function renderStateChips(){
   if(st==='draft') setChip('stateChip','draft','Local draft');
   else if(st==='synced') setChip('stateChip','synced','Synced with Zotero');
   else if(st==='error') setChip('stateChip','error','Sync error - drafts kept');
-  else setChip('stateChip','snapshot','Published snapshot');
+  else setChip('stateChip','snapshot',state.cloudOrigin||hostedLibrary?'Private library':'Published snapshot');
   const c = state.companion;
   const paperLinked=!!(state.data?.zotero?.parentKey||state.paper?.zotero?.parentKey);
   if(state.data && !paperLinked) setChip('zoteroChip','off','Zotero: paper not linked');
@@ -103,13 +103,15 @@ function renderStateChips(){
   } else setChip('zoteroChip','off', 'Zotero: not connected');
   const cloudReady=!!cloudTranslation.session();
   const configured=cloudTranslation.configured;
-  setChip('translationChip',cloudReady&&configured===true?'ok':cloudReady?'warn':'off',!cloudReady?'Translation: connect cloud':configured===true?'Translation: DeepSeek · cloud':configured===false?'Translation: unavailable':'Translation: checking cloud');
+  const ownerOnly=!!accountSession()&&!cloudReady;
+  setChip('translationChip',cloudReady&&configured===true?'ok':cloudReady?'warn':'off',ownerOnly?'Translation: owner only':!cloudReady?'Translation: log in':configured===true?'Translation: DeepSeek · cloud':configured===false?'Translation: unavailable':'Translation: checking cloud');
   const translationHelp=translationSetupMessage();
-  $('btnTranslate').disabled = state.translationBusy || !$('transSource').value.trim();
+  $('btnTranslate').disabled = ownerOnly || state.translationBusy || !$('transSource').value.trim();
   $('btnTranslateSel').disabled = !selectedTranslationText();
   const translateAction=$('selPopup').querySelector('[data-act="translate"]'); if(translateAction) translateAction.hidden=false;
   $('transSetupStatus').textContent=translationHelp;
-  $('btnTranslationSetup').hidden=!translationHelp;
+  $('btnTranslationSetup').hidden=ownerOnly||!translationHelp;
+  $('btnTranslationSetup').textContent=cloudReady?'Check service again':'Log in';
   $('zoteroStatusDialog').textContent = c.serverMismatch?'Different Zotero library detected. Use Review new Zotero library; local drafts are retained.':(state.conflicts.length?`${state.conflicts.length} conflict(s) retained. Sync opens them for review.`:(c.connected ? (c.status?`Zotero reachable: ${!!(c.status.zotero||{}).reachable}; writable: ${!!(c.status.zotero||{}).writable}`:'Status unknown') : 'Not connected to local companion.'));
 }
 
@@ -120,7 +122,9 @@ async function boot(){
     location.replace('/papers/'+(requestId&&/^(0|[1-9][0-9]{0,8})$/.test(requestId)?'?next='+requestId:''));
     return;
   }
+  $('btnNewNote').disabled=true;
   bindEvents();
+  for(const tab of document.querySelectorAll('.pane-tab'))tab.disabled=false;
   cloudTranslation.refresh();
   await consumeFragment();
   loadSettings();
@@ -128,23 +132,28 @@ async function boot(){
   if(params.get('connect')==='1') $('settingsDialog').showModal();
   const idRaw = params.get('id');
   const id = idRaw!=null ? Number(idRaw) : NaN;
-  if(!Number.isInteger(id) || id<0){ $('paperTitle').textContent='Choose a paper'; $('pdfLoading').hidden=true; $('pdfDirect').hidden=true; $('btnNewNote').disabled=true; showPdfError('Choose a paper from the library to start reading.'); renderStateChips(); await maybeConnectFromToken(); return; }
+  if(!Number.isInteger(id) || id<0||idRaw===''){ $('paperTitle').textContent='Choose a paper'; $('pdfLoading').hidden=true; $('pdfDirect').hidden=true; $('btnNewNote').disabled=true; showPdfError('Choose a paper from the library to start reading.'); renderStateChips(); if(!hostedLibrary)await maybeConnectFromToken(); return; }
   state.fileId=id;
   setStatusMsg('Loading paper data\u2026');
-  await restoreSplit();
   renderStateChips();
   try{
     await loadPaper(id);
   }catch(e){ $('pdfLoading').hidden=true; $('pdfDirect').hidden=true; $('btnNewNote').disabled=true; state.fileId=null; showPdfError('Could not load paper data: '+e.message); return; }
-  if(!state.webProjection)await loadLocalState();
+  await restoreSplit();
+  if(!state.webProjection){
+    await loadLocalState();
+    state.draftsReady=true;
+    $('btnNewNote').disabled=false;
+  }
   renderStateChips();
   if(state.webProjection)showTab('trans');
   else{
     renderPanels();
     if(state.notes.length) selectNote(state.selectedNote && state.notes.some(n=>n.id===state.selectedNote) ? state.selectedNote : state.notes[0].id);
     else { showTab('notes'); refreshActiveEditor(); }
+    if(state.requestedTab)showTab(state.requestedTab);
   }
-  const servicesReady=state.readingMaterial?Promise.resolve():maybeConnectFromToken();
+  const servicesReady=$('btnLibraryConnect').hidden?Promise.resolve():maybeConnectFromToken();
   await loadPdf();
   await servicesReady;
   if(state.pdf||state.readingText)setStatusMsg(state.pending.length?'Local drafts retained':state.cloudOrigin?'Ready · private library item':'Ready · published notes and annotations');
@@ -200,12 +209,14 @@ async function loadPaper(id){
     if(!r.ok)throw Error(r.status===404?'This paper is not in your account.':'Private paper unavailable. Try again.');
     if(accountSession()?.token!==session.token)throw Error('Your account changed. Reopen the paper.');
     const cloud=await r.json();
+    if(accountSession()?.token!==session.token)throw Error('Your account changed. Reopen this item.');
     state.cloudOrigin=state.defaultService=base;
     state.cloudSpaceId=cloud.spaceId;
     state.cloudSession=session;
     state.data=cloud;
     state.readingMaterial=!!cloud.materialType&&cloud.materialType!=='paper';
     state.webProjection=state.readingMaterial&&cloud.originalFormat==='web';
+    if(state.readingMaterial||!session.user.admin||cloud.spaceId!=='personal')hideZotero();
     if(state.readingMaterial)configureReadingMaterial();
     idx={papers:[{fileId:id,title:cloud.title,pdfUrl:cloud.pdf?.url}]};
     const recheck=()=>{if(accountSession()?.token!==session.token)location.replace('/papers/');};
@@ -306,12 +317,13 @@ function normalizeNote(n){
 function defaultLocal(){ return {pending:[],baselines:{},tombstones:{},keyMap:{},drafts:{},notes:{},created:{},serverId:state.companion.serverId||null, updatedAt:null}; }
 async function loadLocalState(){
   const key=paperKey(state.fileId,'state');
-  let s = await storeGet(key);
-  if(!s || typeof s!=='object') s=null;
-  if(!s){
-    // also attempt legacy localStorage json
-    try{ const raw=lsGet(key); if(raw) s=JSON.parse(raw); }catch{}
-  }
+  // A page can close between the synchronous backup and the IndexedDB commit.
+  let s=await idbGet(key);
+  try{
+    const backup=JSON.parse(lsGet(key)||'null');
+    if(backup&&(!s||String(backup.updatedAt||'')>String(s.updatedAt||'')))s=backup;
+  }catch{}
+  if(!s||typeof s!=='object')s=null;
   const d = Object.assign(defaultLocal(), s||{});
   state.pending = Array.isArray(d.pending)?d.pending:[];
   state.selectedNote=d.selectedNote||null;
@@ -360,7 +372,7 @@ function applyLocalToSnapshot(){
 }
 
 async function persistLocal(opts={}){
-  if(state.fileId==null||state.webProjection) return;
+  if(!state.draftsReady||state.fileId==null||state.webProjection) return;
   const payload = {
     schemaVersion:1, fileId:state.fileId, serverId:state.companion.serverId||null, serverMismatch:!!state.companion.serverMismatch, liveSnapshot:state.liveSnapshot||null,
     pending:state.pending, baselines:state.baselines, tombstones:state.tombstones, keyMap:state.keyMap, selectedNote:state.selectedNote, conflicts:state.conflicts, current:{annotations:state.annotations,notes:state.notes},
@@ -369,10 +381,15 @@ async function persistLocal(opts={}){
   };
   const key=paperKey(state.fileId,'state');
   const backedUp=lsSet(key,JSON.stringify(payload));
+  if(state.cloudSession){
+    const indexKey='pl.counts.'+state.cloudSession.user.id+'.'+state.cloudSpaceId+'.'+state.fileId;
+    lsSet(indexKey,JSON.stringify({notesCount:state.notes.length,annotationCount:state.annotations.length}));
+  }
   try{ await storeSet(key,payload); }catch(e){ if(!backedUp){ $('noteSaveState').textContent='Save failed'; toast('Could not save local draft: '+e.message,'error'); throw e; } }
 }
 
 function setSyncState(s,msg){
+  if(s==='draft'&&state.readingMaterial)msg='Saved on this device';
   state.syncState=s;
   renderStateChips();
   if(msg) setStatusMsg(msg);
@@ -475,11 +492,13 @@ function setupDivider(){
 }
 
 /* ---------------- PDF loading / lazy pages ---------------- */
-function configureReadingMaterial(){
+function hideZotero(){
   for(const name of ['zoteroChip','btnLibraryConnect','btnConnect','btnDisconnect','btnOpenLocal','btnCopySession','btnAuthorize','btnPull','btnReconcile','btnSync']){
     $(name).hidden=true;
   }
   for(const element of document.querySelectorAll('[data-zotero-settings]'))element.hidden=true;
+}
+function configureReadingMaterial(){
   $('pdfPane').setAttribute('aria-label',state.data.format==='text'?'Reading text':'PDF document');
   if(state.webProjection){
     $('pdfPane').classList.add('web-reading');
@@ -509,6 +528,7 @@ async function loadWebProjection(){
       state.lastSelection=text?{text}:null;
       $('btnTranslateSel').disabled=!text;
       if(show&&rect)showSelPopup(rect);else hideSelPopup();
+      if(text&&show&&state.translateEnabled)openTranslate(text,false);
     });
     setStatusMsg('Ready · original page view');
   }catch(error){
@@ -889,13 +909,19 @@ function showSelPopup(clientRect){
 }
 function hideSelPopup(){ $('selPopup').hidden=true; }
 
+let selectionTimer;
+function clearDocumentSelection(){
+  clearTimeout(selectionTimer);hideSelPopup();state.lastSelection=null;$('btnTranslateSel').disabled=true;
+}
 function handleSelectionEnd(){
-  setTimeout(()=>{
+  clearTimeout(selectionTimer);
+  selectionTimer=setTimeout(()=>{
     const info=collectSelectionRects();
     if(!info || !info.text){ hideSelPopup(); state.lastSelection=null; $('btnTranslateSel').disabled=true; return; }
     state.lastSelection=info;
     showSelPopup(info.clientRect);
     $('btnTranslateSel').disabled = !info.text;
+    if(state.translateEnabled)openTranslate(info.text,false);
   },10);
 }
 
@@ -915,7 +941,7 @@ async function createAnnoFromSelection(type){
     state.annotations.push(normalizeAnno(anno));
     enqueue({action:'create',kind:'annotation',id,value:cleanAnnoValue(anno)});
   }
-  window.getSelection()?.removeAllRanges(); state.lastSelection=null; hideSelPopup();
+  window.getSelection()?.removeAllRanges(); clearDocumentSelection();
   renderAllOverlays(); renderPanels();
   if(ids.length) selectAnnotation(ids[0],true);
   toast(type[0].toUpperCase()+type.slice(1)+(state.readingText?' added locally.':' added locally on '+ids.length+' page(s).'),'ok');
@@ -1185,7 +1211,7 @@ function deleteNoteById(id){
 function renderNoteList(){
   const list=$('noteList'); list.innerHTML='';
   $('noteCount').textContent=String(state.notes.length);
-  if(!state.notes.length){ const e=document.createElement('div'); e.className='empty-state'; e.textContent='No reading notes for this paper in the published snapshot. Create one with New note.'; list.appendChild(e); return; }
+  if(!state.notes.length){ const e=document.createElement('div'); e.className='empty-state'; e.textContent='No notes yet. Choose New note to start writing.'; list.appendChild(e); return; }
   for(const n of state.notes){
     const card=document.createElement('div'); card.className='anno-card'+(state.selectedNote===n.id?' selected':''); card.dataset.noteId=n.id; card.tabIndex=0;
     const head=document.createElement('div'); head.className='ac-head';
@@ -1233,7 +1259,8 @@ function bindTranslationControls(){
 }
 function translationSetupMessage(){return cloudTranslation.message;}
 function beginCloudTranslation(){
-  if(!accountSession()){location.href='/papers/add/';return;}
+  if(!accountSession()){location.href='/papers/?next='+state.fileId;return;}
+  cloudTranslation.refresh();
   toast(cloudTranslation.message||'Cloud translation is connected.','info');
 }
 function translateSelection(){
@@ -1244,13 +1271,25 @@ function translateSelection(){
   lsSet(TRANS_KEY,JSON.stringify({enabled:true}));
   openTranslate(text);
 }
-function openTranslate(text){
-  showTab('trans');
-  $('transSource').value=(text||getSelectedPdfText()||'').slice(0,4000);
+let translationVersion=0;
+function resetTranslation(){
+  translationVersion++;
+  state.translation=null;
+  $('transResult').hidden=true;
+  $('transResult').replaceChildren();
+  $('btnAddTransToNote').disabled=true;
   $('transStatus').textContent='';
-  constrainText();
+}
+function openTranslate(text,focus=true){
+  const value=(text||getSelectedPdfText()||'').slice(0,4000);
+  if(!value)return;
+  showTab('trans');
+  if($('transSource').value!==value){
+    resetTranslation();
+    $('transSource').value=value;
+  }
   renderStateChips();
-  $('transSource').focus();
+  if(focus)$('transSource').focus();
 }
 function constrainText(){ const el=$('transSource'); if(el.value.length>4000) el.value=el.value.slice(0,4000); }
 async function doTranslate(){
@@ -1258,12 +1297,14 @@ async function doTranslate(){
   const text=$('transSource').value.trim();
   if(!text){ $('transStatus').textContent='Nothing to translate.'; return; }
   if(text.length>4000){ $('transStatus').textContent='Text too long (max 4000 characters).'; return; }
+  const requestVersion=translationVersion;
   state.translationBusy=true;
   $('btnTranslate').disabled=true;
   try{
     if(!cloudTranslation.session()){beginCloudTranslation();return;}
     $('transStatus').textContent='Translating in the cloud…';
     const res=await cloudTranslation.translate(text);
+    if(requestVersion!==translationVersion)return;
     const out=res&&res.text?res.text:'';
     state.translation={original:text,translated:out,model:res.model||'deepseek-flash'};
     const box=$('transResult'); box.hidden=false;
@@ -1273,7 +1314,7 @@ async function doTranslate(){
     const m=document.createElement('div'); m.className='hint'; m.textContent=res.model?('Model: '+res.model):''; box.appendChild(m);
     $('btnAddTransToNote').disabled=!!state.webProjection;
     $('transStatus').textContent='Done.';
-  }catch(e){ $('transStatus').textContent='Translation failed: '+e.message; }
+  }catch(e){ if(requestVersion===translationVersion)$('transStatus').textContent='Translation failed: '+e.message; }
   finally{ state.translationBusy=false; renderStateChips(); }
 }
 function addTranslationToNote(){
@@ -1354,6 +1395,7 @@ function bindConnectionSharing(){
       try{state.translateEnabled=!!JSON.parse(lsGet(TRANS_KEY)||'{}').enabled;}catch{state.translateEnabled=false;}
       $('chkTranslate').checked=state.translateEnabled;return;
     }
+    if($('btnLibraryConnect').hidden||!state.draftsReady)return;
     if(event.key!==CONNECTION_KEY && event.key!==null) return;
     connectionGeneration++;
     const record=readSharedConnection();
@@ -1947,11 +1989,14 @@ function localReaderUrl(){
 function bindEvents(){
   setupDivider();
   bindConnectionSharing();
-  window.addEventListener('focus',()=>{if(!document.hidden)refreshServiceStatus().catch(()=>{});});
-  window.addEventListener('beforeunload',()=>{ flushNoteSaveSync(); persistLocal({quiet:true}); });
-  document.addEventListener('visibilitychange',()=>{ if(document.hidden) { flushNoteSaveSync(); persistLocal({quiet:true}); } else refreshServiceStatus().catch(()=>{}); });
+  window.addEventListener('focus',()=>{if(!document.hidden){cloudTranslation.refresh();if(state.draftsReady&&!$('btnLibraryConnect').hidden)refreshServiceStatus().catch(()=>{});}});
+  window.addEventListener('pagehide',()=>{ flushNoteSaveSync(); persistLocal({quiet:true}); });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) { flushNoteSaveSync(); persistLocal({quiet:true}); } else if(state.draftsReady&&!$('btnLibraryConnect').hidden)refreshServiceStatus().catch(()=>{}); });
   window.addEventListener('resize',debounce(()=>{ applySplit(); if(state.fitMode) requestRerender(); else reRenderAll(); updateCurrentPageFromScroll(); },250));
-  ['tabAnno','tabNotes','tabTrans'].forEach(id=>$(id).addEventListener('click',()=>showTab(id==='tabAnno'?'anno':id==='tabNotes'?'notes':'trans')));
+  ['tabAnno','tabNotes','tabTrans'].forEach(id=>$(id).addEventListener('click',()=>{
+    state.requestedTab=id==='tabAnno'?'anno':id==='tabNotes'?'notes':'trans';
+    showTab(state.requestedTab);
+  }));
   $('btnPrev').addEventListener('click',()=>goToPage(state.curPage-1));
   $('btnNext').addEventListener('click',()=>goToPage(state.curPage+1));
   $('btnFirst').addEventListener('click',()=>goToPage(1));
@@ -1969,7 +2014,15 @@ function bindEvents(){
   $('btnUndoDelete').addEventListener('click',undoLocalDeletion);
   $('btnCopy').addEventListener('click',async()=>{ const t=getSelectedPdfText(); if(!t){ toast('Select text first.','error'); return; } try{ await navigator.clipboard.writeText(t); toast('Copied selected text.','ok'); }catch{ toast('Copy failed; select and copy manually.','error'); } });
   bindTranslationControls();
-  document.addEventListener('selectionchange',()=>{ if(!state.pdf&&!state.readingText) return; const sel=window.getSelection(); if(!sel||sel.isCollapsed){ hideSelPopup(); return; } const an=sel.anchorNode; if(an && pageElementFromNode(an)) handleSelectionEnd(); });
+  document.addEventListener('selectionchange',()=>{
+    if(!state.pdf&&!state.readingText)return;
+    const sel=window.getSelection();
+    if(!sel||sel.isCollapsed||!pageElementFromNode(sel.anchorNode)){clearDocumentSelection();return;}
+    handleSelectionEnd();
+  });
+  for(const name of ['btnTranslateSel','btnCopy','btnHighlight','btnUnderline']){
+    $(name).addEventListener('mousedown',event=>event.preventDefault());
+  }
   document.addEventListener('mousedown',e=>{ if(!$('selPopup').hidden && !$('selPopup').contains(e.target)){ const inPdf=pageElementFromNode(e.target); if(!inPdf) hideSelPopup(); } });
   $('pdfScroll').addEventListener('click',e=>{ if(pointToolActive){ placePointNote(e.clientX,e.clientY); return; } });
   $('pdfScroll').addEventListener('scroll',debounce(()=>{ updateCurrentPageFromScroll(); },150));
@@ -1987,7 +2040,7 @@ function bindEvents(){
   $('noteSelect').addEventListener('change',()=>{ const id=$('noteSelect').value; if(id) selectNote(id); });
   $('btnInsertQuote').addEventListener('click',()=>{ const a=state.annotations.find(x=>x.id===state.selectedAnno); if(a) quoteToNote(a); else toast('Select an annotation first.','error'); });
   $('btnTranslate').addEventListener('click',()=>doTranslate());
-  $('transSource').addEventListener('input',()=>{ constrainText(); renderStateChips(); });
+  $('transSource').addEventListener('input',()=>{ resetTranslation();constrainText();renderStateChips(); });
   $('btnAddTransToNote').addEventListener('click',()=>addTranslationToNote());
   $('btnInvertPending').addEventListener('click',()=>{ if(!state.pending.length){ toast('No unsynced local changes to revert.','info'); return; } if(!confirm('Discard unsynced local changes and restore the last snapshot? Export drafts first if you want a backup.')) return; state.editorDirty=false; if(state.saveTimer) state.saveTimer.cancel(); state.pending=[]; state.baselines={}; state.tombstones={}; const original=state.liveSnapshot||state.data||{}; state.annotations=(original.annotations||[]).map(normalizeAnno); state.notes=(original.notes||[]).map(normalizeNote); persistLocal({quiet:true}); renderAllOverlays(); renderPanels(); refreshActiveEditor(); setSyncState('snapshot','Reverted view to snapshot'); toast('Local view reverted to snapshot.','ok'); });
   $('btnSettings').addEventListener('click',()=>$('settingsDialog').showModal());

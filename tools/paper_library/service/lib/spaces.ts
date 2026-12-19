@@ -35,15 +35,15 @@ function settings(input:any):R2Config {
 }
 function remoteClient(config:R2Config){
  const aws = new AwsClient({accessKeyId:config.accessKeyId,secretAccessKey:config.secretAccessKey,service:'s3',region:'auto',retries:0});
- return async (method:string,key:string,body?:Uint8Array<ArrayBuffer>,headers?:HeadersInit)=>{
+ return async (method:string,key:string,body?:Uint8Array<ArrayBuffer>|ReadableStream<Uint8Array>,headers?:HeadersInit)=>{
   const path = key.split('/').map(encodeURIComponent).join('/');
   return aws.fetch(`https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}/${path}`,
-   {method,body,headers,redirect:'error',signal:AbortSignal.timeout(25000)});
+   {method,body,headers,redirect:'error',signal:AbortSignal.timeout(body instanceof ReadableStream?300000:25000)});
  };
 }
 export async function storage(space:Space) {
  if(space.kind==='legacy')return {
-  async put(key:string,data:Uint8Array<ArrayBuffer>,contentType='application/pdf'){await bindings().BUCKET.put(key,data,{httpMetadata:{contentType}});},
+  async put(key:string,data:Uint8Array<ArrayBuffer>|ReadableStream<Uint8Array>,contentType='application/pdf'){await bindings().BUCKET.put(key,data,{httpMetadata:{contentType}});},
   async remove(key:string){await bindings().BUCKET.delete(key);},
   async get(key:string,range:{offset:number;length:number}|null){return (await bindings().BUCKET.get(key,range?{range}:{}))?.body??null;},
   async size(key:string){return (await bindings().BUCKET.head(key))?.size??null;}
@@ -57,7 +57,7 @@ export async function storage(space:Space) {
   return response;
  }
  return {
-  async put(key:string,data:Uint8Array<ArrayBuffer>,contentType='application/pdf'){await checked(await call('PUT',key,data,{'Content-Type':contentType}));},
+  async put(key:string,data:Uint8Array<ArrayBuffer>|ReadableStream<Uint8Array>,contentType='application/pdf'){await checked(await call('PUT',key,data,{'Content-Type':contentType}));},
   async remove(key:string){await checked(await call('DELETE',key));},
   async get(key:string,range:{offset:number;length:number}|null){
    const response=await call('GET',key,undefined,range?{Range:`bytes=${range.offset}-${range.offset+range.length-1}`}:undefined);

@@ -53,6 +53,15 @@ npm exec -- wrangler d1 execute paper-library-local --local --config wrangler.de
 
 Use disposable files and the local account when testing. Live DeepSeek translation is owner-only. The route tests cover translation with a mock provider.
 
+## Check the library and reader
+
+- Sign up in a clean browser profile. Check that private reader links return to the requested material after login and that logging out clears the view. Test with two different accounts and spaces.
+- Try an arXiv ID, a local paper, a linked blog, a DOCX and a technical report. Include a multi-page PDF over 25 MiB. Check the title, date policy, keywords, duplicate response, storage usage and downloaded file checksum.
+- Exercise search, all material tabs, filters and sorting. Open a result, add a local draft, reload, and verify that returning to the library keeps the selected filters. Check wide and narrow viewports. Web projections only support selection and translation.
+- The browser requests catalogue pages with `limit` and `before`. Filters apply to the entire selected space. Browser note counts include local edits after opening the material in this reader.
+- File uploads accept PDFs up to 90 MiB and DOCX files up to 25 MiB. PDF downloads from remote links during import retain the 25 MiB limit. For larger reports use the file picker. The upload helper in [pdf-upload.ts](frontend/pdf-upload.ts) streams large PDFs as raw request bodies. [material-store.ts](service/lib/material-store.ts) checks the PDF signature, length and digest before creating a record. Deploy the Worker before releasing a client that uses this path.
+- The login artwork and catalogue banner share [lakeside.webp](../../papers/add/assets/lakeside.webp). Keep its path in the Pages allowlist. Regenerate the frontend after changing the shared styling.
+
 ## Submit and publish changes
 
 1. Open a feature branch. Run the relevant tests and use the local preview for UI changes.
