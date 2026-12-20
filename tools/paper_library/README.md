@@ -64,6 +64,14 @@ Use disposable files and the local account when testing. Live DeepSeek translati
 - [intake.mjs](frontend/intake.mjs) detects PDF and DOCX signatures, extracts Word headings, proposes categories and canonicalizes keywords. [pdf-upload.ts](frontend/pdf-upload.ts) checks for an identical PDF in the selected space before transferring it. The service remains authoritative for duplicate detection. A link preview fetches the source without adding a record. Check manual overrides and stale responses when testing new inputs.
 - Run `npm --prefix tools/paper_library/frontend test` to check the intake helpers. For browser testing, use the local Worker and a test space. Verify a renamed file, a malformed file, a large PDF, a Word file, a web address and a repeated PDF. Repeat at phone width and verify that the save action stays visible.
 
+## Working with notes
+
+The reader's [note tools](../../papers/reader/note-tools.js) use the existing per-document browser draft. Select text in a PDF or Word reading and use **Add to note** to append an excerpt. **Clip PDF** draws a rectangle on a single rendered PDF canvas. This needs no screen capture access. Press Esc to cancel. Images can also be pasted, dropped or added with **Image**. Web projections remain read-only.
+
+Images are re-encoded locally, with a 16 MiB input limit and a combined encoded budget of about 2.8 MB per document. The Zotero bridge cannot create embedded image attachments. A note containing a new inline bitmap stays on the device and is excluded from that sync batch. **Export HTML** saves the active note with embedded images. The JSON draft transfer still supports moving drafts to another browser. Do not publish these exports.
+
+Test in a development space by copying selected PDF text, appending an excerpt, clipping a figure, pasting an image, switching notes and reloading. Verify that the image decodes, the page link navigates, HTML export contains the images and local changes are isolated from other accounts.
+
 ## Submit and publish changes
 
 1. Open a feature branch. Run the relevant tests and use the local preview for UI changes.

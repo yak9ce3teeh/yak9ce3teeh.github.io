@@ -32,10 +32,21 @@ export async function accountFetch(path,options={},session=undefined){
   const current=session===undefined?accountSession():session,headers=new Headers(options.headers);
   headers.delete('Authorization');
   if(current)headers.set('Authorization','Bearer '+current.token);
-  try{
-    return await fetch(url,{...options,headers,cache:'no-store',redirect:'error',credentials:'omit',
-      signal:options.signal||AbortSignal.timeout(70000)});
-  }catch{throw Error('The library service is unreachable. Try again.');}
+  // Only retry safe reads. A lost response from a write may follow a successful commit.
+  const retry=(options.method||'GET').toUpperCase()==='GET'&&!options.signal&&!options.body;
+  const timeout=path==='/api/account/session'?9000:70000;
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const response=await fetch(url,{...options,headers,cache:'no-store',redirect:'error',credentials:'omit',
+        signal:options.signal||AbortSignal.timeout(timeout)});
+      if(!retry||attempt||![502,503,504].includes(response.status))return response;
+      await response.body?.cancel().catch(()=>{});
+    }catch{
+      if(!retry||attempt)throw Error('The library service is unreachable. Try again.');
+    }
+    await new Promise(resolve=>setTimeout(resolve,450));
+    if(current?.token&&accountSession()?.token!==current.token)throw Error('Your account changed. Reopen the library.');
+  }
 }
 export async function accountApi(path,options,session){
   const response=await accountFetch(path,options,session);

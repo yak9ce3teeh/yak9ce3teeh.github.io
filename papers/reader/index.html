@@ -6,7 +6,7 @@
 <title>Paper Library Reader</title>
 <script>if(location.protocol==='file:')location.replace('https://yak9ce3teeh.github.io/papers/reader/'+location.search);</script>
 <link rel="stylesheet" href="./assets/vendor/pdfjs/web/pdf_viewer.css">
-<link rel="stylesheet" href="./reader.css?v=lakeside-3">
+<link rel="stylesheet" href="./reader.css?v=study-1">
 <script type="importmap">
 {"imports":{"pdfjs-dist/build/pdf.mjs":"./assets/vendor/pdfjs/legacy/build/pdf.mjs?v=20261104-pdf-compat-1"}}
 </script>
@@ -66,6 +66,7 @@
     <div class="sel-popup" id="selPopup" hidden role="dialog" aria-label="Selection actions">
       <button type="button" data-act="highlight">Highlight</button>
       <button type="button" data-act="underline">Underline</button>
+      <button type="button" data-act="excerpt" title="Send the selection to Notes">Add to note</button>
       <button type="button" data-act="copy">Copy</button>
       <button type="button" data-act="translate">Translate</button>
     </div>
@@ -93,10 +94,19 @@
     <div class="pane-body" id="notesPanel" role="tabpanel" aria-labelledby="tabNotes" hidden>
       <div class="pane-head">
         <button class="btn small primary" id="btnNewNote" disabled type="button">New note</button>
+        <button class="btn small" type="button" id="btnNoteExport" title="Download the active note with its images">Export HTML</button>
         <span class="hint" id="noteSaveState" aria-live="polite">Saved</span>
       </div>
       <div class="note-editor">
+        <div class="note-tools" role="group" aria-label="Note tools">
+          <button class="tb" type="button" id="btnImage" title="Insert a PNG, JPEG or WebP image">＋ Image</button>
+          <input type="file" hidden id="noteImage" accept="image/png,image/jpeg,image/webp">
+          <button class="tb" type="button" id="btnClip" aria-pressed="false" title="Drag on the PDF to clip a figure into the note">Clip PDF</button>
+          <button class="tb" type="button" id="btnExpandNote" aria-pressed="false" title="Hide the note list while editing">Expand</button>
+        </div>
         <div class="note-toolbar" role="toolbar" aria-label="Note formatting">
+          <button class="tb" type="button" data-cmd="undo" aria-label="Undo" title="Undo">↶</button>
+          <button class="tb" type="button" data-cmd="redo" aria-label="Redo" title="Redo">↷</button>
           <select id="noteBlock" class="note-select" aria-label="Block format" title="Paragraph style">
             <option value="p">Paragraph</option>
             <option value="h1">Heading 1</option>
@@ -110,7 +120,8 @@
           <button class="tb" type="button" data-cmd="createLink" title="Insert link" aria-label="Insert link">Link</button>
           <button class="tb" type="button" id="btnInsertQuote" title="Insert selected annotation quote" disabled>Quote</button>
         </div>
-        <div id="noteEditor" class="note-content" contenteditable="false" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Create or select a note to write here&hellip;"></div>
+        <div id="noteEditor" class="note-content" contenteditable="false" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Click to write, paste a screenshot, or select text in the document…"></div>
+        <small class="image-note-help" id="imageNoteHelp" hidden>Image notes stay on this device. Export HTML to keep text and images together.</small>
         <div class="note-foot">
           <label class="sr-only" for="noteSelect">Select note</label>
           <select id="noteSelect" class="note-select grow" aria-label="Choose note to edit"></select>
@@ -208,6 +219,6 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="assertive" hidden></div>
-<script type="module" src="./reader.js?v=lakeside-3"></script>
+<script type="module" src="./reader.js?v=study-1"></script>
 </body>
 </html>

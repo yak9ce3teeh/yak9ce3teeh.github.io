@@ -289,3 +289,24 @@ code{background:#f0efe6;padding:0 4px;border-radius:3px;font-size:12px}
  .pdf-scroll{padding:7px 0}
  .sel-popup button{font-size:12px;padding:7px}
 }
+/* Note tools stay usable with a narrow split pane. */
+.note-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.note-tools button{background:var(--accent-soft);color:var(--accent-dark);font-weight:600;border-radius:7px}
+.note-tools button[aria-pressed=true]{background:var(--accent);color:white}
+#btnExpandNote{margin-left:auto}
+#notesPanel.expanded .pane-head.sub,#notesPanel.expanded #noteList{display:none}
+#notesPanel.expanded .note-editor{flex:1 0 auto}
+#notesPanel.expanded .note-content{flex:1;min-height:190px;max-height:none}
+#notesPanel .pane-head{flex-wrap:wrap;gap:8px}
+#noteSaveState{margin-left:auto}
+.note-content{resize:vertical;max-height:55vh}
+.note-content img{display:block;max-width:100%;height:auto;border-radius:4px}
+.note-content .note-figure{margin:10px 0}
+.note-figure figcaption,.image-note-help{color:var(--muted);font-size:12px;line-height:1.5;margin-top:4px}
+.note-content .quote-block{font-size:14px;padding:8px 11px;margin-block:8px}
+.note-content :is(.quote-block,.note-figure) a{cursor:pointer;font-weight:600;font-size:12px;text-decoration:underline}
+.note-content.drop-ready{border-color:var(--accent);background:var(--accent-soft)}
+.note-content[contenteditable=false]:empty{cursor:text}
+.pdf-scroll.clip-mode .pdf-page,.pdf-scroll.clip-mode .pdf-page *{cursor:crosshair!important;user-select:none!important;touch-action:none}
+.clip-rectangle{pointer-events:none;position:absolute;z-index:12;outline:2px solid var(--accent);background:#3a82fd13;box-shadow:0 0 0 6000px #0c274a45}
+@media(max-width:660px){.note-tools .tb{font-size:12px;padding:5px 8px}.note-editor{gap:7px}.note-content{resize:none}}

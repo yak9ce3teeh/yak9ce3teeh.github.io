@@ -1,6 +1,7 @@
+import {installNoteTools,hasNoteImage} from './note-tools.js?v=study-1';
 import {endpoint} from './library-accounts.js?v=20261103-spaces-1';
 import {createCloudTranslation} from './cloud-translation.js?v=20261118-accounts';
-import {accountOrigin,accountFetch,accountSession,SESSION_KEY,SESSION_EVENT,saveSession} from './account-client.js?v=20261118-accounts';
+import {accountOrigin,accountFetch,accountSession,SESSION_KEY,SESSION_EVENT,saveSession} from './account-client.js?v=study-1';
 import * as pdfjsLib from 'pdfjs-dist/build/pdf.mjs';
 import {renderReadingText,readingSelection,rangeForReading} from './reading-text.js?v=reading-materials-1';
 import {fetchProjection,mountProjection} from './web-projection.js?v=web-projection-1';
@@ -119,7 +120,7 @@ function renderStateChips(){
 async function boot(){
   const requestId=new URLSearchParams(location.search).get('id');
   if(hostedLibrary&&!accountSession()){
-    location.replace('/papers/'+(requestId&&/^(0|[1-9][0-9]{0,8})$/.test(requestId)?'?next='+requestId:''));
+    location.replace(requestId&&/^(0|[1-9][0-9]{0,8})$/.test(requestId)?loginTarget(requestId):'/papers/');
     return;
   }
   $('btnNewNote').disabled=true;
@@ -155,6 +156,8 @@ async function boot(){
   }
   const servicesReady=$('btnLibraryConnect').hidden?Promise.resolve():maybeConnectFromToken();
   await loadPdf();
+  const requestedPage=Number(new URL(location.href).searchParams.get('page'));
+  if(state.pdf&&Number.isSafeInteger(requestedPage)&&requestedPage>0&&requestedPage<=state.numPages)goToPage(requestedPage,false);
   await servicesReady;
   if(state.pdf||state.readingText)setStatusMsg(state.pending.length?'Local drafts retained':state.cloudOrigin?'Ready · private library item':'Ready · published notes and annotations');
 }
@@ -198,6 +201,10 @@ async function maybeConnectFromToken(){
 }
 
 /* ---------------- Paper + snapshot ---------------- */
+function loginTarget(id){
+  const page=new URL(location.href).searchParams.get('page');
+  return '/papers/?next='+id+(page&&/^[1-9]\d{0,5}$/.test(page)?'&page='+page:'');
+}
 async function loadPaper(id){
   let idx=null;
   if(hostedLibrary||id>=1000000){
@@ -205,7 +212,7 @@ async function loadPaper(id){
     if(!session)throw new Error('Log in from My Library to read this private paper.');
     const base=await accountOrigin();
     const r=await accountFetch('/api/papers/'+id+'/reader',{},session);
-    if(r.status===401){if(accountSession()?.token===session.token)saveSession(null);if(hostedLibrary)location.replace('/papers/?next='+id);throw Error('Your session ended. Log in again.');}
+    if(r.status===401){if(accountSession()?.token===session.token)saveSession(null);if(hostedLibrary)location.replace(loginTarget(id));throw Error('Your session ended. Log in again.');}
     if(!r.ok)throw Error(r.status===404?'This paper is not in your account.':'Private paper unavailable. Try again.');
     if(accountSession()?.token!==session.token)throw Error('Your account changed. Reopen the paper.');
     const cloud=await r.json();
@@ -380,7 +387,7 @@ async function persistLocal(opts={}){
     updatedAt:new Date().toISOString()
   };
   const key=paperKey(state.fileId,'state');
-  const backedUp=lsSet(key,JSON.stringify(payload));
+  const backedUp=state.notes.some(n=>hasNoteImage(n.html))?false:lsSet(key,JSON.stringify(payload));
   if(state.cloudSession){
     const indexKey='pl.counts.'+state.cloudSession.user.id+'.'+state.cloudSpaceId+'.'+state.fileId;
     lsSet(indexKey,JSON.stringify({notesCount:state.notes.length,annotationCount:state.annotations.length}));
@@ -396,7 +403,7 @@ function setSyncState(s,msg){
 }
 
 /* ---------------- Sync pending queue helpers ---------------- */
-function enqueue(change){
+function enqueue(change,persist=true){
   const existing = state.pending.find(p=>p.id===change.id && p.kind===change.kind);
   const item = Object.assign({}, change, {operationId:change.operationId||uuid(), localUpdatedAt:new Date().toISOString()});
   if(existing){
@@ -410,7 +417,7 @@ function enqueue(change){
     state.pending.push(item);
   }
   setSyncState('draft','Local draft - unsynced changes');
-  persistLocal({quiet:true});
+  if(persist)persistLocal({quiet:true});
 }
 function removePending(id,kind){ state.pending=state.pending.filter(p=>!(p.id===id&&p.kind===kind)); }
 function ensureBaseline(item){
@@ -439,6 +446,7 @@ function refreshActiveEditor(){
   const note=currentNote();
   $('noteEditor').innerHTML=note?sanitizeHtml(note.local?note.html:(note.displayHtml||note.html||'')):'';
   $('noteEditor').contentEditable=note&&!note.readOnly?'true':'false';
+  $('imageNoteHelp').hidden=!hasNoteImage(note?.html);
   $('btnUndoDelete').disabled=!Object.keys(state.tombstones).length;
 }
 function fastHash(str){
@@ -499,6 +507,7 @@ function hideZotero(){
   for(const element of document.querySelectorAll('[data-zotero-settings]'))element.hidden=true;
 }
 function configureReadingMaterial(){
+  $('btnClip').hidden=state.data.format==='text';
   $('pdfPane').setAttribute('aria-label',state.data.format==='text'?'Reading text':'PDF document');
   if(state.webProjection){
     $('pdfPane').classList.add('web-reading');
@@ -514,7 +523,7 @@ function configureReadingMaterial(){
     for(const id of ['btnHighlight','btnUnderline','btnPointNote','tabAnno','tabNotes']){
       $(id).disabled=true;$(id).title='Unavailable for web pages';
     }
-    for(const action of $('selPopup').querySelectorAll('[data-act="highlight"], [data-act="underline"]'))action.hidden=true;
+    for(const action of $('selPopup').querySelectorAll('[data-act="highlight"], [data-act="underline"], [data-act="excerpt"]'))action.hidden=true;
   }
 }
 
@@ -904,7 +913,9 @@ function showSelPopup(clientRect){
   pop.hidden=false;
   const w=pop.offsetWidth||240;
   let left=clamp(clientRect.left+clientRect.width/2-w/2, 6, window.innerWidth-w-6);
-  let top=clientRect.top-42; if(top<70) top=clientRect.bottom+8;
+  let top=clientRect.top-pop.offsetHeight-8;
+  if(top<70)top=clientRect.bottom+8;
+  top=clamp(top,6,Math.max(6,window.innerHeight-pop.offsetHeight-6));
   pop.style.left=left+'px'; pop.style.top=top+'px';
 }
 function hideSelPopup(){ $('selPopup').hidden=true; }
@@ -1095,7 +1106,7 @@ function undoLocalDeletion(){
 function quoteToNote(a){
   showTab('notes');
   let noteId=state.selectedNote;
-  if(!noteId){ noteId=newNote(false); }
+  if(!noteId||currentNote()?.readOnly){ noteId=newNote(false); }
   const ed=$('noteEditor');
   const div=document.createElement('div'); div.className='quote-block';
   div.textContent=a.text||(a.comment||a.type);
@@ -1136,7 +1147,12 @@ function renderNoteSelect(){
   for(const n of state.notes){ const o=document.createElement('option'); o.value=n.id; o.textContent=noteTitle(n); sel.appendChild(o); }
   if(state.selectedNote) sel.value=state.selectedNote;
 }
-function noteTitle(n){ const tmp=document.createElement('div'); tmp.innerHTML=sanitizeHtml(n.html||''); const t=(tmp.textContent||'').trim().replace(/\s+/g,' '); return t? t.slice(0,60):'Untitled note'; }
+function noteTitle(n){
+  const tmp=document.createElement('template');tmp.innerHTML=sanitizeHtml(n.html||'');
+  tmp.content.querySelectorAll('figcaption,.src').forEach(el=>el.remove());
+  const title=tmp.content.textContent.trim().replace(/\s+/g,' ');
+  return title?title.slice(0,60):tmp.content.querySelector('img')?'Image note':'Untitled note';
+}
 function selectNote(id){
   if(state.saveTimer){ state.saveTimer.cancel(); }
   flushNoteSaveSync();
@@ -1146,6 +1162,7 @@ function selectNote(id){
   if(n){ ed.innerHTML=sanitizeHtml(n.local?n.html:(n.displayHtml||n.html||'')); }
   else ed.innerHTML='';
   ed.contentEditable=n&&!n.readOnly?'true':'false';
+  $('imageNoteHelp').hidden=!hasNoteImage(n?.html);
   state.editorDirty=false;
   $('noteSelect').value=id||'';
   $('btnDeleteNote').disabled=!n;
@@ -1160,14 +1177,16 @@ function currentEditorHtml(){ return $('noteEditor').innerHTML||''; }
 function scheduleNoteSave(){
   if(!state.selectedNote) return;
   state.editorDirty=true;
+  $('imageNoteHelp').hidden=!$('noteEditor').querySelector('img[src^="data:image/"]');
   $('noteSaveState').textContent='Saving\u2026';
   if(state.saveTimer) state.saveTimer.cancel();
   state.saveTimer=debounce(async ()=>{ await flushNoteSave(); },700);
   state.saveTimer();
 }
 async function flushNoteSave(){
-  try { await persistCurrentNote(true); $('noteSaveState').textContent='Saved'; }
-  catch(e) { $('noteSaveState').textContent='Save failed'; }
+  const id=state.selectedNote;
+  try { await persistCurrentNote(true); if(id===state.selectedNote&&!state.editorDirty)$('noteSaveState').textContent='Saved'; }
+  catch(e) { if(id===state.selectedNote){state.editorDirty=true;$('noteSaveState').textContent='Save failed';} }
 }
 function flushNoteSaveSync(){
   if(!state.selectedNote) return;
@@ -1184,10 +1203,11 @@ async function persistCurrentNote(asyncPersist){
   if(!state.local) state.local={drafts:{},notes:{},created:{}};
   state.local.notes[id]=html;
   const b=state.baselines[id];
-  enqueue({action:'update',kind:'note',id,key:n.key||state.keyMap[id]||null,baseVersion:b?b.version:undefined,baseContentHash:b?b.contentHash:undefined,value:{html}});
-  if(asyncPersist) await persistLocal({quiet:true});
+  enqueue({action:'update',kind:'note',id,key:n.key||state.keyMap[id]||null,baseVersion:b?b.version:undefined,baseContentHash:b?b.contentHash:undefined,value:{html}},!asyncPersist);
+  // Capture the edit before awaiting IndexedDB. Further keystrokes mark a new revision.
   state.editorDirty=false;
   renderNoteList(); renderNoteSelect();
+  if(asyncPersist)await persistLocal({quiet:true});
 }
 function deleteNote(){ const id=state.selectedNote; if(!id){ toast('Select a note to delete.','error'); return; } deleteNoteById(id); }
 function deleteNoteById(id){
@@ -1202,7 +1222,7 @@ function deleteNoteById(id){
   else { enqueue({action:'delete',kind:'note',id,key:n.key||state.keyMap[id]||null,baseVersion:(state.baselines[id]||{}).version,baseContentHash:(state.baselines[id]||{}).contentHash}); setSyncState('draft','Note deletion stored locally'); }
   persistLocal({quiet:true});
   state.selectedNote=null; state.activeNoteDraftId=null;
-  $('noteEditor').innerHTML=''; $('btnDeleteNote').disabled=true;
+  $('noteEditor').innerHTML=''; $('imageNoteHelp').hidden=true; $('btnDeleteNote').disabled=true;
   $('noteSaveState').textContent='Saved';
   state.editorDirty=false; refreshActiveEditor();
   renderNoteList(); renderNoteSelect(); renderAnnoList();
@@ -1320,7 +1340,7 @@ async function doTranslate(){
 function addTranslationToNote(){
   if(!state.translation||state.webProjection) return;
   showTab('notes');
-  if(!state.selectedNote) newNote(false);
+  if(!state.selectedNote||currentNote()?.readOnly) newNote(false);
   const ed=$('noteEditor');
   ed.focus();
   const sel=window.getSelection(); const range=document.createRange(); range.selectNodeContents(ed); range.collapse(false); sel.removeAllRanges(); sel.addRange(range);
@@ -1674,7 +1694,12 @@ async function syncNow(){
     await pullFromZotero(true);
     if(state.syncState==='error' || state.companion.serverMismatch || state.conflicts.length) return;
     const operationId=uuid();
-    const changes=state.pending.map(p=>{
+    const eligible=state.pending.filter(p=>p.kind!=='note'||!hasNoteImage(p.value?.html));
+    if(eligible.length!==state.pending.length){
+      toast('Notes with images stay local. Use Export HTML for a portable copy.','info',7000);
+      if(!eligible.length){setSyncState('draft','Image notes retained on this device');return;}
+    }
+    const changes=eligible.map(p=>{
       const ch={action:p.action,kind:p.kind,id:p.id};
       const key=p.key||state.keyMap[p.id]; if(key) ch.key=key;
       const b=state.baselines[p.id];
@@ -2027,12 +2052,27 @@ function bindEvents(){
   $('pdfScroll').addEventListener('click',e=>{ if(pointToolActive){ placePointNote(e.clientX,e.clientY); return; } });
   $('pdfScroll').addEventListener('scroll',debounce(()=>{ updateCurrentPageFromScroll(); },150));
   $('pdfScroll').addEventListener('pointerup',()=>{ if(pointToolActive){ /* click handler already placed note */ } handleSelectionEnd(); });
+  document.addEventListener('copy',event=>{
+    const sel=window.getSelection();
+    if(!event.clipboardData||!sel?.rangeCount||sel.isCollapsed||!pageElementFromNode(sel.anchorNode)||!pageElementFromNode(sel.focusNode))return;
+    const selected=sel.toString().trim().replace(/(\p{L})-\s*\n\s*(?=\p{Ll})/gu,'$1').replace(/([^\n])\n(?=[^\n])/g,'$1 ');
+    if(selected){event.preventDefault();event.clipboardData.setData('text/plain',selected);}
+  });
   const noteEditor=$('noteEditor');
   noteEditor.addEventListener('input',()=>{ scheduleNoteSave(); });
   noteEditor.addEventListener('focus',()=>{ if(state.selectedNote) state.activeNoteDraftId=state.selectedNote; $('btnInsertQuote').disabled=!(state.activeNoteDraftId && state.selectedAnno); });
-  noteEditor.addEventListener('paste',e=>{ e.preventDefault(); const text=(e.clipboardData||window.clipboardData).getData('text/plain'); if(text) document.execCommand('insertText',false,text); });
+  installNoteTools({state,currentNote,newNote,showTab,goToPage,selection:()=>state.lastSelection||collectSelectionRects(),
+    clearSelection:clearDocumentSelection,scheduleNoteSave,flushNoteSave,toast,sanitizeHtml});
+  noteEditor.addEventListener('click',()=>{if(!currentNote()&&state.draftsReady&&!state.webProjection)newNote();});
+  $('btnExpandNote').addEventListener('click',()=>{
+    const expanded=$('notesPanel').classList.toggle('expanded');
+    $('btnExpandNote').setAttribute('aria-pressed',String(expanded));
+    $('btnExpandNote').textContent=expanded?'Collapse':'Expand';
+  });
+  document.querySelectorAll('.note-toolbar button,.note-tools button').forEach(button=>button.addEventListener('mousedown',event=>event.preventDefault()));
   document.querySelectorAll('.note-toolbar [data-cmd]').forEach(btn=>{
-    btn.addEventListener('click',()=>{ const cmd=btn.dataset.cmd; noteEditor.focus(); try{ if(cmd==='createLink'){ const url=prompt('Link URL:'); if(url) document.execCommand('createLink',false,url); } else document.execCommand(cmd,false,null); }catch{} scheduleNoteSave(); });
+    btn.addEventListener('click',()=>{ const cmd=btn.dataset.cmd; noteEditor.focus(); try{ if(cmd==='createLink'){ const url=prompt('Link URL:'); if(url&&/^(https?:\/\/|mailto:)/i.test(url.trim()))document.execCommand('createLink',false,url.trim());
+      else if(url)toast('Use a web or email link.','error'); } else document.execCommand(cmd,false,null); }catch{} scheduleNoteSave(); });
   });
   $('noteBlock').addEventListener('change',()=>{ const v=$('noteBlock').value; noteEditor.focus(); try{ document.execCommand('formatBlock',false,v); }catch{} scheduleNoteSave(); });
   $('btnNewNote').addEventListener('click',()=>newNote(true));

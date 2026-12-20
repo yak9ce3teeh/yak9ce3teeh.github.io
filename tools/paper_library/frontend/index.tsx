@@ -11,8 +11,9 @@ import './intake.css';
 type Space = {id:string;name:string;kind:'legacy'|'r2'};
 type Mode = 'login'|'signup';
 const nextPaper = new URLSearchParams(location.search).get('next');
+const nextPage=new URLSearchParams(location.search).get('page');
 const returnPath = nextPaper && /^(0|[1-9]\d{0,8})$/.test(nextPaper)
- ? '/papers/reader/?id='+encodeURIComponent(nextPaper)
+ ? '/papers/reader/?id='+encodeURIComponent(nextPaper)+(nextPage&&/^[1-9]\d{0,5}$/.test(nextPage)?'&page='+nextPage:'')
  : '';
 
 function AccountForm({onSignedIn}:{onSignedIn:(session:any)=>void}){
@@ -205,8 +206,9 @@ function App(){
   const verification=window.setInterval(verify,60000);
   const timer=window.setInterval(()=>{if(!accountSession())setUser(null);},1000);
   window.addEventListener('pageshow',changed);
+  window.addEventListener('online',verify);
   window.addEventListener('focus',verify);window.addEventListener(SESSION_EVENT,changed);window.addEventListener('storage',storage);
-  return ()=>{version++;clearInterval(timer);clearInterval(verification);window.removeEventListener('focus',verify);window.removeEventListener(SESSION_EVENT,changed);window.removeEventListener('storage',storage);};
+  return ()=>{version++;window.removeEventListener('pageshow',changed);window.removeEventListener('online',verify);clearInterval(timer);clearInterval(verification);window.removeEventListener('focus',verify);window.removeEventListener(SESSION_EVENT,changed);window.removeEventListener('storage',storage);};
  },[]);
  function signedIn(session:any){
   saveSession(session);
@@ -224,6 +226,17 @@ function App(){
   if(!accountSession())history.replaceState(null,'','/papers/');
  }
  if(checking)return <main className="cloud-shell account-shell"><p role="status">Checking your session…</p></main>;
+ if(!user&&notice&&accountSession())return <main className="cloud-shell">
+  <header className="site-header"><Brand/><a href="/">Home</a></header>
+  <section className="welcome"><div className="welcome-inner"><div className="account-card">
+   <h1>Connection interrupted</h1>
+   <p role="alert">We couldn’t check your session. Your saved sign-in is still on this device.</p>
+   <div className="actions" style={{marginTop:20}}>
+    <button className="primary" onClick={()=>{setChecking(true);window.dispatchEvent(new Event('focus'));}}>Retry connection</button>
+    <button onClick={logout}>Log out</button>
+   </div>
+  </div></div></section>
+ </main>;
  return <>
   {notice&&<p className="network-warning" role="status">{notice} <button onClick={()=>window.dispatchEvent(new Event('focus'))}>Retry</button></p>}
   {user?<Workspace key={user.id} user={user} onLogout={logout}/>:<AccountForm onSignedIn={signedIn}/>}
