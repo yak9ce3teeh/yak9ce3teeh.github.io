@@ -1,15 +1,18 @@
+import {categoryName,categoryList} from './taxonomy.mjs';
 import {bindings} from './cloud';
 import {AccountError} from './accounts';
 import categories from './categories.json';
-import {suggestKeywords,normalizeKeywords,mergeKeywordVocabulary,preferExistingKeywords} from '../public/keywords.mjs';
+import {suggestKeywords,canonicalKeywords,languageTopic,normalizeKeywords,mergeKeywordVocabulary,preferExistingKeywords} from '../public/keywords.mjs';
 
 export const otherReadingCategory='Other readings/Uncategorized';
 const types=new Set(['blog','technical-report','other']);
-const validCategories=new Set([...categories,otherReadingCategory]);
+
 const words=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/);
 const generic=new Set(['readings','uncategorized','foundations','methods','surveys','models','other','advanced','using','research','general']);
 
 function inferCategory(title:string,sample:string,records:any[]){
+ const model=languageTopic(title,sample);
+ if(model)return model;
  const titleWords=new Set(words(title));
  const bodyWords=new Set(words(sample));
  const scores=new Map<string,number>();
@@ -62,7 +65,6 @@ function optionalDate(value:unknown){
 
 export async function readingMetadata(value:any,{title,body,spaceId}:{title:string;body:string;spaceId:string}){
  if(!types.has(value?.materialType))throw new AccountError('Choose Blog, Technical report or Other materials.',400);
- if(value.category&&!validCategories.has(value.category))throw new AccountError('Choose an existing category.',400);
  const name=typeof value.title==='string'&&value.title.trim()?value.title.trim():title.trim();
  if(!name||name.length>500)throw new AccountError('Enter a reading title up to 500 characters.',400);
  const date=optionalDate(value.date);
@@ -72,6 +74,9 @@ export async function readingMetadata(value:any,{title,body,spaceId}:{title:stri
  const rows=await bindings().DB.prepare("SELECT json_object('category',json_extract(metadata,'$.category'),'keywords',json_extract(metadata,'$.keywords')) AS metadata FROM papers WHERE space_id=? ORDER BY id DESC").bind(spaceId).all();
  const documents=rows.results.map((row:any)=>JSON.parse(row.metadata));
  const vocabulary=mergeKeywordVocabulary(documents.flatMap(doc=>doc.keywords||[]));
+ const choices=categoryList([...categories,otherReadingCategory],documents.map(doc=>doc.category));
+ const category=categoryName(value.category,choices);
+ if(value.category&&!category)throw new AccountError('Choose a category or enter an area and topic, up to 80 characters each.',400);
  const abstract=body.slice(0,15000);
  const text=name+' '+abstract;
  const concepts=[
@@ -81,7 +86,7 @@ export async function readingMetadata(value:any,{title,body,spaceId}:{title:stri
  ].filter(([,pattern])=>(pattern as RegExp).test(text)).map(([label])=>label as string);
  return {
   title:name,date,materialType:value.materialType,
-  category:value.category||inferCategory(name,abstract,documents),
-  keywords:supplied.length?supplied:preferExistingKeywords([...concepts,...suggestKeywords({title:name,abstract},vocabulary)],vocabulary),
+  category:category||inferCategory(name,abstract,documents),
+  keywords:supplied.length?canonicalKeywords(supplied,vocabulary):preferExistingKeywords([...concepts,...suggestKeywords({title:name,abstract},vocabulary)],vocabulary),
  };
 }

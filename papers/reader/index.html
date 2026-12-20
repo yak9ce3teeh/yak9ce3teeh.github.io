@@ -6,7 +6,7 @@
 <title>Paper Library Reader</title>
 <script>if(location.protocol==='file:')location.replace('https://yak9ce3teeh.github.io/papers/reader/'+location.search);</script>
 <link rel="stylesheet" href="./assets/vendor/pdfjs/web/pdf_viewer.css">
-<link rel="stylesheet" href="./reader.css?v=study-1">
+<link rel="stylesheet" href="./reader.css?v=study-2">
 <script type="importmap">
 {"imports":{"pdfjs-dist/build/pdf.mjs":"./assets/vendor/pdfjs/legacy/build/pdf.mjs?v=20261104-pdf-compat-1"}}
 </script>
@@ -67,6 +67,8 @@
       <button type="button" data-act="highlight">Highlight</button>
       <button type="button" data-act="underline">Underline</button>
       <button type="button" data-act="excerpt" title="Send the selection to Notes">Add to note</button>
+      <button type="button" data-act="layout" title="Keep the original formula or diagram as it appears in the PDF">Quote layout</button>
+      <button type="button" data-act="structured" title="Use the selection as LaTeX or a text pipeline">Formula / pipeline</button>
       <button type="button" data-act="copy">Copy</button>
       <button type="button" data-act="translate">Translate</button>
     </div>
@@ -101,7 +103,11 @@
         <div class="note-tools" role="group" aria-label="Note tools">
           <button class="tb" type="button" id="btnImage" title="Insert a PNG, JPEG or WebP image">＋ Image</button>
           <input type="file" hidden id="noteImage" accept="image/png,image/jpeg,image/webp">
+          <button class="tb" type="button" id="btnPick" aria-pressed="false" title="Select an embedded image. Hold Shift to select a larger layout.">Pick image</button>
           <button class="tb" type="button" id="btnClip" aria-pressed="false" title="Drag on the PDF to clip a figure into the note">Clip PDF</button>
+          <button class="tb" type="button" id="btnFormula">Formula</button>
+          <button class="tb" type="button" id="btnPipeline">Pipeline</button>
+          <button class="tb" type="button" id="btnFormat" aria-controls="formatPanel" aria-expanded="false">Format</button>
           <button class="tb" type="button" id="btnExpandNote" aria-pressed="false" title="Hide the note list while editing">Expand</button>
         </div>
         <div class="note-toolbar" role="toolbar" aria-label="Note formatting">
@@ -119,6 +125,31 @@
           <button class="tb" type="button" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">1. List</button>
           <button class="tb" type="button" data-cmd="createLink" title="Insert link" aria-label="Insert link">Link</button>
           <button class="tb" type="button" id="btnInsertQuote" title="Insert selected annotation quote" disabled>Quote</button>
+        </div>
+        <div id="formatPanel" hidden aria-label="Text and paragraph formatting">
+          <div class="format-row">
+            <label>Font<select id="noteFont"><option value="">Font</option><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Cambria</option><option>Consolas</option><option>Microsoft YaHei</option><option>SimSun</option></select></label>
+            <label>Size<select id="noteSize"><option value="">Size</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>24</option><option>28</option><option>32</option></select></label>
+            <label>Text<input id="noteColor" type="color" value="#1655bd"></label>
+            <label>Highlight<input id="noteBg" type="color" value="#fff0a6"></label>
+          </div>
+          <div class="format-row">
+            <button type="button" data-format="underline"><u>U</u></button>
+            <button type="button" data-format="strikeThrough"><s>Strike</s></button>
+            <button type="button" data-format="subscript">x₂</button>
+            <button type="button" data-format="superscript">x²</button>
+            <button type="button" data-format="removeFormat">Clear format</button>
+          </div>
+          <div class="format-row">
+            <label>Align<select id="noteAlign"><option value="">Align</option><option>Left</option><option>Center</option><option>Right</option><option>Justify</option></select></label>
+            <label>Line spacing<select id="noteLine"><option value="">Spacing</option><option>1</option><option>1.15</option><option>1.5</option><option>1.75</option><option>2</option><option>2.5</option></select></label>
+            <label>After paragraph<select id="noteAfter"><option value="">After</option><option>0 pt</option><option>4 pt</option><option>6 pt</option><option>8 pt</option><option>12 pt</option><option>18 pt</option><option>24 pt</option></select></label>
+          </div>
+          <div class="format-row">
+            <button type="button" data-format="outdent">− Indent</button><button type="button" data-format="indent">+ Indent</button>
+            <button type="button" data-format="rule">Divider</button><button type="button" data-format="page">Page break</button>
+            <button type="button" id="btnPrintNote">Print / PDF</button>
+          </div>
         </div>
         <div id="noteEditor" class="note-content" contenteditable="false" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Click to write, paste a screenshot, or select text in the document…"></div>
         <small class="image-note-help" id="imageNoteHelp" hidden>Image notes stay on this device. Export HTML to keep text and images together.</small>
@@ -219,6 +250,18 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="assertive" hidden></div>
-<script type="module" src="./reader.js?v=study-1"></script>
+<dialog id="structureDialog" aria-labelledby="structureTitle">
+ <form id="structureForm">
+  <h2 id="structureTitle">Add to note</h2>
+  <label>Format<select id="structureType"><option value="display">Formula · display</option><option value="inline">Formula · inline</option><option value="pipeline">Pipeline · preserve spacing</option></select></label>
+  <label id="sourceTitle" for="structureSource">LaTeX</label>
+  <textarea spellcheck="false" id="structureSource" rows="5" required maxlength="6000"></textarea>
+  <div class="structure-actions"><button type="button" id="structureSample">Use example</button><span id="structurePage"></span></div>
+  <div id="structurePreview" aria-live="polite"></div>
+  <small id="structureHint"></small>
+  <div class="structure-actions"><button type="button" id="cancelStructure">Cancel</button><button type="submit" id="applyStructure">Insert</button></div>
+ </form>
+</dialog>
+<script type="module" src="./reader.js?v=study-2"></script>
 </body>
 </html>

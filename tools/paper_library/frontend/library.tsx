@@ -1,5 +1,6 @@
 'use client';
-import {useEffect,useState,useRef,type ReactNode} from 'react';
+import {categoryList} from '../service/lib/taxonomy.mjs';
+import {useMemo,useEffect,useState,useRef,type ReactNode} from 'react';
 import {mergeKeywordVocabulary} from './public/keywords.mjs';
 import baselineKeywords from './public/keyword-vocabulary.json';
 import {api,serviceFetch,openPdf,readerUrl,nativeZoteroAvailable} from './service';
@@ -36,7 +37,7 @@ async function fileDraft(draftKey:string,value?:File|null):Promise<File|undefine
   });
  }catch{return undefined;}
 }
-export default function Library({accountId,admin,accountControls,githubConnection,setGithubConnection,owner,categories,onConnect,destination,destinationName,destinationId,onBusy,settingsOpen,onSettingsChange,settingsView,onSettingsViewChange,connectionSettings,usage}:{accountId:string;admin:boolean;accountControls:ReactNode;githubConnection:any;setGithubConnection:(connection:any)=>void;owner:boolean;categories:string[];onConnect:(view?:string)=>void;destination:ReactNode;destinationName:string;destinationId:string;onBusy:(busy:boolean)=>void;settingsOpen:boolean;onSettingsChange:(open:boolean)=>void;settingsView:string;onSettingsViewChange:(view:string)=>void;connectionSettings:ReactNode;usage:ReactNode}){
+export default function Library({accountId,admin,accountControls,githubConnection,setGithubConnection,owner,categories:defaults,onConnect,destination,destinationName,destinationId,onBusy,settingsOpen,onSettingsChange,settingsView,onSettingsViewChange,connectionSettings,usage}:{accountId:string;admin:boolean;accountControls:ReactNode;githubConnection:any;setGithubConnection:(connection:any)=>void;owner:boolean;categories:string[];onConnect:(view?:string)=>void;destination:ReactNode;destinationName:string;destinationId:string;onBusy:(busy:boolean)=>void;settingsOpen:boolean;onSettingsChange:(open:boolean)=>void;settingsView:string;onSettingsViewChange:(view:string)=>void;connectionSettings:ReactNode;usage:ReactNode}){
  const draftKey='pl.cloud.form.'+accountId+'.'+(destinationId||'unassigned');
  const viewKey=draftKey+'.view';
  const [viewRevision,setViewRevision]=useState(0);
@@ -83,6 +84,7 @@ export default function Library({accountId,admin,accountControls,githubConnectio
  const manual=useRef(new Set<string>()),lastLookup=useRef('');
  const [vocabulary,setVocabulary]=useState<string[]>(baselineKeywords);
  const [form,setForm]=useState(empty),[mode,setMode]=useState('link'),[file,setFile]=useState<File>(),[papers,setPapers]=useState<any[]>([]),[busy,setBusy]=useState(''),[notice,setNotice]=useState(''),[aiNotice,setAiNotice]=useState(''),[classifying,setClassifying]=useState(false),[saved,setSaved]=useState<any>(),[syncNotice,setSyncNotice]=useState(''),[backupUrl,setBackupUrl]=useState('');
+ const categories=useMemo(()=>categoryList(defaults,papers.map(p=>p.category)),[defaults,papers]);
  useEffect(()=>{onBusy(!!busy||classifying||!!connecting);return ()=>onBusy(false);},[busy,classifying,connecting,onBusy]);
  useEffect(()=>{epoch.current++;setSaved(undefined);setPapers([]);setVocabulary(baselineKeywords);setNotice('');setSyncNotice('');setAiNotice('');if(destinationId)refresh();else catalogJob.current++;},[destinationId]);
  useEffect(()=>{
@@ -220,9 +222,9 @@ export default function Library({accountId,admin,accountControls,githubConnectio
   const keywords=manual.current.has('keywords')?form.keywords:result.keywords?result.keywords+',':'';
   setForm(prev=>({...prev,method,category,keywords}));
  }
- async function classify(){const job=epoch.current;setClassifying(true);setAiNotice('Loading free classification…');try{const m=await loadBrowser('/classification.mjs?v=20261104-tags-2');const v=await m.classify(form,categories,(message:string)=>{if(epoch.current===job)setAiNotice(message);},vocabulary);if(epoch.current!==job){setAiNotice('Details changed. Request a fresh classification if needed.');return;}setForm(prev=>({...prev,category:v.category,keywords:v.keywords?.length?v.keywords.join(', ')+',':prev.keywords}));setAiNotice(v.basis);}catch(e){setAiNotice((e as Error).message);}finally{setClassifying(false);}}
+ async function classify(){const job=epoch.current;setClassifying(true);setAiNotice('Loading free classification…');try{const m=await loadBrowser('/classification.mjs?v=taxonomy-1');const v=await m.classify(form,categories,(message:string)=>{if(epoch.current===job)setAiNotice(message);},vocabulary);if(epoch.current!==job){setAiNotice('Details changed. Request a fresh classification if needed.');return;}setForm(prev=>({...prev,category:v.category,keywords:v.keywords?.length?v.keywords.join(', ')+',':prev.keywords}));setAiNotice(v.basis);}catch(e){setAiNotice((e as Error).message);}finally{setClassifying(false);}}
  async function save(e:React.FormEvent){e.preventDefault();if(busy||classifying)return;epoch.current++;setSaved(undefined);if(!owner){setNotice('Choose an account storage space to save. Your draft is kept.');return;}setBusy('save');setSaveError('');setNotice(`Saving the paper and its PDF to ${destinationName}…`);try{const data=new FormData();data.set('metadata',JSON.stringify({...form,source:mode==='link'?form.source:form.source||'',keywords:keywordsForSave(form.keywords,vocabulary)}));if(mode==='file'){if(!file)throw new Error('Choose a PDF first.');data.set('pdf',file);}const v=await submitUpload('/api/papers',data,mode==='file'?file:undefined);clearDraft();setSaved(v.paper);addDialog.current?.scrollTo(0,0);window.dispatchEvent(new Event('papers-space-updated'));setNotice(v.already?'Already in the cloud library. The existing record was kept.':`Saved to ${destinationName}. Log in on your other devices to read it.`);await afterSave();}catch(e){setNotice('');setSaveError((e as Error).message);}finally{setBusy('');}}
- const keywordsSaved=(paper:any)=>{setVocabulary(prev=>mergeKeywordVocabulary(prev,paper.keywords||[]));setPapers(prev=>prev.map(p=>p.fileId===paper.fileId?{...p,keywords:paper.keywords}:p));setSaved((prev:any)=>prev?.fileId===paper.fileId?paper:prev);};
+ const keywordsSaved=(paper:any)=>{setVocabulary(prev=>mergeKeywordVocabulary(prev,paper.keywords||[]));setPapers(prev=>prev.map(p=>p.fileId===paper.fileId?{...p,category:paper.category,keywords:paper.keywords}:p));setSaved((prev:any)=>prev?.fileId===paper.fileId?paper:prev);};
  async function native(){return loadBrowser('/integrations/zotero.mjs');}
  useEffect(()=>{
   if(!admin||!settingsOpen||settingsView!=='integrations')return;
@@ -285,7 +287,7 @@ export default function Library({accountId,admin,accountControls,githubConnectio
   }}>
    <summary aria-label={'Manage '+paper.title} title="Manage material">•••</summary><div className="manage-menu">
    {paper.format!=='text'&&<button type="button" disabled={!!busy} onClick={()=>download(paper)}>Download PDF</button>}
-   <KeywordEditor paper={paper} vocabulary={vocabulary} onSaved={keywordsSaved}/>
+   <KeywordEditor categories={categories} onBusy={flag=>setBusy(flag?'details':'')} paper={paper} vocabulary={vocabulary} onSaved={keywordsSaved}/>
    {admin&&materialType(paper)==='paper'&&<>
     <button type="button" disabled={!!busy||!nativeZoteroAvailable()} onClick={()=>syncZotero(paper)}>{paper.archived?'Open reader to sync':'Sync to Zotero'}</button>
     <button type="button" disabled={!!busy} onClick={()=>backup(paper)}>Back up to GitHub</button>

@@ -1,4 +1,5 @@
-import {suggestKeywords,normalizeKeywords} from '../public/keywords.mjs';
+import {categoryName} from './taxonomy.mjs';
+import {suggestKeywords,canonicalKeywords,languageTopic} from '../public/keywords.mjs';
 export const MAX_PDF=25*1024*1024;
 export async function sourceFetch(url,timeout=20000){
  const signal=AbortSignal.timeout(timeout);
@@ -33,14 +34,17 @@ export function metadata(html,source){
 export function validate(meta,categories,existingKeywords=[]){
  if(!meta||typeof meta.title!=='string'||!meta.title.trim()||meta.title.length>500)throw new Error('A paper title is required (up to 500 characters).');
  if(!/^\d{4}-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/.test(meta.date||'')||Number.isNaN(Date.parse(meta.date.length===7?meta.date+'-01':meta.date))||new Date(meta.date.length===7?meta.date+'-01':meta.date).toISOString().slice(0,meta.date.length)!==meta.date)throw new Error('Enter a valid publication month or date.');
- if(!categories.includes(meta.category))throw new Error('Choose an existing category.');
+ const category=categoryName(meta.category,categories);
+ if(!category)throw new Error('Choose a category or enter an area and topic, up to 80 characters each.');
  const source=meta.source?arxiv(meta.source).source:'';
- const keywords=normalizeKeywords(meta.keywords??[]);
- return {title:meta.title.trim(),date:meta.date,category:meta.category,source,method:String(meta.method||'').slice(0,100),abstract:String(meta.abstract||'').slice(0,15000),authors:(Array.isArray(meta.authors)?meta.authors:[]).slice(0,100).map(x=>String(x).slice(0,160)),keywords:keywords.length?keywords:suggestKeywords(meta,existingKeywords)};
+ const keywords=canonicalKeywords(meta.keywords??[],existingKeywords);
+ return {title:meta.title.trim(),date:meta.date,category,source,method:String(meta.method||'').slice(0,100),abstract:String(meta.abstract||'').slice(0,15000),authors:(Array.isArray(meta.authors)?meta.authors:[]).slice(0,100).map(x=>String(x).slice(0,160)),keywords:keywords.length?keywords:suggestKeywords(meta,existingKeywords)};
 }
 export function suggest(meta,categories){
+ const topic=languageTopic(meta.title,meta.abstract);
+ if(categories.includes(topic))return {category:topic,method:'',keywords:[],basis:'Keyword suggestion'};
  const text=(meta.title+' '+meta.abstract).toLowerCase();const rules=[[/world model|jepa/,'World Models'],[/humanoid|whole.body|loco.manipulation/,'Whole-Body'],[/navigation/,'Navigation'],[/diffusion/,'Diffusion'],[/foundation model|large language/,'Foundation'],[/grasp|manipulation/,'Manipulation']];
  for(const [pattern,topic] of rules)if(pattern.test(text)){const category=categories.find(c=>c.includes(topic));if(category)return {category,method:'',keywords:[],basis:'Keyword suggestion'};}
- return {category:categories[0],method:'',keywords:[],basis:'Choose a category'};
+ return {category:'',method:'',keywords:[],basis:'Choose a category'};
 }
 export async function limited(response,limit){if(!response.ok)throw new Error('Paper source returned HTTP '+response.status+'.');const declared=Number(response.headers.get('content-length'));if(declared>limit)throw new Error('File exceeds the size limit.');const reader=response.body.getReader(),chunks=[];let length=0;try{for(;;){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>limit)throw new Error('File exceeds the size limit.');chunks.push(value);}}catch(e){await reader.cancel();throw e;}const bytes=new Uint8Array(length);let offset=0;for(const b of chunks){bytes.set(b,offset);offset+=b.length;}return bytes;}

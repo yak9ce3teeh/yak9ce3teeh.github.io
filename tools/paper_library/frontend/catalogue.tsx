@@ -1,10 +1,11 @@
 import {useEffect,useState,type ReactNode} from 'react';
 import {keywordKey,mergeKeywordVocabulary} from './public/keywords.mjs';
+import {categoryName} from '../service/lib/taxonomy.mjs';
 import {splitCategory} from './category-model.mjs';
 import {readerUrl} from './service';
 import {materialType,materialTypes,materialLabel} from './material-types.mjs';
 
-import {codeLabels,codeStatus,emptyFilters,hasCode,hasNotes,listMaterials} from './catalogue-model.mjs';
+import {groupMaterials,codeLabels,codeStatus,emptyFilters,hasCode,hasNotes,listMaterials} from './catalogue-model.mjs';
 import {Icon} from './ui';
 const sorted=(values:string[])=>[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en'));
 
@@ -13,25 +14,35 @@ export default function Catalogue({papers,state,retry,actions,viewKey}:{papers:a
   const initial={...emptyFilters,sort:'code'};
   try{return {...initial,...JSON.parse(sessionStorage.getItem(viewKey)||'{}')};}catch{return initial;}
  });
- const {search,area,category,keyword,year,code,notes,material,sort}=view;
+ const topics=sorted(papers.map(p=>p.category||''));
+ const areas=sorted(topics.map(topic=>splitCategory(topic).area));
+ const keywords=sorted(mergeKeywordVocabulary(papers.flatMap(paper=>paper.keywords||[])));
+ const {search,year,code,notes,material,sort}=view;
+ const legacy=categoryName(view.category,topics);
+ const area=view.area==='Foundations and Surveys'?'Foundation Models':view.area;
+ const category=topics.includes(legacy)?legacy:'';
+ const keyword=keywords.map(keywordKey).find(key=>key===view.keyword||key===keywordKey(view.keyword))||'';
+ useEffect(()=>{
+  if(state!=='ready')return;
+  const nextArea=areas.includes(area)?area:'';
+  if(view.area!==nextArea||view.keyword!==keyword||view.category!==category)setView(old=>({...old,area:nextArea,category,keyword}));
+ },[state,area,keyword,category,papers]);
  const [expanded,setExpanded]=useState(!!(year||code||notes));
  useEffect(()=>{try{sessionStorage.setItem(viewKey,JSON.stringify(view));}catch{}},[view,viewKey]);
  function change(fields:Partial<typeof view>){setView({...view,...fields});}
  function clear(){setView({...emptyFilters,sort});setExpanded(false);}
  const active=Object.keys(emptyFilters).some(k=>!!view[k]);
- const topics=sorted(papers.map(p=>p.category||''));
- const areas=sorted(topics.map(topic=>splitCategory(topic).area));
- const keywords=sorted(mergeKeywordVocabulary(papers.flatMap(paper=>paper.keywords||[])));
  const years=sorted(papers.map(p=>(p.date||'').slice(0,4))).reverse();
- const visible=listMaterials(papers,view,sort);
+ const visible=groupMaterials(listMaterials(papers,{...view,area,category,keyword},sort));
+ const groups=groupMaterials(papers);
  const tabs=[['','All'],...materialTypes.map(([key,label])=>[key,({paper:'Papers',blog:'Blogs','technical-report':'Technical reports',other:'Other'} as any)[key]||label])];
  return <section className="cloud-catalog" aria-label="Library materials">
   {!!papers.length&&<>
    <div className="material-tabs" role="group" aria-label="Material Category">
-    {tabs.map(([key,label])=><button key={key} aria-label={label} aria-pressed={material===key} onClick={()=>change({material:key,code:key&&key!=='paper'?'':code})}>{key==='technical-report'?<><span className="long-label">Technical reports</span><span className="short-label">Reports</span></>:label}<span className="tab-count">{key?papers.filter(p=>materialType(p)===key).length:papers.length}</span></button>)}
+    {tabs.map(([key,label])=><button key={key} aria-label={label} aria-pressed={material===key} onClick={()=>change({material:key,code:key&&key!=='paper'?'':code})}>{key==='technical-report'?<><span className="long-label">Technical reports</span><span className="short-label">Reports</span></>:label}<span className="tab-count">{key?groups.filter(([p])=>materialType(p)===key).length:groups.length}</span></button>)}
    </div>
    <div className="search-row">
-    <label className="search"><Icon name="search"/><input aria-label="Search library" placeholder="Search titles, authors, IDs or tags" type="search" value={search} onChange={e=>change({search:e.target.value})}/></label>
+    <label className="search"><Icon name="search"/><input aria-label="Search library" placeholder="Search topics, tags, aliases, titles or IDs" type="search" value={search} onChange={e=>change({search:e.target.value})}/></label>
     <label className="sort"><Icon name="sort"/><select aria-label="Sort by" value={sort} onChange={e=>change({sort:e.target.value})}>
      <option value="code">Code first</option><option value="date">Newest first</option><option value="title">Title A–Z</option><option value="stars">GitHub stars</option><option value="citations">Citations</option>
     </select></label>
@@ -64,7 +75,7 @@ export default function Catalogue({papers,state,retry,actions,viewKey}:{papers:a
   {state==='error'&&<div role="status">Could not load this space. <button type="button" onClick={retry}>Retry</button></div>}
   {state==='ready'&&(papers.length===0?<div className="empty-state"><h3>No materials yet</h3><p>Add a paper or a reading to start your library.</p></div>
    :visible.length===0?<p role="status">No materials match your filters.</p>
-   :visible.map(paper=><article className="paper-row" key={paper.fileId} id={'item-'+paper.fileId}>
+   :visible.map(([paper,...copies])=><article className="paper-row" key={paper.fileId} id={'item-'+paper.fileId}>
     <div className="paper-row-main">
      <p className="paper-meta">{[materialLabel(paper),paper.date,paper.category?.replace('/', ' / ')].filter(Boolean).join(' · ')}</p>
      <h3><a href={readerUrl(paper.fileId)}>{paper.title}</a></h3>
@@ -78,6 +89,10 @@ export default function Catalogue({papers,state,retry,actions,viewKey}:{papers:a
        return <button type="button" className="tag keyword-filter" key={key} aria-pressed={keyword===key} onClick={()=>change({keyword:keyword===key?'':key})}>{tag}</button>;
       })}
      </div>
+     {copies.length>0&&<details className="archive-copies">
+      <summary>{copies.length+1} archived copies · separate notes</summary>
+      {copies.map(copy=><div key={copy.fileId} className="copy-row"><a href={readerUrl(copy.fileId)}>Open copy #{copy.fileId} · {copy.notesCount||0} notes · {copy.annotationCount||0} annotations</a>{actions(copy)}</div>)}
+     </details>}
     </div>
     {actions(paper)}
    </article>))}

@@ -1,4 +1,6 @@
-import {installNoteTools,hasNoteImage} from './note-tools.js?v=study-1';
+import {noteSource} from './structured-notes.js';
+import {safeNoteStyle} from './note-format.js';
+import {installNoteTools,hasNoteImage} from './note-tools.js?v=study-2';
 import {endpoint} from './library-accounts.js?v=20261103-spaces-1';
 import {createCloudTranslation} from './cloud-translation.js?v=20261118-accounts';
 import {accountOrigin,accountFetch,accountSession,SESSION_KEY,SESSION_EVENT,saveSession} from './account-client.js?v=study-1';
@@ -78,12 +80,18 @@ const PURIFY_CONFIG = {
   ADD_ATTR:['data-schema-version','data-citation-items','data-citation','data-zotero-citation','data-annotation','data-annotation-id','data-note-key','data-item-key','data-parent-key','class','rel'],
   ADD_TAGS:['cite'],
   FORBID_TAGS:['script','style','iframe','object','embed','form','input','button','textarea','select'],
-  FORBID_ATTR:['onerror','onclick','onload','onmouseover','onfocus','onfocusin','srcdoc','style'],
+  FORBID_ATTR:['onerror','onclick','onload','onmouseover','onfocus','onfocusin','srcdoc'],
   ALLOW_DATA_ATTR:true,
   ALLOW_UNKNOWN_PROTOCOLS:false,
   ALLOWED_URI_REGEXP:/^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|zotero:\/\/(?:open-pdf|select|note)\/|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
   USE_PROFILES:{html:true},
 };
+DOMPurify.addHook('uponSanitizeAttribute',(_el,attr)=>{
+  if(attr.attrName==='style'){
+    attr.attrValue=safeNoteStyle(attr.attrValue);
+    if(!attr.attrValue)attr.keepAttr=false;
+  }
+});
 function sanitizeHtml(html){ try{ return DOMPurify.sanitize(String(html||''), PURIFY_CONFIG); }catch{ return esc(html); } }
 
 /* ---------------- Theme states ---------------- */
@@ -507,6 +515,7 @@ function hideZotero(){
   for(const element of document.querySelectorAll('[data-zotero-settings]'))element.hidden=true;
 }
 function configureReadingMaterial(){
+  $('btnPick').hidden=$('selPopup').querySelector('[data-act="layout"]').hidden=state.data.format==='text';
   $('btnClip').hidden=state.data.format==='text';
   $('pdfPane').setAttribute('aria-label',state.data.format==='text'?'Reading text':'PDF document');
   if(state.webProjection){
@@ -523,7 +532,7 @@ function configureReadingMaterial(){
     for(const id of ['btnHighlight','btnUnderline','btnPointNote','tabAnno','tabNotes']){
       $(id).disabled=true;$(id).title='Unavailable for web pages';
     }
-    for(const action of $('selPopup').querySelectorAll('[data-act="highlight"], [data-act="underline"], [data-act="excerpt"]'))action.hidden=true;
+    for(const action of $('selPopup').querySelectorAll('[data-act="highlight"], [data-act="underline"], [data-act="structured"], [data-act="layout"], [data-act="excerpt"]'))action.hidden=true;
   }
 }
 
@@ -630,6 +639,14 @@ async function renderPage(num){
     if(num===state.curPage || num===1 && !state.pages[state.curPage-1]?.rendered){ state.scale=scale; $('zoomVal').textContent=Math.round(scale*100)+'%'; }
     const viewport=page.getViewport({scale, rotation:state.rotation});
     p.viewport=viewport; p.scaleUsed=scale;
+    if(num===1&&state.curPage===1){
+      // Calibrate placeholders before a distant page jump. Otherwise intermediate
+      // pages resizing from US Letter to A4 move the destination during scrolling.
+      for(const other of state.pages)if(!other.rendered&&!other.rendering){
+        other.wrapper.style.width=Math.floor(viewport.width)+'px';
+        other.wrapper.style.height=Math.floor(viewport.height)+'px';
+      }
+    }
     p.wrapper.classList.remove('placeholder');
     p.wrapper.style.width=Math.floor(viewport.width)+'px';
     p.wrapper.style.height=Math.floor(viewport.height)+'px';
@@ -646,6 +663,7 @@ async function renderPage(num){
     const ctx=canvas.getContext('2d',{alpha:false});
     await page.render({canvasContext:ctx, viewport, transform: dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
     p.canvas=canvas; p.rendered=true;
+    p.wrapper.dispatchEvent(new CustomEvent('page-painted',{bubbles:true}));
     // Text layer
     let TextLayerCtor = pdfjsLib.TextLayer;
     if(TextLayerCtor && typeof TextLayerCtor==='object' && TextLayerCtor.TextLayer) TextLayerCtor=TextLayerCtor.TextLayer;
@@ -740,15 +758,16 @@ function requestRerender(){ clearTimeout(rerenderTimer); rerenderTimer=setTimeou
 function goToPage(n, smooth=true){
   if(!state.numPages) return;
   n=clamp(Math.round(n),1,state.numPages);
+  const near=Math.abs(n-state.curPage)<=1;
   state.curPage=n; $('pageInput').value=n;
-  scrollToPage(n,smooth);
+  scrollToPage(n,smooth&&near);
   const p=state.pages[n-1]; if(p&&state.pdf) renderPage(n);
   saveUi();
 }
 function scrollToPage(n,smooth){
   const p=state.pages[n-1]; if(!p) return;
   const scroll=$('pdfScroll');
-  const target=p.wrapper.offsetTop - 10;
+  const target=scroll.scrollTop+p.wrapper.getBoundingClientRect().top-scroll.getBoundingClientRect().top-10;
   if(smooth && 'scrollTo' in scroll) scroll.scrollTo({top:target,behavior:'smooth'});
   else scroll.scrollTop=target;
 }
@@ -1150,6 +1169,7 @@ function renderNoteSelect(){
 function noteTitle(n){
   const tmp=document.createElement('template');tmp.innerHTML=sanitizeHtml(n.html||'');
   tmp.content.querySelectorAll('figcaption,.src').forEach(el=>el.remove());
+  for(const block of tmp.content.querySelectorAll('pre,p,div,blockquote'))block.before(' ');
   const title=tmp.content.textContent.trim().replace(/\s+/g,' ');
   return title?title.slice(0,60):tmp.content.querySelector('img')?'Image note':'Untitled note';
 }
@@ -1173,7 +1193,7 @@ function selectNote(id){
   persistLocal({quiet:true});
 }
 function currentNote(){ return state.notes.find(n=>n.id===state.selectedNote)||null; }
-function currentEditorHtml(){ return $('noteEditor').innerHTML||''; }
+function currentEditorHtml(){ return noteSource($('noteEditor')); }
 function scheduleNoteSave(){
   if(!state.selectedNote) return;
   state.editorDirty=true;
@@ -2027,7 +2047,7 @@ function bindEvents(){
   $('btnFirst').addEventListener('click',()=>goToPage(1));
   $('btnLast').addEventListener('click',()=>goToPage(state.numPages));
   $('pageInput').addEventListener('change',()=>{ const v=parseInt($('pageInput').value,10); if(!Number.isFinite(v)||v<1||v>state.numPages){ toast('Enter a page between 1 and '+(state.numPages||'?'),'error'); $('pageInput').value=state.curPage; return; } goToPage(v); });
-  $('pageInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('pageInput').blur(); $('pageInput').dispatchEvent(new Event('change')); } });
+  $('pageInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('pageInput').blur(); } });
   $('btnZoomIn').addEventListener('click',()=>setZoom(state.scale*1.15));
   $('btnZoomOut').addEventListener('click',()=>setZoom(state.scale/1.15));
   $('btnFitWidth').addEventListener('click',()=>chooseFit('width'));

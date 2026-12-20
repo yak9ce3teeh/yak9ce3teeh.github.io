@@ -310,3 +310,52 @@ code{background:#f0efe6;padding:0 4px;border-radius:3px;font-size:12px}
 .pdf-scroll.clip-mode .pdf-page,.pdf-scroll.clip-mode .pdf-page *{cursor:crosshair!important;user-select:none!important;touch-action:none}
 .clip-rectangle{pointer-events:none;position:absolute;z-index:12;outline:2px solid var(--accent);background:#3a82fd13;box-shadow:0 0 0 6000px #0c274a45}
 @media(max-width:660px){.note-tools .tb{font-size:12px;padding:5px 8px}.note-editor{gap:7px}.note-content{resize:none}}
+
+.sel-popup{flex-wrap:wrap;max-width:min(calc(100vw - 16px),620px)}
+.pdf-scroll.picking .pdf-page,.pdf-scroll.picking .pdf-page *{cursor:pointer!important;user-select:none!important}
+.image-target{position:absolute;z-index:14;border-radius:3px;outline:2px solid #1973e5;box-shadow:0 0 0 3px #ffffffba inset;background:#1372ed1a;font:600 12px/1.5 system-ui;color:#1152ac;pointer-events:none;white-space:nowrap;text-shadow:0 0 4px white,0 0 2px white}
+#btnFormat[aria-expanded=true]{color:white;background:var(--accent)}
+#formatPanel{padding:9px;background:var(--accent-soft);border-radius:9px;max-height:29vh;overflow:auto}
+.format-row,.structure-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.format-row+.format-row{margin-top:7px}
+.format-row label{display:grid;font-size:11px;gap:3px;min-width:0;flex:1}
+.format-row label:has(input){flex:0 0 auto}
+.format-row input[type=color]{width:34px;height:28px;padding:2px;cursor:pointer}
+.format-row select{width:100%;min-width:60px}
+.format-row :is(button,select),.structure-actions button,#structureType{border:1px solid var(--line);background:white;color:var(--accent-dark);border-radius:6px;padding:5px 7px;font-size:12px;cursor:pointer}
+.format-row button:hover,.structure-actions button:hover{border-color:var(--accent)}
+#structureDialog{width:min(540px,94vw);border:1px solid var(--line);border-radius:16px;padding:21px;color:var(--ink);box-shadow:var(--shadow)}
+#structureDialog::backdrop{background:#0d28455e}
+#structureForm{display:grid;gap:11px}
+#structureTitle{font-size:19px;margin:0}
+#structureForm label{font-size:14px;font-weight:600}
+#structureType{margin-left:12px}
+#structureSource{width:100%;padding:12px;font:14px/1.5 Consolas,monospace;resize:vertical;border:1px solid var(--accent-line);border-radius:8px}
+#structureHint,#structurePage{color:var(--muted)}
+#structurePreview{padding:15px;background:var(--accent-soft);border-radius:9px;max-height:30vh;min-height:65px;overflow:auto}
+.structure-actions{justify-content:space-between}
+.structure-actions button{padding:7px 13px}
+#applyStructure{background:var(--accent);color:white}
+.note-content .math{cursor:pointer;color:inherit;font-size:1.12em}
+.note-content pre.math,.note-content pre.pipeline{overflow:auto;max-width:100%;padding:10px;border-radius:8px;background:var(--accent-soft);font-family:Consolas,monospace}
+.note-content pre.pipeline{line-height:1.55;white-space:pre;font-size:14px}
+.note-content pre.math{text-align:center}
+.note-content .note-page-break{border:none;border-top:2px dashed #86a6d0;margin:18px 0}
+.note-content .src a{cursor:pointer;font-size:12px;text-decoration:underline}
+.note-tools,.note-toolbar,#formatPanel,.note-foot,.image-note-help{flex-shrink:0}
+.note-tools .tb{font-size:12px;white-space:nowrap;padding:5px 7px}
+.note-editor{overflow-y:auto;min-height:0;gap:9px}
+#noteEditor{min-height:122px}
+#notesPanel:has(#formatPanel:not([hidden])) .note-editor{flex:1 1 auto}
+#notesPanel:has(#formatPanel:not([hidden])) :is(.pane-head.sub,#noteList){display:none}
+#notesPanel:has(#formatPanel:not([hidden])) #noteEditor{flex:1 1 215px}
+#formatPanel{max-height:clamp(150px,29vh,270px)}
+.note-content :is(p,div){margin-block-start:0}
+@media(max-width:660px){
+ .note-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ .note-tools .tb{flex:none}
+ .format-row{gap:4px}
+ .note-editor{flex:1 0 auto}
+ #notesPanel:has(#formatPanel:not([hidden])){overflow-y:auto}
+ #notesPanel:has(#formatPanel:not([hidden])) .note-editor{flex-shrink:0}
+}

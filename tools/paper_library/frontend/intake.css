@@ -46,3 +46,12 @@
  .reading-dialog .save-section{gap:20px}
  .add-paper-dialog input:not([type=radio]),.add-paper-dialog select{font-size:16px}
 }
+
+.archive-copies{margin-top:10px;font-size:13px;color:var(--muted)}
+.archive-copies summary{cursor:pointer;color:var(--blue)}
+.copy-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0}
+.metadata-dialog{text-align:left;width:min(610px,94vw);color:var(--ink)}
+.metadata-dialog .dialog-content,.category-entry{display:grid;gap:14px}
+.metadata-dialog .dialog-heading p{max-width:50ch;overflow-wrap:anywhere}
+.metadata-dialog .actions{justify-content:end}
+.category-entry small{color:var(--muted)}

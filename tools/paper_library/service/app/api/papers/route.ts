@@ -1,7 +1,6 @@
 import {bindings,json,record} from '../../../lib/cloud';
 import {arxiv,validate,limited,MAX_PDF,sourceFetch} from '../../../lib/papers.mjs';
-import categories from '../../../lib/categories.json';
-import {keywordVocabulary} from '../../../lib/keywords';
+import {keywordVocabulary,categoryVocabulary} from '../../../lib/keywords';
 import {AccountError,limit} from '../../../lib/accounts';
 import {selectedSpace} from '../../../lib/spaces';
 import {bySource,saveMaterial,pdfMetadata,savePdfStream} from '../../../lib/material-store';
@@ -31,7 +30,8 @@ export async function POST(request:Request){
   await limit(request,'paper-upload',15,space.user_id);
   const form=pdf?new FormData():await request.formData();
   const input=pdf||JSON.parse(String(form.get('metadata')||'{}'));
-  const meta=validate(input,categories,input?.keywords?.length?[]:await keywordVocabulary(space.id));
+  const [categories,tags]=await Promise.all([categoryVocabulary(space.id),keywordVocabulary(space.id)]);
+  const meta=validate(input,categories,tags);
   const sourceId=meta.source?arxiv(meta.source).id:null;
   if(sourceId){
    const existing=await bySource(space,sourceId);
@@ -55,7 +55,7 @@ export async function POST(request:Request){
   if(error instanceof SyntaxError)return json({error:'Invalid paper details.'},400);
   const message=error instanceof Error?error.message:'';
   // Validation errors are user-readable. Storage/backend errors never expose identifiers or credentials.
-  if(/^(A paper title|Enter a valid publication|Choose an existing category|Enter up to|Enter an arXiv|arXiv IDs|Paper source returned|File exceeds)/.test(message))
+  if(/^(A paper title|Enter a valid publication|Choose a category|Enter up to|Enter an arXiv|arXiv IDs|Paper source returned|File exceeds)/.test(message))
    return json({error:message},400);
   return json({error:'Could not save this paper. Your form has been kept.'},502);
  }

@@ -1,5 +1,5 @@
 import {useId,useState} from 'react';
-import {keywordKey} from './public/keywords.mjs';
+import {keywordKey,matchingTag} from './public/keywords.mjs';
 import {keywordsForSave} from './intake.mjs';
 
 type Props={value:string;vocabulary:string[];disabled:boolean;onChange:(value:string)=>void};
@@ -12,7 +12,7 @@ export default function KeywordField({value,vocabulary,disabled,onChange}:Props)
  const known=new Set(vocabulary.map(keywordKey));
  const used=new Set(tags.map(keywordKey));
  const matches=draft.trim()?vocabulary.filter(tag=>!used.has(keywordKey(tag))&&
-  (tag.toLowerCase().includes(draft.trim().toLowerCase())||keywordKey(tag)===keywordKey(draft))).slice(0,5):[];
+  matchingTag(tag,draft)).slice(0,5):[];
  function change(next:string[],pending=''){
   setError('');
   onChange((next.length?next.join(', ')+',':'')+pending);

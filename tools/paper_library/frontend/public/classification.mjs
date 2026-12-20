@@ -1,4 +1,4 @@
-import {keywordCandidates,mergeKeywordVocabulary,keywordKey,preferExistingKeywords} from './keywords.mjs?v=20261104-tags-2';
+import {keywordCandidates,mergeKeywordVocabulary,keywordKey,preferExistingKeywords} from './keywords.mjs?v=taxonomy-1';
 let extractorPromise;
 export async function rankSuggestions(meta,categories,extractor,existing=[]){
  const grounded=keywordCandidates(meta,existing),vocabulary=mergeKeywordVocabulary(existing);

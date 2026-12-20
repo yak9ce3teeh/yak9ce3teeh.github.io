@@ -34,6 +34,11 @@ for (const file of resources) {
 }
 
 if (process.argv.includes('--release')) {
+  const vendor = new URL('reader/assets/vendor/katex/',papers);
+  await mkdir(vendor,{recursive:true});
+  await build({absWorkingDir:fileURLToPath(here), entryPoints:['node_modules/katex/dist/katex.mjs'],
+    bundle:true,format:'esm',minify:true,outfile:fileURLToPath(new URL('katex.mjs',vendor))});
+  await copyFile(new URL('node_modules/katex/LICENSE',here),new URL('LICENSE',vendor));
   for (const file of ['index.html', 'assets/app.js', 'assets/app.css', ...resources]) {
     await copyFile(new URL(file, dist), new URL('add/' + file, papers));
   }

@@ -1,4 +1,4 @@
-import {keywordKey,normalizeKeywords,preferExistingKeywords,suggestKeywords} from './public/keywords.mjs';
+import {keywordKey,canonicalKeywords,languageTopic,preferExistingKeywords,suggestKeywords} from './public/keywords.mjs';
 import {unzipSync,strFromU8} from 'fflate';
 
 export const MAX_PDF_BYTES=90*1024*1024,MAX_WORD_BYTES=25*1024*1024;
@@ -79,10 +79,14 @@ export function keywordsForSave(raw,vocabulary){
   const k=keywordKey(word)||word.toLowerCase();
   if(!seen.has(k)){seen.add(k);result.push(known.get(k)||word);}
  }
- return normalizeKeywords(result);
+ return canonicalKeywords(result,vocabulary);
 }
 
 const rules=[
+ [/\b(?:diffusion polic(?:y|ies)|policy diffusion|visuomotor control)\b/i,'Diffusion Policies'],
+ [/\b(?:multi[- ]?agent.*(?:cooperation|planning)|planning.*multi[- ]?agent)\b/i,'Embodied Cooperation'],
+ [/\b(?:zero[- ]shot (?:rl|reinforcement)|behavio(?:u)?ral? foundation model|behavior foundation model|BFM)\b/i,'Behavior Foundation'],
+ [/\b(?:humanoid (?:robot )?locomotion|bipedal balance)\b/i,'Locomotion and Balance'],
  [/\b(?:loco[- ]manipulation|whole[- ]body|closed kinematic loop|ankle mechanism)/i,'Whole-Body'],
  [/\b(?:world (?:action )?models?|[a-z]*jepa)\b/i,'World Action Model Methods'],
  [/\b(?:zero[- ]shot (?:rl|reinforcement)|behavior foundation model)/i,'Behavior Foundation'],
@@ -115,8 +119,10 @@ export function proposals(title,abstract,categories,vocabulary,papers=[]){
   const common=(paper.keywords||[]).filter(k=>tags.has(keywordKey(k))).length;
   if(common>=2)evidence.set(paper.category,Math.max(common,evidence.get(paper.category)||0));
  }
- let category='';
+ let category=languageTopic(title,abstract);
+ if(!categories.includes(category))category='';
  for(const text of [title,abstract.slice(0,3500)]){
+  if(category)break;
   if(/\b(?:world (?:action )?models?)\b/i.test(text)&&/\b(?:survey|review|overview)\b/i.test(title)){
    category=categories.find(c=>c.includes('Surveys and Foundation Models'))||'';
    if(category)break;

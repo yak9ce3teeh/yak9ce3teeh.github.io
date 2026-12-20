@@ -308,3 +308,22 @@ assert.equal((await rawUpload(bytes,{size:bytes.length+2})).status,400);
 assert.equal(objects.size,beforeCount+1);
 assert.equal((await rawUpload(bytes+'paper',{route:'papers',metadata:{title:'Paper',category:categories[0],date:'2026-11'}})).status,201);
 console.log('PASS streamed PDFs, server-side checksum, duplicate cleanup, scope, file limits and incomplete data');
+
+{
+const revise=(body,token=admin.token)=>api('papers/'+streamedReport.fileId+'/keywords?space=personal','PATCH',JSON.stringify(body),token);
+const edit={expectedKeywords:streamedReport.keywords,expectedCategory:streamedReport.category,category:'Foundation Models/LLM',keywords:['LLMs','Large language models','MoE']};
+assert.equal((await revise(edit,currentReader.token)).status,404);
+assert.equal((await revise({...edit,category:'Invalid/no/slashes'})).status,400);
+const revised=await revise(edit);
+assert.equal(revised.status,200);
+const changed=(await revised.json()).paper;
+assert.equal(changed.category,'Foundation Models/Large Language Models');
+assert.deepEqual(changed.keywords,['Large language models','Mixture of experts']);
+assert.equal(changed.sha256,streamedReport.sha256);
+assert.equal((await revise(edit)).status,409);
+const custom=await revise({...edit,expectedKeywords:changed.keywords,expectedCategory:changed.category,category:'New Area/Custom Topic'});
+assert.equal((await custom.json()).paper.category,'New Area/Custom Topic');
+const next=await rawUpload(bytes+'fresh',{route:'papers',metadata:{title:'Another paper',category:'new area/Custom  topic',date:'2026-12'}});
+assert.equal((await next.json()).paper.category,'New Area/Custom Topic');
+console.log('PASS private custom categories, keyword normalization, category edits and stale write protection');
+}

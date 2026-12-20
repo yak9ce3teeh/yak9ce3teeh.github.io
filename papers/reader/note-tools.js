@@ -1,3 +1,6 @@
+import {installPick} from './figure-picker.js';
+import {installStructures,noteSource,typesetExport} from './structured-notes.js';
+import {installFormat} from './note-format.js';
 // Only locally encoded bitmap images enter drafts. Never fetch a pasted HTML image URL.
 export const hasNoteImage=html=>/<img\b[^>]*\bsrc=["']data:image\//i.test(html||'');
 const MAX_SIDE=1900,MAX_INPUT=16*1024*1024,IMAGE_BUDGET=2800000;
@@ -90,17 +93,17 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
   const match=link.getAttribute('href').match(/^#page=(\d+)$/);
   if(match&&state.pdf){event.preventDefault();goToPage(Number(match[1]));}
  });
- function addImage(url,page){
+ function addImage(url,page,label='PDF excerpt'){
   const used=state.notes.reduce((n,note)=>{
    const html=note.id===state.selectedNote?editor.innerHTML:note.html;
    return n+(hasNoteImage(html)?html.length:0);
   },0);
   if(used+url.length>IMAGE_BUDGET)throw Error('Image limit for this document reached. Export the note or use a smaller clip.');
   const figure=document.createElement('figure'),img=document.createElement('img');
-  img.alt=page?'PDF excerpt, page '+page:'Note image';img.src=url;
+  img.alt=page?label+', page '+page:'Note image';img.src=url;
   figure.className='note-figure';figure.append(img);
   if(page){
-   const caption=document.createElement('figcaption');caption.append(pageLink(page));figure.append(caption);
+   const caption=document.createElement('figcaption');caption.append(label+' · ',pageLink(page));figure.append(caption);
   }
   insert(figure.outerHTML+'<p><br></p>',!!page);
   toast('Image added locally. Export the note to keep a portable copy.','ok');
@@ -121,6 +124,8 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
  }
  $('btnImage').addEventListener('click',()=>{if(ready())$('noteImage').click();});
  $('noteImage').addEventListener('change',e=>{void attach(e.target.files[0]);e.target.value='';});
+ const pasteMath=installStructures({state,editor,insert,ready,selection,clearSelection,toast,scheduleNoteSave});
+ installFormat({editor,editable,insert,scheduleNoteSave,toast,exportDocument});
  function paste(data){
   if(!data||!ready())return;
   remember();
@@ -128,6 +133,7 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
   if(file)return void attach(file);
   const text=data.getData('text/plain');
   if(!text){toast('Paste text or a PNG, JPEG or WebP image.','info');return;}
+  if(pasteMath(text))return;
   const span=document.createElement('span');span.textContent=text;
   insert(span.innerHTML.replace(/\r?\n/g,'<br>'));
  }
@@ -140,11 +146,11 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
  editor.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();void flushNoteSave();}
  });
- $('btnNoteExport').addEventListener('click',async()=>{
+ function exportDocument(){
   if(!currentNote()){toast('Write or select a note first.','info');return;}
   const title=document.createElement('h1');title.textContent=state.paper.title;
   const copy=document.createElement('template');
-  copy.innerHTML=sanitizeHtml(editor.innerHTML);
+  copy.innerHTML=sanitizeHtml(noteSource(editor));typesetExport(copy.content);
   for(const a of copy.content.querySelectorAll('a[href^="#page="]')){
    // Never copy a private session fragment or a local bridge URL into an export.
    const page=a.getAttribute('href').slice(6);
@@ -155,14 +161,44 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
   const body='<!doctype html><html lang="en"><meta charset="utf-8">'+
    '<meta name="viewport" content="width=device-width,initial-scale=1">'+
    '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; img-src data:; style-src &#39;unsafe-inline&#39;">'+
-   '<title>Paper Library note</title><style>body{font:17px/1.65 system-ui;max-width:760px;padding:24px;margin:auto;overflow-wrap:anywhere}img{max-width:100%}blockquote{border-left:3px solid #1268da;padding-left:1em}figure{margin:1em 0}</style><body>'+
+   '<title>Paper Library note</title><style>body{font:17px/1.65 system-ui;max-width:760px;padding:24px;margin:auto;overflow-wrap:anywhere}img{max-width:100%}blockquote{border-left:3px solid #1268da;padding-left:1em}figure{margin:1em 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre.math{text-align:center;font-size:1.15em}pre.pipeline{padding:12px;background:#eef5ff}.note-page-break{break-after:page}figure,pre,blockquote{break-inside:avoid}@page{size:A4;margin:20mm}@media print{body{padding:0}.note-page-break{visibility:hidden;border:none}}</style><body>'+
    title.outerHTML+html+'</body></html>';
+  return body;
+ }
+ $('btnNoteExport').addEventListener('click',async()=>{
+  const body=exportDocument();if(!body)return;
   const a=document.createElement('a');a.download='paper-'+state.fileId+'-note.html';
   a.href=URL.createObjectURL(new Blob([body],{type:'text/html;charset=utf-8'}));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
   await flushNoteSave();
  });
 
+ async function capture(p,rect,label){
+  if(!ready()||!p?.canvas||!p.viewport)throw Error('Wait for the page to finish rendering.');
+  const [x,y,right,bottom]=rect,v=p.viewport,w=right-x,h=bottom-y;
+  const selected=state.selectedNote;
+  if(!(w>0&&h>0))throw Error('No visible area selected.');
+  // Re-render a bounded region at print-like resolution, independent of the screen zoom.
+  const s=Math.min(3/(v.scale||1),MAX_SIDE/Math.max(w,h));
+  const bitmap=document.createElement('canvas');
+  bitmap.width=Math.ceil(w*s);bitmap.height=Math.ceil(h*s);
+  const page=await state.pdf.getPage(p.num);
+  await page.render({canvasContext:bitmap.getContext('2d'),viewport:v,transform:[s,0,0,s,-s*x,-s*y]}).promise;
+  if(!ready()||selected!==state.selectedNote)throw Error('The note changed. Select the figure again.');
+  addImage(bitmapUrl(bitmap,0,0,bitmap.width,bitmap.height),p.num,label);
+ }
+ installPick({state,scroll,ready,clearSelection,toast,capture,setClip});
+ $('selPopup').querySelector('[data-act="layout"]').onclick=async()=>{
+  const pages=selection()?.pages;
+  if(pages?.length!==1){toast('Choose part of one page to preserve its layout.','info');return;}
+  const {pageIndex,rects}=pages[0],p=state.pages[pageIndex];
+  if(!rects?.length||!p?.viewport)return;
+  const v=p.viewport,regions=rects.map(([x1,y1,x2,y2])=>[...v.convertToViewportPoint(x1,y1),...v.convertToViewportPoint(x2,y2)]);
+  const xs=regions.flatMap(r=>[r[0],r[2]]),ys=regions.flatMap(r=>[r[1],r[3]]),pad=4*v.scale;
+  const r=[Math.max(0,Math.min(...xs)-pad),Math.max(0,Math.min(...ys)-pad),Math.min(v.width,Math.max(...xs)+pad),Math.min(v.height,Math.max(...ys)+pad)];
+  clearSelection();
+  try{await capture(p,r,'Layout');}catch(e){toast(e.message,'error');}
+ };
  // Capture a region of the rendered PDF page only. No desktop or tab capture permission.
  const active=()=>clip.getAttribute('aria-pressed')==='true';
  function setClip(value){

@@ -64,6 +64,12 @@ Use disposable files and the local account when testing. Live DeepSeek translati
 - [intake.mjs](frontend/intake.mjs) detects PDF and DOCX signatures, extracts Word headings, proposes categories and canonicalizes keywords. [pdf-upload.ts](frontend/pdf-upload.ts) checks for an identical PDF in the selected space before transferring it. The service remains authoritative for duplicate detection. A link preview fetches the source without adding a record. Check manual overrides and stale responses when testing new inputs.
 - Run `npm --prefix tools/paper_library/frontend test` to check the intake helpers. For browser testing, use the local Worker and a test space. Verify a renamed file, a malformed file, a large PDF, a Word file, a web address and a repeated PDF. Repeat at phone width and verify that the save action stays visible.
 
+## Classification and search
+
+The shared category list lives in `service/lib/categories.json`. Custom areas and topics are stored on the material and offered again in the same space while they are in use. The public categories route only returns the defaults. Both the intake and editing forms accept an **Add area** or **Add topic** choice. Edits use the original category and keyword array as optimistic concurrency checks. Never put a user's metadata in a public test fixture.
+
+Canonical labels and aliases are in both copies of `public/keywords.mjs`. Run the frontend tests to enforce parity. Search supports acronyms, full names and Chinese aliases. Dated archive copies with matching titles and material types appear together. Their PDF, draft and Zotero identities stay independent.
+
 ## Working with notes
 
 The reader's [note tools](../../papers/reader/note-tools.js) use the existing per-document browser draft. Select text in a PDF or Word reading and use **Add to note** to append an excerpt. **Clip PDF** draws a rectangle on a single rendered PDF canvas. This needs no screen capture access. Press Esc to cancel. Images can also be pasted, dropped or added with **Image**. Web projections remain read-only.
@@ -84,3 +90,9 @@ Cloudflare deployment is a separate owner operation. From `service/`, use an own
 The Worker reads production secrets from Cloudflare. `DEEPSEEK_API_KEY` enables translation, `SPACE_ENCRYPTION_KEY` protects external R2 credentials, and `LIBRARY_ACCESS_KEY` is for legacy owner access. Keep credentials, local state, production Wrangler bindings, account exports, PDF collections, and reading notes out of this public Git repository. [Cloudflare Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
 
 The hosted browser client pins the production Worker origin and the Worker allows the production site origin. A separately hosted fork needs its own pair of origins and Cloudflare bindings. The Zotero add-on also pins the hosted site origin and update URL.
+
+### Figures, formulas and formatting
+
+- **Pick image** detects PDF image placements. Hover, then click. Hold Shift for a surrounding panel or layout where detected. **Clip PDF** handles arbitrary crops. **Quote layout** preserves a single-page selection as a local image.
+- **Formula** accepts display and inline TeX. **Pipeline** preserves whitespace. Double-click to edit. Zotero note HTML stores formulas as `pre.math` or `span.math` with delimiters. KaTeX is built locally by `npm run release`. The editor renders MathML without writing renderer markup into saved notes. HTML exports include MathML and embedded bitmaps.
+- **Format** controls fonts, paragraph alignment, spacing, indentation, page breaks and printing. The reader allows only a narrow set of text styles. When testing, reload a mixed note, check source links, and inspect the HTML export. Test both a single embedded image and a composite figure while zoomed.
