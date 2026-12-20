@@ -1,7 +1,8 @@
 import {api} from './service';
+import {fileLabel,usefulTitle,MAX_PDF_BYTES,MAX_WORD_BYTES} from './intake.mjs';
 
-export const MAX_UPLOAD=90*1024*1024;
-export const SMALL_UPLOAD=25*1024*1024;
+export const MAX_UPLOAD=MAX_PDF_BYTES;
+export const SMALL_UPLOAD=MAX_WORD_BYTES;
 
 // Large files must reach the Worker as a raw stream with a known length.
 export function submitUpload(path:string,data:FormData,file?:File){
@@ -35,8 +36,19 @@ function firstHeading(items:any[]){
  return title.join(' ').replace(/\s+/g,' ').trim();
 }
 
+// This comparison is local to the selected space. D1 still checks every
+// upload, including concurrent saves and documents absent from this browser.
+export async function knownPdf(file:File,papers:any[]){
+ if(!crypto.subtle||!papers.some(p=>p.sha256))return;
+ try{
+  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+  const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+  return papers.find(p=>p.sha256===hash);
+ }catch{return undefined;}
+}
+
 export async function inspectPdf(file:File){
- const fallback=file.name.replace(/\.pdf$/i,'').slice(0,500);
+ const fallback=fileLabel(file.name);
  if(await file.slice(0,5).text()!=='%PDF-')throw Error('Choose a valid PDF file.');
  let task;
  try{
@@ -56,8 +68,9 @@ export async function inspectPdf(file:File){
   }
   const meta=await doc.getMetadata().catch(()=>null);
   const title=typeof meta?.info?.Title==='string'?meta.info.Title.trim():'';
-  return {extractedTitle:(title&&!/^untitled$/i.test(title)?title:heading||fallback).slice(0,500),sample:text.slice(0,15000)};
- }catch{
+  return {extractedTitle:(usefulTitle(title,file.name)||heading||fallback).slice(0,500),sample:text.slice(0,15000)};
+ }catch(error){
+  if((error as Error).name==='InvalidPDFException')throw Error('This PDF is incomplete or damaged. Choose another copy.');
   return {extractedTitle:fallback,sample:''};
  }finally{await task?.destroy().catch(()=>{});}
 }

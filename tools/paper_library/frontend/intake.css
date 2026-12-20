@@ -1,0 +1,48 @@
+/* Use deliberate scene changes. Keep the catalogue still during reading and filtering. */
+.library-hero.seaside{background-image:url('/papers/add/assets/seaside.webp');background-position:50% 48%}
+.library-hero.study{background-image:url('/papers/add/assets/study.webp');background-position:50% 62%}
+.library-hero.study:before{background:linear-gradient(90deg,#fff3dfec,#ffeed5a8 26%,transparent 58%)}
+.library-hero>div{display:grid;align-content:center;height:100%}
+.landscape-picker{position:absolute;right:0;bottom:13px;padding:1px 5px;display:flex;align-items:center;gap:1px;background:#102e52a6;border-radius:24px;box-shadow:0 2px 6px #11315d1c}
+.landscape-picker button,.landscape-picker button:hover:enabled{background:none;border:none;border-radius:22px;width:30px;min-height:30px;padding:0}
+.landscape-picker span{width:8px;height:8px;border-radius:10px;background:#ffffff9c}
+.landscape-picker :is(button:hover,button[aria-pressed=true]) span{background:white}
+.landscape-picker [aria-pressed=true] span{width:22px}
+.add-paper-dialog .dialog-heading{isolation:isolate;background:#eff7ff;overflow:hidden;min-height:94px;padding-block:14px}
+.add-paper-dialog .dialog-heading:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#f7fbff 6%,#f6faffed 34%,transparent 72%),url('/papers/add/assets/seaside.webp') 70% 50%/cover}
+.reading-dialog .dialog-heading:before{background:linear-gradient(90deg,#fffbf4 6%,#fff7ebeb 34%,transparent 74%),url('/papers/add/assets/study.webp') 80% 64%/cover}
+.add-paper-dialog .dialog-heading>div{min-width:0;max-width:66%}
+.add-paper-dialog .dialog-heading p{color:#334d69;font-size:13px;line-height:1.4}
+.add-paper-dialog .dialog-close{align-self:flex-start;border:0;box-shadow:0 1px 8px #1d2b5026}
+.add-paper-dialog .save-section{position:sticky;bottom:0;background:white;margin:0 -28px -22px;padding:14px 28px;border-top:1px solid var(--line);box-shadow:0 -6px 15px #12376106;z-index:1}
+.add-paper-dialog :is(input,select,textarea,button){scroll-margin-block:115px 90px}
+.add-paper-dialog .upload-zone strong{overflow-wrap:anywhere;max-width:100%;word-break:break-word}
+.add-paper-dialog .upload-zone{grid-template-columns:minmax(0,1fr)}
+.add-paper-dialog .type-hint{align-self:center;padding-top:12px}
+.detail-line,.keyword-box,.keyword-suggestions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.detail-line{justify-content:space-between}
+.format-badge{padding:3px 10px;color:#17634c;font-size:12px;font-weight:700;background:#e4f6ee;border-radius:6px}
+.keyword-box{border:1px solid #ccd9e7;border-radius:10px;background:white;padding:8px;margin:6px 0}
+.keyword-box:focus-within{border-color:#498bdd;box-shadow:0 0 0 3px #3581ed1a}
+.keyword-box input:not([type=radio]){width:100px;flex:1 1 120px;margin:0;background:transparent;border:0;outline:0;box-shadow:none;min-height:30px;padding:2px 4px;font-size:14px}
+.keyword-box button,.keyword-suggestions button{font-size:13px;font-weight:500;line-height:1.4;min-height:30px;padding:4px 9px;gap:6px;border-radius:7px;overflow-wrap:anywhere;text-align:left}
+.keyword-box button{background:#e9f3ff;border-color:transparent;color:#1c5593}
+.keyword-box button.proposal{background:#fff3db;color:#855010}
+.keyword-box button span{font-size:17px;line-height:1}
+.keyword-box button small{font-weight:600;color:inherit;text-transform:uppercase;letter-spacing:.035em;font-size:10px}
+.keyword-suggestions{margin-bottom:8px}
+.keyword-suggestions button{color:var(--blue)}
+@media(max-width:660px){
+ .library-hero.study{background-position:82% 63%}
+ .library-hero.seaside{background-position:62% center}
+ .landscape-picker{bottom:7px}
+ .add-paper-dialog .dialog-heading{min-height:82px}
+ .add-paper-dialog .save-section{bottom:0;margin:0 -17px -17px;padding:12px 17px}
+ .add-paper-dialog .type-hint{padding-top:0}
+ .add-paper-dialog .dialog-heading:before{background-position:0 0,72% 53%}
+ .reading-dialog .dialog-heading:before{background-position:0 0,85% 62%}
+ .add-paper-dialog .save-section .primary{flex:1 1 130px}
+ .reading-dialog .save-section .text-button{width:auto}
+ .reading-dialog .save-section{gap:20px}
+ .add-paper-dialog input:not([type=radio]),.add-paper-dialog select{font-size:16px}
+}

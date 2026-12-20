@@ -37,7 +37,8 @@ p:empty,[hidden]{display:none!important}
 .site-header a{color:var(--ink)}.site-header a:hover{color:var(--blue);text-decoration:none}
 .brand{font-size:19px;letter-spacing:-.7px}.brand svg{width:36px;color:#1674eb}
 .header-tools{gap:28px}.home-link{gap:6px}
-.welcome,.library-hero{background:#c3e6ff url('/papers/add/assets/lakeside.webp') center/cover no-repeat}
+.welcome,.library-hero{background:#c3e6ff center/cover no-repeat}
+.welcome,.library-hero.lakeside{background-image:url('/papers/add/assets/lakeside.webp')}
 .welcome{min-height:calc(100svh - 72px);display:grid;background-position:62% center}
 .welcome-inner{padding:46px 0}
 .account-card{background:white;width:min(414px,100%);border-radius:22px;box-shadow:0 14px 52px #16376524;padding:clamp(26px,3vw,44px)}

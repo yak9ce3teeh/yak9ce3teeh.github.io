@@ -1,11 +1,14 @@
 'use client';
 import {useEffect,useState,useRef,type ReactNode} from 'react';
-import {suggestKeywords,mergeKeywordVocabulary,keywordKey} from './public/keywords.mjs';
+import {mergeKeywordVocabulary} from './public/keywords.mjs';
 import baselineKeywords from './public/keyword-vocabulary.json';
 import {api,serviceFetch,openPdf,readerUrl,nativeZoteroAvailable} from './service';
 import CategoryPicker from './category-picker';
 import KeywordEditor from './keyword-editor';
-import {inspectPdf,submitUpload,MAX_UPLOAD} from './pdf-upload';
+import {inspectPdf,knownPdf,submitUpload} from './pdf-upload';
+import {arxivId,identifyFile,keywordsForSave,methodName,paperDate,proposals} from './intake.mjs';
+import KeywordField from './keyword-field';
+import Landscape from './landscape';
 import {Brand,Icon} from './ui';
 import Catalogue from './catalogue';
 import ReadingDialog from './reading-dialog';
@@ -77,6 +80,7 @@ export default function Library({accountId,admin,accountControls,githubConnectio
   document.addEventListener('keydown',closeMenus);
   return ()=>{document.removeEventListener('click',closeMenus);document.removeEventListener('keydown',closeMenus);};
  },[]);
+ const manual=useRef(new Set<string>()),lastLookup=useRef('');
  const [vocabulary,setVocabulary]=useState<string[]>(baselineKeywords);
  const [form,setForm]=useState(empty),[mode,setMode]=useState('link'),[file,setFile]=useState<File>(),[papers,setPapers]=useState<any[]>([]),[busy,setBusy]=useState(''),[notice,setNotice]=useState(''),[aiNotice,setAiNotice]=useState(''),[classifying,setClassifying]=useState(false),[saved,setSaved]=useState<any>(),[syncNotice,setSyncNotice]=useState(''),[backupUrl,setBackupUrl]=useState('');
  useEffect(()=>{onBusy(!!busy||classifying||!!connecting);return ()=>onBusy(false);},[busy,classifying,connecting,onBusy]);
@@ -86,6 +90,8 @@ export default function Library({accountId,admin,accountControls,githubConnectio
    const draft=JSON.parse(localStorage.getItem(draftKey)||'null');
    if(!draft)return;
    setForm({...empty,...draft.form});
+   manual.current=new Set(draft.manual||Object.keys(draft.form).filter(k=>draft.form[k]));
+   lastLookup.current=draft.form.title?arxivId(draft.form.source):'';
    if(draft.mode==='file'){
     setMode('file');
     const job=epoch.current;
@@ -99,9 +105,10 @@ export default function Library({accountId,admin,accountControls,githubConnectio
  },[draftKey]);
  useEffect(()=>{
   if(!form.title&&!form.source&&!file)return;
-  try{localStorage.setItem(draftKey,JSON.stringify({form,mode,fileName:file?.name,fileSize:file?.size}));}catch{}
+  try{localStorage.setItem(draftKey,JSON.stringify({form,mode,manual:[...manual.current],fileName:file?.name,fileSize:file?.size}));}catch{}
  },[form,mode,file,draftKey]);
  function clearDraft(nextMode='link'){
+  manual.current.clear();lastLookup.current='';
   epoch.current++;setSaveError('');setMode(nextMode);setForm(empty);setFile(undefined);setAiNotice('');setNotice('');setSaved(undefined);
   try{localStorage.removeItem(draftKey);}catch{}
   void fileDraft(draftKey,null);
@@ -140,29 +147,81 @@ export default function Library({accountId,admin,accountControls,githubConnectio
    if(job===catalogJob.current)setCatalogState('error');
   }
  }
- const update=(key:string,value:string)=>{epoch.current++;setSaveError('');if(key==='source'){setNotice('');setAiNotice('');}setForm(prev=>key==='source'?{...empty,source:value}:{...prev,[key]:value});};
- async function inspect(source=form.source,existingJob?:number){const job=existingJob??++epoch.current;setSaveError('');setBusy('metadata');setNotice('Fetching paper details…');try{const v=await api('/api/metadata?source='+encodeURIComponent(source));if(job!==epoch.current)return;const {keywordVocabulary:responseVocabulary,...details}=v;setVocabulary(prev=>mergeKeywordVocabulary(prev,responseVocabulary||[]));setForm(prev=>({...prev,...details,category:v.suggestion.category,keywords:suggestKeywords(v,mergeKeywordVocabulary(vocabulary,v.keywordVocabulary||[])).join(', ')}));setNotice('Details loaded. Review the category and keywords below.');}catch(e){if(job===epoch.current)setNotice((e as Error).message);}finally{if(job===epoch.current)setBusy('');}}
+ const update=(key:string,value:string)=>{
+  epoch.current++;setSaveError('');
+  if(key==='source'){
+   lastLookup.current='';manual.current.clear();setNotice('');setAiNotice('');
+   setForm({...empty,source:value});return;
+  }
+  manual.current.add(key);
+  setForm(prev=>({...prev,[key]:value}));
+ };
+ // Delay until the user finishes typing. Explicit retries never replace manual edits.
+ useEffect(()=>{
+  const id=arxivId(form.source);
+  if(!addOpen||!owner||mode!=='link'||busy||classifying||!id||id===lastLookup.current||!categories.length)return;
+  const job=epoch.current;
+  const timer=setTimeout(()=>{if(job===epoch.current)void inspect(form.source);},650);
+  return ()=>clearTimeout(timer);
+ },[form,addOpen,owner,mode,busy,classifying,categories]);
+ async function inspect(source=form.source,existingJob?:number){
+  const job=existingJob??++epoch.current;
+  lastLookup.current=arxivId(source);
+  setSaveError('');setBusy('metadata');setNotice('Fetching paper details…');
+  try{
+   const v=await api('/api/metadata?source='+encodeURIComponent(source.trim()));
+   if(job!==epoch.current)return;
+   const words=mergeKeywordVocabulary(vocabulary,v.keywordVocabulary||[]);
+   setVocabulary(words);
+   const suggested=proposals(v.title,v.abstract||'',categories,words,papers);
+   const details={title:v.title,abstract:v.abstract||'',source:v.source,date:v.date||paperDate('',arxivId(source)),
+    authors:v.authors||[],method:v.method||methodName(v.title),keywords:suggested.keywords?suggested.keywords+',':'',
+    category:suggested.category||(v.suggestion?.basis==='Keyword suggestion'?v.suggestion.category:'')};
+   const overrides=new Set(manual.current);
+   setForm(prev=>({...prev,...Object.fromEntries(Object.entries(details).filter(([k])=>!overrides.has(k)))}));
+   setNotice('Details loaded. Review them before saving.');
+  }catch(e){
+   if(job===epoch.current)setNotice((e as Error).message+(existingJob!==undefined?' The PDF details have been kept.':''));
+  }finally{if(job===epoch.current)setBusy('');}
+ }
  async function upload(value?:File){
   if(!value)return;
   clearDraft('file');
   const job=epoch.current;
-  if(value.size>MAX_UPLOAD){setNotice('Choose a PDF up to 90 MiB.');return;}
-  setFile(value);setBusy('metadata');setNotice('Reading PDF details…');
-  void fileDraft(draftKey,value);
+  setBusy('metadata');setNotice('Reading PDF details…');
   try{
-   const {extractedTitle,sample}=await inspectPdf(value);
+   if(await identifyFile(value)!=='pdf')throw Error('For Word documents, use Add readings → Upload PDF or Word.');
+   const existing=await knownPdf(value,papers);
    if(job!==epoch.current)return;
-   const id=sample.match(/arXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i)?.[1];
-   const details={title:extractedTitle,abstract:sample.slice(0,8000)};
-   setForm({...empty,...details,source:id?'https://arxiv.org/abs/'+id:'',keywords:suggestKeywords(details,vocabulary).join(', ')});
+   if(existing){
+    setSaved(existing);setNotice('Already in this space. No upload needed.');
+    addDialog.current?.scrollTo(0,0);return;
+   }
+   const {extractedTitle:title,sample}=await inspectPdf(value);
+   if(job!==epoch.current)return;
+   const id=sample.slice(0,3500).match(/arXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i)?.[1]||arxivId(value.name);
+   const abstract=sample.match(/\bAbstract\b[:\s.—-]+([\s\S]{50,8000}?)(?=\n\s*(?:1[. ]+)?(?:Introduction|Contents|Keywords)\b)/i)?.[1]?.trim()||sample.slice(0,8000);
+   const suggested=proposals(title,abstract,categories,vocabulary,papers);
+   const date=paperDate(sample,id);
+   setFile(value);void fileDraft(draftKey,value);
+   setForm({...empty,title,abstract,date,method:methodName(title),source:id?'https://arxiv.org/abs/'+id:'',
+    category:suggested.category,keywords:suggested.keywords?suggested.keywords+',':''});
    if(id)await inspect(id,job);
-   else setNotice('Check the title, publication date and category before saving.');
+   else setNotice('PDF detected. '+(date?'Review the suggested details.':'Enter a publication month to finish.'));
   }catch(error){
    if(job===epoch.current){clearDraft('file');setNotice((error as Error).message);}
   }finally{setBusy('');}
  }
- async function classify(){const job=epoch.current;setClassifying(true);setAiNotice('Loading free classification…');try{const m=await loadBrowser('/classification.mjs?v=20261104-tags-2');const v=await m.classify(form,categories,(message:string)=>{if(epoch.current===job)setAiNotice(message);},vocabulary);if(epoch.current!==job){setAiNotice('Details changed. Request a fresh classification if needed.');return;}setForm(prev=>({...prev,category:v.category,keywords:v.keywords?.length?v.keywords.join(', '):prev.keywords}));setAiNotice(v.basis);}catch(e){setAiNotice((e as Error).message);}finally{setClassifying(false);}}
- async function save(e:React.FormEvent){e.preventDefault();if(busy||classifying)return;epoch.current++;setSaved(undefined);if(!owner){setNotice('Choose an account storage space to save. Your draft is kept.');return;}setBusy('save');setSaveError('');setNotice(`Saving the paper and its PDF to ${destinationName}…`);try{const data=new FormData();data.set('metadata',JSON.stringify({...form,source:mode==='link'?form.source:form.source||'',keywords:form.keywords.split(',').map(s=>s.trim()).filter(Boolean)}));if(mode==='file'){if(!file)throw new Error('Choose a PDF first.');data.set('pdf',file);}const v=await submitUpload('/api/papers',data,mode==='file'?file:undefined);clearDraft();setSaved(v.paper);addDialog.current?.scrollTo(0,0);window.dispatchEvent(new Event('papers-space-updated'));setNotice(v.already?'Already in the cloud library. The existing record was kept.':`Saved to ${destinationName}. Log in on your other devices to read it.`);await afterSave();}catch(e){setNotice('');setSaveError((e as Error).message);}finally{setBusy('');}}
+ function titleBlur(){
+  if(!form.title.trim()||!manual.current.has('title'))return;
+  const result=proposals(form.title,form.abstract,categories,vocabulary,papers);
+  const method=manual.current.has('method')?form.method:methodName(form.title);
+  const category=manual.current.has('category')?form.category:result.category;
+  const keywords=manual.current.has('keywords')?form.keywords:result.keywords?result.keywords+',':'';
+  setForm(prev=>({...prev,method,category,keywords}));
+ }
+ async function classify(){const job=epoch.current;setClassifying(true);setAiNotice('Loading free classification…');try{const m=await loadBrowser('/classification.mjs?v=20261104-tags-2');const v=await m.classify(form,categories,(message:string)=>{if(epoch.current===job)setAiNotice(message);},vocabulary);if(epoch.current!==job){setAiNotice('Details changed. Request a fresh classification if needed.');return;}setForm(prev=>({...prev,category:v.category,keywords:v.keywords?.length?v.keywords.join(', ')+',':prev.keywords}));setAiNotice(v.basis);}catch(e){setAiNotice((e as Error).message);}finally{setClassifying(false);}}
+ async function save(e:React.FormEvent){e.preventDefault();if(busy||classifying)return;epoch.current++;setSaved(undefined);if(!owner){setNotice('Choose an account storage space to save. Your draft is kept.');return;}setBusy('save');setSaveError('');setNotice(`Saving the paper and its PDF to ${destinationName}…`);try{const data=new FormData();data.set('metadata',JSON.stringify({...form,source:mode==='link'?form.source:form.source||'',keywords:keywordsForSave(form.keywords,vocabulary)}));if(mode==='file'){if(!file)throw new Error('Choose a PDF first.');data.set('pdf',file);}const v=await submitUpload('/api/papers',data,mode==='file'?file:undefined);clearDraft();setSaved(v.paper);addDialog.current?.scrollTo(0,0);window.dispatchEvent(new Event('papers-space-updated'));setNotice(v.already?'Already in the cloud library. The existing record was kept.':`Saved to ${destinationName}. Log in on your other devices to read it.`);await afterSave();}catch(e){setNotice('');setSaveError((e as Error).message);}finally{setBusy('');}}
  const keywordsSaved=(paper:any)=>{setVocabulary(prev=>mergeKeywordVocabulary(prev,paper.keywords||[]));setPapers(prev=>prev.map(p=>p.fileId===paper.fileId?{...p,keywords:paper.keywords}:p));setSaved((prev:any)=>prev?.fileId===paper.fileId?paper:prev);};
  async function native(){return loadBrowser('/integrations/zotero.mjs');}
  useEffect(()=>{
@@ -236,7 +295,7 @@ export default function Library({accountId,admin,accountControls,githubConnectio
  }
  return <main className="cloud-shell">
   <header className="site-header"><Brand/><div className="header-tools"><a href="/">Home</a>{accountControls}</div></header>
-  <div className="library-hero"><div><div className="book-label"><Icon name="book"/>My collection</div><h1>Paper Library</h1></div></div>
+  <Landscape/>
   <div className="library-layout">
    <div className="library-results">
     {destinationId?<Catalogue key={viewRevision} viewKey={viewKey} papers={papers} state={catalogState} retry={refresh} actions={paperActions}/>
@@ -254,32 +313,32 @@ export default function Library({accountId,admin,accountControls,githubConnectio
     {!addOpen&&syncNotice&&<p className="form-status" role="status">{syncNotice} {backupUrl&&<a href={backupUrl} target="_blank" rel="noopener noreferrer">View backup ↗</a>}</p>}
    </aside>
   </div>
-  <ReadingDialog open={readingsOpen} close={()=>setReadingsOpen(false)} onBusy={active=>setBusy(active?'reading':'')} onSaved={afterSave} categories={categories} spaceName={destinationName}/>
-  <dialog className="settings-dialog add-paper-dialog" ref={addDialog} aria-labelledby="add-paper-title" onCancel={event=>{if(busy||classifying)event.preventDefault();else setAddOpen(false);}} onClose={()=>setAddOpen(false)}>
+  <ReadingDialog vocabulary={vocabulary} papers={papers} open={readingsOpen} close={()=>setReadingsOpen(false)} onBusy={active=>setBusy(active?'reading':'')} onSaved={afterSave} categories={categories} spaceName={destinationName}/>
+  <dialog className="settings-dialog add-paper-dialog paper-dialog" ref={addDialog} aria-labelledby="add-paper-title" onCancel={event=>{if(busy||classifying)event.preventDefault();else setAddOpen(false);}} onClose={()=>setAddOpen(false)}>
    <div className="dialog-heading"><div><h2 id="add-paper-title">Add paper</h2><p>{destinationName}</p></div><button type="button" className="dialog-close" aria-label="Close add paper" disabled={!!busy||classifying} onClick={()=>setAddOpen(false)}>×</button></div>
    <div className="dialog-content">
     {!saved&&<form className="paper-form" id="add-paper" onSubmit={save}>
      <section className="form-section source-section"><div className="step-heading"><span className="step-number">01</span><h3>Paper source</h3></div>
       <div className="source-switch" role="group" aria-label="Paper source"><label className={mode==='link'?'selected':''}><input disabled={!!busy||classifying} type="radio" name="paper-source" checked={mode==='link'} onChange={()=>clearDraft('link')}/>arXiv link or ID</label><label className={mode==='file'?'selected':''}><input disabled={!!busy||classifying} type="radio" name="paper-source" checked={mode==='file'} onChange={()=>clearDraft('file')}/>Upload PDF</label></div>
-      {mode==='link'?<label>arXiv ID or link<div className="source-entry"><input disabled={!!busy} required onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(!busy&&form.source.trim())inspect();}}} placeholder="2610.23127 or https://arxiv.org/abs/…" value={form.source} onChange={e=>update('source',e.target.value)}/><button type="button" className="fetch-button" disabled={!!busy||!owner||!form.source.trim()} onClick={()=>inspect()}>{busy==='metadata'?'Fetching…':'Fetch details'}</button></div><small>Paste a link or an ID in YYMM.XXXXX format.</small></label>:<label className="upload-zone"><span className="upload-symbol" aria-hidden="true">↑</span><strong>Choose a PDF</strong><span>Up to 90 MiB · details extracted automatically</span><input disabled={!!busy} type="file" accept="application/pdf,.pdf" onChange={e=>upload(e.target.files?.[0])}/>{file&&<small className="selected-file">{file.name}</small>}</label>}
+      {mode==='link'?<label>arXiv ID or link<div className="source-entry"><input disabled={!!busy} required onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(!busy&&form.source.trim())inspect();}}} placeholder="2610.23127 or https://arxiv.org/abs/…" value={form.source} onChange={e=>update('source',e.target.value)}/><button type="button" className="fetch-button" disabled={!!busy||classifying||!owner||!form.source.trim()} onClick={()=>inspect()}>{busy==='metadata'?'Fetching…':'Fetch details'}</button></div><small>Details load automatically for a complete arXiv link or ID.</small></label>:<label className="upload-zone"><span className="upload-symbol" aria-hidden="true">↑</span><strong>Choose a PDF</strong><span>Up to 90 MiB · details extracted automatically</span><input disabled={!!busy} type="file" accept="application/pdf,.pdf" onChange={e=>{void upload(e.target.files?.[0]);e.target.value='';}}/>{file&&<small className="selected-file">{file.name}</small>}</label>}
       {notice&&busy!=='save'&&<p className="form-status" role="status" aria-live="polite">{notice}</p>}
      </section>
      <section className="form-section"><div className="step-heading"><span className="step-number">02</span><h2>Paper details</h2></div>
-      <label>Title<input disabled={!!busy} required value={form.title} onChange={e=>update('title',e.target.value)} placeholder="Paper title"/></label>
+      <label>Title<input disabled={!!busy} required value={form.title} onChange={e=>update('title',e.target.value)} placeholder="Paper title" onBlur={titleBlur}/></label>
       <div className="fields"><label>Publication date<input disabled={!!busy} required placeholder="YYYY-MM or YYYY-MM-DD" value={form.date} onChange={e=>update('date',e.target.value)}/></label><label>Method short name<input disabled={!!busy} value={form.method} onChange={e=>update('method',e.target.value)} placeholder="e.g. BeJEPA"/></label></div>
       <CategoryPicker categories={categories} value={form.category} disabled={!!busy} onChange={value=>update('category',value)}/>
-      <label>Keywords<input disabled={!!busy} placeholder="Humanoid robotics, World models, …" value={form.keywords} onChange={e=>update('keywords',e.target.value)}/><small>Existing library tags are preferred. New proposals cover topics not represented yet. Separate keywords with commas.</small>{form.keywords&&<small>{(()=>{const known=new Set(vocabulary.map(keywordKey));const proposed=form.keywords.split(',').map(k=>k.trim()).filter(k=>k&&!known.has(keywordKey(k)));return proposed.length?'New proposals to review: '+proposed.join(', '):'All keywords reuse existing library tags.';})()}</small>}</label>
+      <KeywordField value={form.keywords} vocabulary={vocabulary} disabled={!!busy} onChange={value=>update('keywords',value)}/>
       <div className="ai-row"><button type="button" className="ai-button" disabled={!!busy||classifying||!form.title||!categories.length} onClick={classify}>{classifying?'Suggesting…':'✧ Suggest category & keywords'}<span>Free AI</span></button></div><p className="form-status" role="status">{aiNotice}</p>
       <details className="source-details"><summary>Abstract &amp; authors</summary><label>Abstract<textarea disabled={!!busy} value={form.abstract} onChange={e=>update('abstract',e.target.value)}/></label><p className="authors">{form.authors.join(', ')||'Authors will appear after fetching details.'}</p></details>
      </section>
-     <div className="save-section"><div><p>Save to <strong>{destinationName}</strong></p>{!owner&&<button type="button" className="text-button" aria-haspopup="dialog" onClick={openAccess}>Choose a space to save →</button>}</div><button className="primary save-button" disabled={!!busy||classifying||!owner||!categories.length||(mode==='file'?!file:!form.source.trim())} type="submit">{busy==='save'?'Saving…':'Add to cloud →'}</button></div>
      {saveError&&<p className="form-status" role="alert">{saveError}</p>}
      {notice&&busy==='save'&&<p className="form-status save-status" role="status" aria-live="polite">{notice}</p>}
+     <div className="save-section"><div><p>Save to <strong>{destinationName}</strong></p>{!owner&&<button type="button" className="text-button" aria-haspopup="dialog" onClick={openAccess}>Choose a space to save →</button>}</div><button className="primary save-button" disabled={!!busy||classifying||!owner||!categories.length||(mode==='file'?!file:!form.source.trim())} type="submit">{busy==='save'?'Saving…':'Add to cloud →'}</button></div>
     </form>}
     {saved&&<section className="saved-result" aria-label="Saved paper">
      <p className="form-status" role="status">{notice}</p><h3>{saved.title}</h3>
      <div className="actions">
-      <a className="primary" href={readerUrl(saved.fileId)}>Read paper →</a>
+      <a className="primary" href={readerUrl(saved.fileId)}>{materialType(saved)==='paper'?'Read paper':'Open reading'} →</a>
       <button type="button" disabled={!!busy} onClick={()=>{setSyncNotice('');clearDraft();}}>Add another</button>
       {saved.format!=='text'&&<button type="button" disabled={!!busy} onClick={()=>download(saved)}>Download PDF</button>}
       {admin&&materialType(saved)==='paper'&&<>

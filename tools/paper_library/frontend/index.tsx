@@ -6,6 +6,7 @@ import {api,selectSpace} from './service';
 import {accountApi,accountSession,saveSession,jsonRequest,SESSION_KEY,SESSION_EVENT} from '../../../papers/reader/account-client.js';
 import {Brand,Icon} from './ui';
 import './style.css';
+import './intake.css';
 
 type Space = {id:string;name:string;kind:'legacy'|'r2'};
 type Mode = 'login'|'signup';

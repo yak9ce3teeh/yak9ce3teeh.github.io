@@ -2,13 +2,16 @@
   "name": "paper-library-frontend",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=24"},
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "node build.mjs",
     "release": "node build.mjs --release",
     "test": "node --test *.test.mjs test.mjs"
   },
   "dependencies": {
+    "fflate": "0.8.3",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },

@@ -14,7 +14,7 @@ await build({
   outfile: 'dist/assets/app.js',
   format: 'esm',
   bundle: true,
-  external: ['/papers/add/assets/lakeside.webp'],
+  external: ['/papers/add/assets/*.webp'],
   jsx: 'automatic',
   minify: true,
 });
