@@ -6,7 +6,7 @@
 <title>Paper Library Reader</title>
 <script>if(location.protocol==='file:')location.replace('https://yak9ce3teeh.github.io/papers/reader/'+location.search);</script>
 <link rel="stylesheet" href="./assets/vendor/pdfjs/web/pdf_viewer.css">
-<link rel="stylesheet" href="./reader.css?v=study-2">
+<link rel="stylesheet" href="./reader.css?v=book1">
 <script type="importmap">
 {"imports":{"pdfjs-dist/build/pdf.mjs":"./assets/vendor/pdfjs/legacy/build/pdf.mjs?v=20261104-pdf-compat-1"}}
 </script>
@@ -19,7 +19,7 @@
     <h1 id="paperTitle" class="paper-title">Loading paper&hellip;</h1>
   </div>
   <div class="top-actions">
-    <button class="btn" id="btnUndoDelete" type="button" disabled>Undo local deletion</button>
+    <button class="btn" id="btnUndoDelete" type="button" disabled>Undo deletion</button>
     <a class="btn" id="pdfDirect" href="#" target="_blank" rel="noopener" aria-label="Open PDF file directly">Open PDF</a>
     <button class="btn" id="btnSettings" type="button" aria-haspopup="dialog" aria-controls="settingsDialog">Settings</button>
   </div>
@@ -96,10 +96,17 @@
     <div class="pane-body" id="notesPanel" role="tabpanel" aria-labelledby="tabNotes" hidden>
       <div class="pane-head">
         <button class="btn small primary" id="btnNewNote" disabled type="button">New note</button>
+        <button class="btn small" type="button" id="btnSaveNote" disabled title="Save and refresh notes (Ctrl+S)">Save</button>
         <button class="btn small" type="button" id="btnNoteExport" title="Download the active note with its images">Export HTML</button>
         <span class="hint" id="noteSaveState" aria-live="polite">Saved</span>
       </div>
       <div class="note-editor">
+        <div class="note-foot">
+          <label class="sr-only" for="noteSelect">Select note</label>
+          <select id="noteSelect" class="note-select grow" aria-label="Choose note to edit"></select>
+          <button class="btn small danger" id="btnDeleteNote" type="button">Delete note</button>
+        </div>
+        <input id="noteName" type="text" maxlength="140" placeholder="Note title · defaults to the first line" disabled aria-label="Note title">
         <div class="note-tools" role="group" aria-label="Note tools">
           <button class="tb" type="button" id="btnImage" title="Insert a PNG, JPEG or WebP image">＋ Image</button>
           <input type="file" hidden id="noteImage" accept="image/png,image/jpeg,image/webp">
@@ -113,11 +120,20 @@
         <div class="note-toolbar" role="toolbar" aria-label="Note formatting">
           <button class="tb" type="button" data-cmd="undo" aria-label="Undo" title="Undo">↶</button>
           <button class="tb" type="button" data-cmd="redo" aria-label="Redo" title="Redo">↷</button>
-          <select id="noteBlock" class="note-select" aria-label="Block format" title="Paragraph style">
+          <select id="noteBlock" class="note-select" aria-label="Block format" title="Paragraph style · Tab to indent, Shift+Tab to outdent">
             <option value="p">Paragraph</option>
             <option value="h1">Heading 1</option>
             <option value="h2">Heading 2</option>
             <option value="h3">Heading 3</option>
+            <option value="h4">Heading 4</option><option value="h5">Heading 5</option><option value="h6">Heading 6</option>
+          </select>
+          <select id="addBlock" class="note-select" aria-label="Insert block">
+            <option value="">+ Insert</option>
+            <option value="contents">Table of contents</option>
+            <option value="table">Table</option><option value="code">Code block</option>
+            <option value="callout">Callout</option><option value="checklist">Checklist</option>
+            <option value="details">Collapsible section</option><option value="definition">Definition list</option>
+            <option value="quote">Quotation</option><option value="divider">Divider</option><option value="page">Page break</option>
           </select>
           <button class="tb" type="button" data-cmd="bold" title="Bold" aria-label="Bold"><b>B</b></button>
           <button class="tb" type="button" data-cmd="italic" title="Italic" aria-label="Italic"><i>I</i></button>
@@ -151,15 +167,15 @@
             <button type="button" id="btnPrintNote">Print / PDF</button>
           </div>
         </div>
-        <div id="noteEditor" class="note-content" contenteditable="false" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Click to write, paste a screenshot, or select text in the document…"></div>
-        <small class="image-note-help" id="imageNoteHelp" hidden>Image notes stay on this device. Export HTML to keep text and images together.</small>
-        <div class="note-foot">
-          <label class="sr-only" for="noteSelect">Select note</label>
-          <select id="noteSelect" class="note-select grow" aria-label="Choose note to edit"></select>
-          <button class="btn small danger" id="btnDeleteNote" type="button">Delete note</button>
+        <div id="blockMenu" hidden>
+          <button type="button" data-cell="row">+ Row</button><button type="button" data-cell="column">+ Column</button>
+          <button type="button" data-cell="removeRow">− Row</button><button type="button" data-cell="removeColumn">− Column</button>
+          <small>Ctrl+Enter to exit</small>
         </div>
+        <div id="noteEditor" class="note-content" contenteditable="false" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Click to write, paste a screenshot, or select text in the document…"></div>
+        <small class="image-note-help" id="imageNoteHelp" hidden>Images are included in cloud notes and HTML exports. Zotero sync skips notes with embedded images.</small>
       </div>
-      <div class="pane-head sub"><span class="hint">Notes on this device</span></div>
+      <div class="pane-head sub"><span class="hint">All notes for this material</span></div>
       <div class="anno-list" id="noteList"></div>
     </div>
 
@@ -221,7 +237,7 @@
         <label class="btn file-label" for="draftImportInput">Import drafts (JSON)</label>
         <input id="draftImportInput" type="file" accept="application/json,.json" hidden>
       </div>
-      <p class="hint">Browser drafts are stored locally and are never published by this page.</p>
+      <p class="hint">Private notes sync to the material’s cloud space. Browser drafts protect offline changes.</p>
     </fieldset>
     <details data-zotero-settings><summary>Legacy local reader setup</summary><fieldset>
       <legend>Starting the local companion</legend>
@@ -262,6 +278,6 @@
   <div class="structure-actions"><button type="button" id="cancelStructure">Cancel</button><button type="submit" id="applyStructure">Insert</button></div>
  </form>
 </dialog>
-<script type="module" src="./reader.js?v=study-2"></script>
+<script type="module" src="./reader.js?v=book1"></script>
 </body>
 </html>

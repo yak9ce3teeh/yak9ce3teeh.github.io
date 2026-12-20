@@ -72,9 +72,13 @@ Canonical labels and aliases are in both copies of `public/keywords.mjs`. Run th
 
 ## Working with notes
 
-The reader's [note tools](../../papers/reader/note-tools.js) use the existing per-document browser draft. Select text in a PDF or Word reading and use **Add to note** to append an excerpt. **Clip PDF** draws a rectangle on a single rendered PDF canvas. This needs no screen capture access. Press Esc to cancel. Images can also be pasted, dropped or added with **Image**. Web projections remain read-only.
+The reader's [note tools](../../papers/reader/note-tools.js) sync each signed-in user's notes to the document's space. Apply `service/migrations/0005_reader_notes.sql` before deploying the Worker. D1 tracks the revision and R2 holds private HTML and images. Each note can hold 6 MiB. The browser queues edits offline, saves automatically after typing and checks for updates on focus and every 30 seconds while visible. **Save** or Ctrl+S flushes changes. A simultaneous edit creates a conflict copy.
 
-Images are re-encoded locally, with a 16 MiB input limit and a combined encoded budget of about 2.8 MB per document. The Zotero bridge cannot create embedded image attachments. A note containing a new inline bitmap stays on the device and is excluded from that sync batch. **Export HTML** saves the active note with embedded images. The JSON draft transfer still supports moving drafts to another browser. Do not publish these exports.
+Use **New note** to keep several named notes per document. **+ Insert** adds a heading-based table of contents, tables, code and other blocks. Tab and Shift+Tab change first-line indentation, list nesting or the active table cell. Ctrl+Enter exits a table or block. Paste supports structured HTML, tab-separated rows and common Markdown blocks.
+
+Select text in a PDF or Word reading and use **Add to note** to append an excerpt. **Clip PDF** draws a rectangle on a single rendered PDF canvas. This needs no screen capture access. Press Esc to cancel. Images can also be pasted, dropped or added with **Image**. Web projections remain read-only.
+
+Images are re-encoded locally, with a 16 MiB input limit and a combined encoded budget of about 2.8 MB per document. The Zotero bridge cannot create embedded image attachments. A note containing a new inline bitmap syncs to the private cloud space and is excluded from the Zotero batch. **Export HTML** saves the active note with embedded images. The JSON draft transfer still supports moving drafts to another browser. Do not publish these exports.
 
 Test in a development space by copying selected PDF text, appending an excerpt, clipping a figure, pasting an image, switching notes and reloading. Verify that the image decodes, the page link navigates, HTML export contains the images and local changes are isolated from other accounts.
 

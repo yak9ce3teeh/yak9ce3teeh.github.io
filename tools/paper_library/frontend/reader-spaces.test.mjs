@@ -11,8 +11,9 @@ assert.doesNotThrow(()=>validate(draft));assert.throws(()=>validate({...draft,se
 assert.throws(()=>validate({...draft,pdfSha256:'b'.repeat(64)}),/different PDF/);
 assert.throws(()=>validate({...draft,serviceOrigin:undefined}),/old drafts/);
 state.cloudOrigin=a;assert.doesNotThrow(()=>validate({...draft,serviceOrigin:undefined}));
-const keyLine=source.split('\n').find(s=>s.startsWith('const paperKey = '));const key=new Function('state',keyLine+';return paperKey;')(state);
+const keyLine=source.split('\n').filter(s=>/^const (legacyPaperKey|paperKey) = /.test(s)).join('\n');const key=new Function('state',keyLine+';return paperKey;')(state);
 state.cloudSpaceId='personal';const keyA=key(1000001,'state');state.cloudOrigin=b;state.cloudSpaceId='other';assert.notEqual(key(1000001,'state'),keyA);assert.equal(key(5,'state'),'plr.p5.state');
+state.cloudSession={user:{id:'a'}};const userA=key(5,'state');state.cloudSession.user.id='b';assert.notEqual(userA,key(5,'state'));delete state.cloudSession;
 const local=source.slice(source.indexOf('function localReaderUrl(){'),source.indexOf('/* ---------------- Events'));
 const localUrl=new Function('state',local+';return localReaderUrl();')(state);assert.equal(new URL(localUrl).searchParams.get('service'),b);
 console.log('PASS identical-ID draft isolation, service/PDF import checks, original-space draft compatibility, qualified local reader links');

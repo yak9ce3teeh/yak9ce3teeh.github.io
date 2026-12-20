@@ -6,6 +6,7 @@ const permitted={
  'font-size':/^(?:[89]|[123]\d|4[0-8])(?:px|pt)$/,
  'line-height':/^(?:1|1\.15|1\.5|1\.75|2|2\.5)$/,
  'margin-bottom':/^(0|4|6|8|12|18|24)(pt|px)$/,
+ 'text-indent':/^(0|2|4|6|8)(em|px)$/,
  'margin-left':/^(0|1|2|3|4|5|6|7|8)(em|px)$/,
  'font-style':/^(italic|normal)$/,'font-weight':/^(normal|bold|[1-9]00)$/,
  'text-decoration':/^(underline|line-through|none)$/

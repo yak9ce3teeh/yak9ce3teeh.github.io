@@ -17,6 +17,21 @@
   --split:64%;
   --toolbar-h:auto;
 }
+
+#noteName{min-width:0;width:100%;font-size:1.05em;font-weight:600;line-height:1.5;border:0;border-bottom:1px solid var(--border);padding:6px 4px;background:transparent;color:inherit;box-sizing:border-box}
+#noteName:focus{outline:0;border-color:var(--accent-dark)}
+.note-content table{border-collapse:collapse;min-width:90%;margin:8px 0}
+.note-content td,.note-content th{min-width:4em;border:1px solid var(--border);padding:5px 8px;vertical-align:top}
+.note-content th,.note-content nav,.note-content details,.note-content pre:not(.math){background:#f3f6f7;color:#213748}
+.note-content nav,.note-content details,.note-content pre:not(.math){border:1px solid var(--border);padding:10px 14px;border-radius:8px;margin:8px 0}
+.note-content nav a,.note-content nav strong{display:block;margin-block:3px}
+.note-content summary,.note-content nav a{cursor:pointer}
+.note-content pre{white-space:pre-wrap;tab-size:4}
+.note-content dt{font-weight:700}.note-content dd{margin-inline-start:1.5em}
+#blockMenu:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+#blockMenu button{color:var(--accent-dark);background:white;border:1px solid var(--border);border-radius:6px;padding:4px 6px;cursor:pointer}
+#blockMenu small{color:var(--muted)}
+#addBlock{max-width:6.3em}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0;height:100%}

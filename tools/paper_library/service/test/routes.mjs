@@ -16,6 +16,7 @@ sql.exec(await readFile(path.join(root,'migrations/0001.sql'),'utf8'));
 sql.prepare('INSERT INTO papers(source_id,sha256,metadata,created,zotero) VALUES(?,?,?,?,?)')
  .run('2610.23127','1'.repeat(64),JSON.stringify({title:'Private Legacy',keywords:['Legacy private term'],date:'2026-10',category:categories[0]}),'2026-10-27','{}');
 sql.exec(await readFile(path.join(root,'migrations/0002_accounts.sql'),'utf8'));
+sql.exec(await readFile(path.join(root,'migrations/0005_reader_notes.sql'),'utf8'));
 let writes=0,puts=0,network=0,checks=0;
 const objects=new Map();
 const DB={prepare(query){const prepared=sql.prepare(query);let args=[];return {
@@ -326,4 +327,23 @@ assert.equal((await custom.json()).paper.category,'New Area/Custom Topic');
 const next=await rawUpload(bytes+'fresh',{route:'papers',metadata:{title:'Another paper',category:'new area/Custom  topic',date:'2026-12'}});
 assert.equal((await next.json()).paper.category,'New Area/Custom Topic');
 console.log('PASS private custom categories, keyword normalization, category edits and stale write protection');
+}
+
+{
+ const url='papers/'+streamedReport.fileId+'/notes?space=personal';
+ const post=(data,token=admin.token)=>request(url,data,token);
+ const note={id:'local:1',revision:0,html:'<p>Notebook α</p>'};
+ assert.equal((await post(note,currentReader.token)).status,404);
+ assert.equal((await post(note,'')).status,401);
+ assert.equal((await post(note)).status,200);
+ assert.equal((await post(note)).status,409);
+ assert.equal((await post({...note,id:'local:2'})).status,200);
+ assert.equal((await (await api(url,'GET',undefined,admin.token)).json()).notes.length,2);
+ assert.equal((await (await api(url+'&id=local:1','GET',undefined,admin.token)).json()).html,note.html);
+ const pair=await Promise.all(['a','b'].map(html=>post({...note,revision:1,html})));
+ assert.deepEqual(pair.map(r=>r.status).sort(),[200,409]);
+ assert.equal((await post({...note,html:null,revision:2})).status,200);
+ assert.equal((await api(url+'&id=local:1','GET',undefined,admin.token)).status,404);
+ assert.equal((await api(url,'GET',undefined,currentReader.token)).status,404);
+ console.log('PASS private per-note revisions, independent drafts, races, deletion and cross-account isolation');
 }

@@ -139,7 +139,7 @@ export default function Library({accountId,admin,accountControls,githubConnectio
     try{
      const local=JSON.parse(localStorage.getItem('pl.counts.'+accountId+'.'+destinationId+'.'+paper.fileId)||'null');
      if(local&&Number.isInteger(local.notesCount)&&Number.isInteger(local.annotationCount))
-      return {...paper,notesCount:local.notesCount,annotationCount:local.annotationCount};
+      return {...paper,notesCount:paper.cloudNotes?paper.notesCount:local.notesCount,annotationCount:local.annotationCount};
     }catch{}
     return paper;
    }));

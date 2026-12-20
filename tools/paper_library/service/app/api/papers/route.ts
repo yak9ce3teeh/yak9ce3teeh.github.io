@@ -14,9 +14,12 @@ export async function GET(request:Request){
  const before=Number(params.get('before')??Number.MAX_SAFE_INTEGER);
  if(!Number.isSafeInteger(size)||size<1||size>2000||!Number.isSafeInteger(before)||before<1)
   throw new AccountError('Invalid catalogue page.',400);
- const rows=await bindings().DB.prepare('SELECT * FROM papers WHERE space_id=? AND id<? ORDER BY id DESC LIMIT ?')
+ const rows=await bindings().DB.prepare('SELECT papers.*, (SELECT SUM(count_delta) FROM reader_notes n WHERE n.paper_id=papers.id) AS delta FROM papers WHERE space_id=? AND id<? ORDER BY id DESC LIMIT ?')
   .bind(space.id,before,size+1).all();
- const papers=rows.results.slice(0,size).map(record);
+ const papers=rows.results.slice(0,size).map((row:any)=>{
+  const entry=record(row);
+  return {...entry,notesCount:Math.max(0,Number(entry.notesCount||0)+Number(row.delta||0)),cloudNotes:row.delta!==null};
+ });
  const nextBefore=rows.results.length>size?rows.results[size-1].id:null;
  if(paged)return json({papers,nextBefore});
  return json({papers,nextBefore,keywordVocabulary:await keywordVocabulary(space.id)});

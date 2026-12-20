@@ -128,5 +128,7 @@ export async function spaceUsage(request:Request) {
  }
  const row=await db.prepare('SELECT COUNT(*) AS objects,SUM(byte_size) AS bytes,COUNT(byte_size) AS measured FROM papers WHERE space_id=?')
   .bind(space.id).first<{objects:number;bytes:number|null;measured:number}>();
- return json({name:space.name,r2:{bytes:row?.bytes??0,objects:row?.objects??0,complete:row?.objects===row?.measured},sampledAt:new Date().toISOString()});
+ const notes=await db.prepare('SELECT SUM(n.byte_size) AS bytes,COUNT(n.object_key) AS objects FROM reader_notes n JOIN papers p ON p.id=n.paper_id WHERE p.space_id=?')
+  .bind(space.id).first<{bytes:number|null;objects:number}>();
+ return json({name:space.name,r2:{bytes:(row?.bytes??0)+(notes?.bytes??0),objects:(row?.objects??0)+(notes?.objects??0),complete:row?.objects===row?.measured},sampledAt:new Date().toISOString()});
 }

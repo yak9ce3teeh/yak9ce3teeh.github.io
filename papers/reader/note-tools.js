@@ -1,6 +1,7 @@
+import {installBlocks,pasteBlocks,updateContents} from './blocks.js';
 import {installPick} from './figure-picker.js';
 import {installStructures,noteSource,typesetExport} from './structured-notes.js';
-import {installFormat} from './note-format.js';
+import {installFormat} from './note-format.js?v=book1';
 // Only locally encoded bitmap images enter drafts. Never fetch a pasted HTML image URL.
 export const hasNoteImage=html=>/<img\b[^>]*\bsrc=["']data:image\//i.test(html||'');
 const MAX_SIDE=1900,MAX_INPUT=16*1024*1024,IMAGE_BUDGET=2800000;
@@ -26,7 +27,7 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
  scheduleNoteSave,flushNoteSave,toast,sanitizeHtml}){
  const editor=$('noteEditor'),clip=$('btnClip'),scroll=$('pdfScroll');
  let caret=null,drag=null,encoding=false;
- const ready=()=>state.draftsReady&&!state.webProjection;
+ const ready=()=>state.draftsReady;
  const remember=()=>{
   const sel=window.getSelection();
   if(sel?.rangeCount&&editor.contains(sel.anchorNode)&&editor.contains(sel.focusNode))
@@ -106,7 +107,7 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
    const caption=document.createElement('figcaption');caption.append(label+' · ',pageLink(page));figure.append(caption);
   }
   insert(figure.outerHTML+'<p><br></p>',!!page);
-  toast('Image added locally. Export the note to keep a portable copy.','ok');
+  toast('Image added to your note.','ok');
  }
  async function attach(file){
   if(!file||!ready())return;
@@ -125,6 +126,8 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
  $('btnImage').addEventListener('click',()=>{if(ready())$('noteImage').click();});
  $('noteImage').addEventListener('change',e=>{void attach(e.target.files[0]);e.target.value='';});
  const pasteMath=installStructures({state,editor,insert,ready,selection,clearSelection,toast,scheduleNoteSave});
+ document.execCommand('defaultParagraphSeparator',false,'p');
+ installBlocks({editor,insert,editable,scheduleNoteSave});
  installFormat({editor,editable,insert,scheduleNoteSave,toast,exportDocument});
  function paste(data){
   if(!data||!ready())return;
@@ -132,8 +135,11 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
   const file=Array.from(data.files||[]).find(f=>imageType.test(f.type));
   if(file)return void attach(file);
   const text=data.getData('text/plain');
+  if(text&&pasteMath(text))return;
+  const rich=pasteBlocks(data,text,sanitizeHtml);
+  if(rich){insert(rich);return;}
   if(!text){toast('Paste text or a PNG, JPEG or WebP image.','info');return;}
-  if(pasteMath(text))return;
+
   const span=document.createElement('span');span.textContent=text;
   insert(span.innerHTML.replace(/\r?\n/g,'<br>'));
  }
@@ -150,7 +156,9 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
   if(!currentNote()){toast('Write or select a note first.','info');return;}
   const title=document.createElement('h1');title.textContent=state.paper.title;
   const copy=document.createElement('template');
+  updateContents(editor);
   copy.innerHTML=sanitizeHtml(noteSource(editor));typesetExport(copy.content);
+  copy.content.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((el,i)=>el.id='section-'+i);
   for(const a of copy.content.querySelectorAll('a[href^="#page="]')){
    // Never copy a private session fragment or a local bridge URL into an export.
    const page=a.getAttribute('href').slice(6);
@@ -161,7 +169,7 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
   const body='<!doctype html><html lang="en"><meta charset="utf-8">'+
    '<meta name="viewport" content="width=device-width,initial-scale=1">'+
    '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; img-src data:; style-src &#39;unsafe-inline&#39;">'+
-   '<title>Paper Library note</title><style>body{font:17px/1.65 system-ui;max-width:760px;padding:24px;margin:auto;overflow-wrap:anywhere}img{max-width:100%}blockquote{border-left:3px solid #1268da;padding-left:1em}figure{margin:1em 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre.math{text-align:center;font-size:1.15em}pre.pipeline{padding:12px;background:#eef5ff}.note-page-break{break-after:page}figure,pre,blockquote{break-inside:avoid}@page{size:A4;margin:20mm}@media print{body{padding:0}.note-page-break{visibility:hidden;border:none}}</style><body>'+
+   '<title>Paper Library note</title><style>body{font:17px/1.65 system-ui;max-width:760px;padding:24px;margin:auto;overflow-wrap:anywhere}img{max-width:100%}nav a{display:block}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.4em}blockquote{border-left:3px solid #1268da;padding-left:1em}figure{margin:1em 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}pre.math{text-align:center;font-size:1.15em}pre.pipeline{padding:12px;background:#eef5ff}.note-page-break{break-after:page}figure,pre,blockquote{break-inside:avoid}@page{size:A4;margin:20mm}@media print{body{padding:0}.note-page-break{visibility:hidden;border:none}}</style><body>'+
    title.outerHTML+html+'</body></html>';
   return body;
  }

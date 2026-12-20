@@ -1,3 +1,4 @@
+import * as notebook from './lib/notebook';
 import categories from './lib/categories.json';
 import * as r0 from './app/api/classify/route';
 import * as r1 from './app/api/metadata/route';
@@ -21,6 +22,7 @@ const routes:Record<string,any>={
   'readings':readings,
   'readings/source':readingSource,
   'papers/[id]/keywords':r3,
+  'papers/[id]/notes':notebook,
   'papers/[id]/link':r4,
   'papers/[id]/pdf':r5,
   'papers/[id]/reader':r6,
@@ -31,7 +33,7 @@ export default {async fetch(request:Request){
  const origin=request.headers.get('Origin'),dev=bindings().DEV_ORIGIN;
  if(origin && origin!=='https://yak9ce3teeh.github.io' && !(dev===origin && /^http:\/\/127\.0\.0\.1:\d+$/.test(origin)))return json({error:'Origin denied'},403);
  const path=new URL(request.url).pathname.replace(/^\/api\//,'').replace(/^\//,'');
- const match=path.match(/^papers\/(\d+)\/(pdf|reader|keywords|link)$/);
+ const match=path.match(/^papers\/(\d+)\/(pdf|reader|keywords|link|notes)$/);
  const route=routes[match?'papers/[id]/'+match[2]:path==='translate'?'translation/translate':path];
  let response:Response;
  try{
