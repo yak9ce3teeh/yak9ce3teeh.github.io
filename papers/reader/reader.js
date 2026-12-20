@@ -3,7 +3,7 @@ import {notebook} from './cloud-notes.js?v=book1';
 let cloudNotes;
 import {noteSource} from './structured-notes.js';
 import {safeNoteStyle} from './note-format.js?v=book1';
-import {installNoteTools,hasNoteImage} from './note-tools.js?v=book1';
+import {installNoteTools,hasNoteImage} from './note-tools.js?v=book2';
 import {endpoint} from './library-accounts.js?v=20261103-spaces-1';
 import {createCloudTranslation} from './cloud-translation.js?v=20261118-accounts';
 import {accountOrigin,accountFetch,accountSession,SESSION_KEY,SESSION_EVENT,saveSession} from './account-client.js?v=study-1';
@@ -1225,8 +1225,9 @@ function noteTitle(n){
   tmp.content.querySelectorAll('figcaption,.src,nav.note-toc').forEach(el=>el.remove());
   const first=tmp.content.querySelector('h1,h2,h3,h4,h5,h6,p,pre,li');
   if(first?.textContent.trim()&&tmp.content.textContent.trim().startsWith(first.textContent.trim()))return first.textContent.trim().split('\n')[0].slice(0,60);
-  for(const block of tmp.content.querySelectorAll('pre,p,div,blockquote'))block.before(' ');
-  const title=tmp.content.textContent.trim().replace(/\s+/g,' ');
+  for(const block of tmp.content.querySelectorAll('br,pre,p,div,blockquote,li,h1,h2,h3,h4,h5,h6,tr'))block.before('\n');
+  for(const cell of tmp.content.querySelectorAll('td,th'))cell.after(' ');
+  const title=tmp.content.textContent.trim().split('\n')[0].replace(/\s+/g,' ');
   return title?title.slice(0,60):tmp.content.querySelector('img')?'Image note':'Untitled note';
 }
 function selectNote(id){

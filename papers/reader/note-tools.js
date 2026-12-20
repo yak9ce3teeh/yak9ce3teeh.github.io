@@ -49,7 +49,9 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
   const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
   const safe=sanitizeHtml(html);
   let inserted=false;
-  try{inserted=document.execCommand('insertHTML',false,safe);}catch{}
+  // Chromium merges the first pasted block into the current line, losing pre/heading semantics.
+  const separate=editor.textContent.trim()&&/^\s*<(?:pre|h[1-6])\b/i.test(safe);
+  try{inserted=document.execCommand('insertHTML',false,(separate?'<br>':'')+safe);}catch{}
   if(!inserted){
    const fragment=range.createContextualFragment(safe),last=fragment.lastChild;
    if(!last)return;
