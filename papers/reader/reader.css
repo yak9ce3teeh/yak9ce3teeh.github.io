@@ -18,6 +18,20 @@
   --toolbar-h:auto;
 }
 
+/* Keep the save destination visible after the brief action confirmation. */
+#btnSaveNote{min-inline-size:5.4em;font-variant-numeric:tabular-nums}
+#btnSaveNote[aria-busy=true]{opacity:1;cursor:progress;color:var(--accent-dark)}
+#btnSaveNote[data-state=ok],#noteSaveState[data-state=ok]{color:#176548;background:#e5f5ec;border-color:#accfbe}
+#btnSaveNote[data-state=pending],#noteSaveState[data-state=pending]{color:#814b08;background:#fff1d9;border-color:#e7c78f}
+#btnSaveNote[data-state=error],#noteSaveState[data-state=error]{color:var(--err);background:#ffeded;border-color:#e6bdbd}
+#noteSaveState{font-size:12px;font-variant-numeric:tabular-nums;border-radius:12px;padding:3px 8px;line-height:1.45}
+#noteSaveState[data-state=busy]{color:var(--accent-dark);background:#edf5ff}
+.toast{pointer-events:none;bottom:max(22px,env(safe-area-inset-bottom));padding:11px 17px;border-radius:12px;border:1px solid #ffffff42;box-shadow:0 6px 22px #142c4f2e;font-size:14px;line-height:1.5;width:max-content;overflow-wrap:anywhere}
+.toast.ok{background:#185d49}
+.toast.pending{background:#85500d}
+.toast.ok::before{content:'✓';margin-right:8px;font-weight:700}
+.toast.error::before,.toast.pending::before{content:'!';margin-right:8px;font-weight:700}
+
 #noteName{min-width:0;width:100%;font-size:1.05em;font-weight:600;line-height:1.5;border:0;border-bottom:1px solid var(--border);padding:6px 4px;background:transparent;color:inherit;box-sizing:border-box}
 #noteName:focus{outline:0;border-color:var(--accent-dark)}
 .note-content table{border-collapse:collapse;min-width:90%;margin:8px 0}

@@ -116,10 +116,11 @@ export function installStructures({state,editor,insert,ready,selection,clearSele
    editor.focus();
    const caret=document.createRange();caret.setStartAfter(node);caret.collapse(true);
    const sel=getSelection();sel.removeAllRanges();sel.addRange(caret);
-   scheduleNoteSave();return;
+   scheduleNoteSave();toast(kind.value==='pipeline'?'Pipeline updated.':'Formula updated.','ok',2000);return;
   }
   const credit=page?'<div class="src"><a href="#page='+page+'">Page '+page+'</a></div>':'';
   insert(node.outerHTML+credit+(kind.value==='inline'&&!credit?'&#8203;':'<p><br></p>'),!!page);
+  toast(kind.value==='pipeline'?'Pipeline inserted.':'Formula inserted.','ok',2000);
  };
  return text=>{
   const data=parse(text);if(!data||data.source.length>6000)return false;

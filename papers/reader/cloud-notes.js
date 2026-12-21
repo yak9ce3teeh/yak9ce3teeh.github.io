@@ -1,18 +1,35 @@
 import {accountSession,accountApi} from './account-client.js?v=study-1';
 
 // Each note has its own revision. Only dirty notes are uploaded, independent of Zotero.
-export function notebook({state,normalizeNote,refresh,persist,toast,sanitize,uuid}){
+export function notebook({state,normalizeNote,refresh,persist,toast,sanitize,uuid,onRecovery}){
  const book=state.book,session=state.cloudSession;
  const path='/api/papers/'+state.fileId+'/notes?space='+encodeURIComponent(state.cloudSpaceId);
  const current=()=>session?.token&&accountSession()?.token===session.token;
  const lookup=id=>state.notes.find(n=>n.id===id);
  const originals=new Set((state.data.notes||[]).map(n=>String(n.id||n.key)));
  let active=null,again=false,readAgain=false,timer,busy=false,offline=false,problem='';
+ const savedAt=book.savedAt??={};
+ let conflictsSeen=0,waitingForRetry=false;
+ function result(){
+  if(!current())return {kind:'error',message:'Sign in to save'};
+  if(problem)return {kind:'error',message:problem};
+  if(offline)return {kind:'pending',message:'Offline · retry Save'};
+  if(Object.keys(book.dirty).length)return {kind:'pending',message:'On device · pending'};
+  return {kind:'ok',message:state.selectedNote?(book.revs[state.selectedNote]?'Cloud saved':'Library copy'):'Cloud ready'};
+ }
  const status=()=>{
   const el=document.getElementById('noteSaveState');
   if(!el||state.editorDirty)return;
-  el.textContent=problem|| (busy?'Syncing…':offline?'Offline · retry Save':Object.keys(book.dirty).length?'On device · pending':state.selectedNote?(book.revs[state.selectedNote]?'Cloud saved':'Library copy'):'Cloud ready');
-  el.title=problem||'Private notes in the selected space';
+  const {kind,message}=result();
+  const saving=busy&&Object.keys(book.dirty).length>0;
+  const at=savedAt[state.selectedNote];
+  const date=at&&new Date(at);
+  const timed=!saving&&kind==='ok'&&date&&!isNaN(date);
+  const time=timed?date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
+  const label=saving?'Syncing…':message+(time?' · '+time:'');
+  if(el.textContent!==label)el.textContent=label;
+  if(el.dataset)el.dataset.state=saving?'busy':kind;
+  el.title=timed?'Last cloud save · '+date.toLocaleString():message;
  };
  const validKey=id=>typeof id==='string'&&/^[\w.:-]{1,160}$/.test(id)&&!Object.hasOwn(Object.prototype,id);
  function mark(id,deleted=false){
@@ -33,6 +50,7 @@ export function notebook({state,normalizeNote,refresh,persist,toast,sanitize,uui
    book.names[id]=remote.title||'';delete book.removed[id];
   }
   book.revs[id]=remote.revision;
+  savedAt[id]=remote.modified;
   if(!remote.deleted)delete state.tombstones[id];
   // A stale local Zotero edit must not replay over the newer cloud copy on reopen.
   state.pending=state.pending.filter(p=>p.kind!=='note'||p.id!==id);
@@ -54,8 +72,9 @@ export function notebook({state,normalizeNote,refresh,persist,toast,sanitize,uui
    const dirty=book.dirty[id],local=lookup(id);
    if(dirty){
     if(!remote.deleted&&!dirty.deleted&&local&&sanitize(remote.html)===local.html&&(remote.title||'')===(book.names[id]||'')){
-     book.revs[id]=remote.revision;delete book.dirty[id];continue;
+     book.revs[id]=remote.revision;savedAt[id]=remote.modified;delete book.dirty[id];continue;
     }
+    conflictsSeen++;
     if(!dirty.deleted&&local){
      const copyId=uuid();
      state.notes.push(normalizeNote({id:copyId,html:local.html,local:true,dateModified:new Date().toISOString()}));
@@ -78,6 +97,7 @@ export function notebook({state,normalizeNote,refresh,persist,toast,sanitize,uui
    const value={id,revision:book.revs[id]||0,html:change.deleted?null:note.html,title:book.names[id]||'',original:originals.has(id)};
    const result=await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
    book.revs[id]=result.revision;
+   savedAt[id]=result.modified||new Date().toISOString();
    if(result.deleted)book.removed[id]=true;else delete book.removed[id];
    if(change===book.dirty[id])delete book.dirty[id];
   }
@@ -103,13 +123,18 @@ export function notebook({state,normalizeNote,refresh,persist,toast,sanitize,uui
     }while(again);
    }catch(e){
     offline=true;
+    if(Object.keys(book.dirty).length)waitingForRetry=true;
     if(e.status===413)problem='Note too large · export a copy';
     else if(e.status===401)problem='Sign in to save';
     else if(e.status)problem='Sync failed · retry Save';
    }finally{
     busy=false;active=null;
+    status();
+    if(waitingForRetry&&current()&&!state.editorDirty&&result().kind==='ok'){
+     waitingForRetry=false;
+     onRecovery?.();
+    }
     if(current()){
-     status();
      try{await persist();}catch{if(offline)problem='Save failed · export a copy';status();}
     }
    }
@@ -119,5 +144,11 @@ export function notebook({state,normalizeNote,refresh,persist,toast,sanitize,uui
  window.addEventListener('online',()=>sync());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
  setInterval(()=>{if(!document.hidden&&navigator.onLine)sync();},30000);
- return {sync,mark,status};
+ async function save(){
+  const before=conflictsSeen;
+  await sync();
+  const outcome=result();
+  return {...outcome,conflict:before!==conflictsSeen};
+ }
+ return {sync,mark,status,save};
 }

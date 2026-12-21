@@ -9,7 +9,7 @@ const build=new Function('accountApi','accountSession','window','document','setI
 function client(remote){
  const session={token:'development'};
  let current=session,offline=false;
- const message={};
+ const message={dataset:{}};let recovered=0;
  const dom={getElementById(){return message;},addEventListener(){}};
  const api=async (url,opts)=>{
   assert.ok(url.startsWith('/api/papers/7/notes?space=dev'));
@@ -27,13 +27,13 @@ function client(remote){
  const notebook=build(api,()=>current,dom,dom,()=>{},()=>{});
  const state={book:{revs:{},names:{},dirty:{},removed:{}},data:{notes:[]},notes:[],local:{notes:{}},tombstones:{},pending:[],
    cloudSession:session,cloudSpaceId:'dev',fileId:7};
- const book=notebook({state,uuid:()=>crypto.randomUUID(),sanitize:s=>s,normalizeNote:n=>n,persist(){},refresh(){},toast(){}});
+ const book=notebook({state,onRecovery:()=>recovered++,uuid:()=>crypto.randomUUID(),sanitize:s=>s,normalizeNote:n=>n,persist(){},refresh(){},toast(){}});
  function edit(id,html){
   state.notes=state.notes.filter(n=>n.id!==id);
   if(html!==null)state.notes.push({id,html});
   book.mark(id,html===null);
  }
- return {state,edit,sync:book.sync,message,offline:v=>offline=v,logout:()=>current=null};
+ return {state,edit,sync:book.sync,save:book.save,recovered:()=>recovered,message,offline:v=>offline=v,logout:()=>current=null};
 }
 test('a second browser restores named notes independently, including deletion and undo',async()=>{
  const remote=new Map(),a=client(remote),b=client(remote);
@@ -57,4 +57,18 @@ test('retry retains concurrent changes and logout stops queued uploads',async()=
 test('only permitted paragraph indents survive storage',()=>{
  assert.match(safeNoteStyle('text-indent:2em'),/2em/);
  assert.doesNotMatch(safeNoteStyle('text-indent:999em'),/999/);
+});
+
+test('manual save reports pending, recovery, confirmed save time and signed-out failure',async()=>{
+ const a=client(new Map());a.state.selectedNote='id';
+ a.edit('id','latest');a.offline(true);
+ assert.equal((await a.save()).kind,'pending');
+ assert.equal(a.message.dataset.state,'pending');
+ a.offline(false);await a.sync();
+ assert.equal(a.recovered(),1);
+ assert.match(a.message.textContent,/Cloud saved · \d\d:\d\d:\d\d/);
+ const stamp=a.message.textContent;
+ assert.equal((await a.save()).kind,'ok');
+ assert.equal(a.message.textContent,stamp);assert.equal(a.recovered(),1);
+ a.logout();assert.equal((await a.save()).kind,'error');
 });

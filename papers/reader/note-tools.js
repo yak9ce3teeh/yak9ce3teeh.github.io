@@ -1,6 +1,6 @@
-import {installBlocks,pasteBlocks,updateContents} from './blocks.js';
+import {installBlocks,pasteBlocks,updateContents} from './blocks.js?v=feedback1';
 import {installPick} from './figure-picker.js';
-import {installStructures,noteSource,typesetExport} from './structured-notes.js';
+import {installStructures,noteSource,typesetExport} from './structured-notes.js?v=feedback1';
 import {installFormat} from './note-format.js?v=book1';
 // Only locally encoded bitmap images enter drafts. Never fetch a pasted HTML image URL.
 export const hasNoteImage=html=>/<img\b[^>]*\bsrc=["']data:image\//i.test(html||'');
@@ -129,7 +129,7 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
  $('noteImage').addEventListener('change',e=>{void attach(e.target.files[0]);e.target.value='';});
  const pasteMath=installStructures({state,editor,insert,ready,selection,clearSelection,toast,scheduleNoteSave});
  document.execCommand('defaultParagraphSeparator',false,'p');
- installBlocks({editor,insert,editable,scheduleNoteSave});
+ installBlocks({editor,insert,editable,scheduleNoteSave,toast});
  installFormat({editor,editable,insert,scheduleNoteSave,toast,exportDocument});
  function paste(data){
   if(!data||!ready())return;
@@ -180,7 +180,8 @@ export function installNoteTools({state,currentNote,newNote,showTab,goToPage,sel
   const a=document.createElement('a');a.download='paper-'+state.fileId+'-note.html';
   a.href=URL.createObjectURL(new Blob([body],{type:'text/html;charset=utf-8'}));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
-  await flushNoteSave();
+  toast('HTML download started.','ok',2400);
+  await flushNoteSave({silent:true});
  });
 
  async function capture(p,rect,label){

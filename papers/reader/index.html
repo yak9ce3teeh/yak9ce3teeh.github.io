@@ -6,7 +6,7 @@
 <title>Paper Library Reader</title>
 <script>if(location.protocol==='file:')location.replace('https://yak9ce3teeh.github.io/papers/reader/'+location.search);</script>
 <link rel="stylesheet" href="./assets/vendor/pdfjs/web/pdf_viewer.css">
-<link rel="stylesheet" href="./reader.css?v=book1">
+<link rel="stylesheet" href="./reader.css?v=feedback1">
 <script type="importmap">
 {"imports":{"pdfjs-dist/build/pdf.mjs":"./assets/vendor/pdfjs/legacy/build/pdf.mjs?v=20261104-pdf-compat-1"}}
 </script>
@@ -98,7 +98,7 @@
         <button class="btn small primary" id="btnNewNote" disabled type="button">New note</button>
         <button class="btn small" type="button" id="btnSaveNote" disabled title="Save and refresh notes (Ctrl+S)">Save</button>
         <button class="btn small" type="button" id="btnNoteExport" title="Download the active note with its images">Export HTML</button>
-        <span class="hint" id="noteSaveState" aria-live="polite">Saved</span>
+        <span class="hint" id="noteSaveState" role="status" aria-live="polite">Ready</span>
       </div>
       <div class="note-editor">
         <div class="note-foot">
@@ -265,7 +265,7 @@
   </form>
 </dialog>
 
-<div id="toast" class="toast" role="status" aria-live="assertive" hidden></div>
+<div id="toast" class="toast" role="status" aria-atomic="true" aria-live="polite" hidden></div>
 <dialog id="structureDialog" aria-labelledby="structureTitle">
  <form id="structureForm">
   <h2 id="structureTitle">Add to note</h2>
@@ -278,6 +278,6 @@
   <div class="structure-actions"><button type="button" id="cancelStructure">Cancel</button><button type="submit" id="applyStructure">Insert</button></div>
  </form>
 </dialog>
-<script type="module" src="./reader.js?v=book2"></script>
+<script type="module" src="./reader.js?v=feedback1"></script>
 </body>
 </html>

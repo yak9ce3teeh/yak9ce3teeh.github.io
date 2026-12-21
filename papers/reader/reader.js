@@ -1,9 +1,9 @@
-import {updateContents} from './blocks.js';
-import {notebook} from './cloud-notes.js?v=book1';
+import {updateContents} from './blocks.js?v=feedback1';
+import {notebook} from './cloud-notes.js?v=feedback1';
 let cloudNotes;
-import {noteSource} from './structured-notes.js';
+import {noteSource} from './structured-notes.js?v=feedback1';
 import {safeNoteStyle} from './note-format.js?v=book1';
-import {installNoteTools,hasNoteImage} from './note-tools.js?v=book2';
+import {installNoteTools,hasNoteImage} from './note-tools.js?v=feedback1';
 import {endpoint} from './library-accounts.js?v=20261103-spaces-1';
 import {createCloudTranslation} from './cloud-translation.js?v=20261118-accounts';
 import {accountOrigin,accountFetch,accountSession,SESSION_KEY,SESSION_EVENT,saveSession} from './account-client.js?v=study-1';
@@ -76,7 +76,16 @@ function uuid(){ return (crypto.randomUUID && crypto.randomUUID()) || 'xxxxxxxx-
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function clamp(v,a,b){ return Math.min(b,Math.max(a,v)); }
 function debounce(fn,ms){ let t=null; const d=(...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; d.cancel=()=>clearTimeout(t); return d; }
-function toast(msg,kind='',ms=4200){ const el=$('toast'); el.textContent=msg; el.className='toast '+kind; el.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>{ el.hidden=true; },ms); }
+function toast(msg,kind='',ms=4200){
+  const el=$('toast');
+  clearTimeout(toast._t);
+  el.className='toast '+kind;
+  el.hidden=false;
+  el.textContent=msg;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    el.animate([{opacity:0,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:160});
+  toast._t=setTimeout(()=>{el.hidden=true;},ms);
+}
 function setStatusMsg(msg){ $('statusMsg').textContent=msg||''; }
 function setChip(id,stateVal,text){ const el=$(id); el.dataset.state=stateVal; el.textContent=text; }
 
@@ -167,7 +176,7 @@ async function boot(){
   }
   if(state.webProjection)showTab('trans');
   if(state.cloudSession){
-    cloudNotes=notebook({state,normalizeNote,uuid,sanitize:sanitizeHtml,toast,persist:()=>persistLocal({quiet:true}),refresh:id=>{
+    cloudNotes=notebook({state,normalizeNote,uuid,sanitize:sanitizeHtml,toast,onRecovery:showSaveRecovery,persist:()=>persistLocal({quiet:true}),refresh:id=>{
       if(!currentNote())state.selectedNote=state.notes[0]?.id||null;
       renderNoteList();renderNoteSelect();
       if(!state.editorDirty&&(id===state.selectedNote||!currentNote()||$('noteEditor').dataset.noteId!==state.selectedNote)){
@@ -286,7 +295,7 @@ async function loadPaper(id){
           const response=await accountFetch('/api/papers/'+id+'/pdf',{},state.cloudSession);
           if(!response.ok)throw Error('PDF unavailable. Log in again if your session ended.');
           const url=URL.createObjectURL(await response.blob()),link=document.createElement('a');
-          link.href=url;link.download=state.readingMaterial?'reading.pdf':'paper.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+          link.href=url;link.download=state.readingMaterial?'reading.pdf':'paper.pdf';link.click();toast('PDF download started.','ok',2500);setTimeout(()=>URL.revokeObjectURL(url),60000);
         }catch(error){toast(error.message,'error');}
       });
     }else{a.href=pdfUrl;a.setAttribute('download','');}
@@ -1192,11 +1201,62 @@ function refreshNoteName(){
   $('noteName').disabled=!note||note.readOnly;
   $('noteName').value=note&&state.book?.names[note.id]||'';
 }
-async function saveNotebook(){
-  if(!state.draftsReady)return;
-  state.saveTimer?.cancel();
-  await flushNoteSave();
-  if(!state.editorDirty)await cloudNotes?.sync();
+let saveReset;
+function saveLabel(label='Save',tone=''){
+  clearTimeout(saveReset);
+  const button=$('btnSaveNote');
+  button.textContent=label;
+  button.dataset.state=tone;
+  if(tone&&tone!=='busy')saveReset=setTimeout(()=>saveLabel(),2300);
+}
+function showSaveRecovery(){
+  if($('btnSaveNote').disabled)return;
+  saveLabel('✓ Saved','ok');
+  toast('Back in sync. Changes saved to your cloud space.','ok',3000);
+}
+async function saveNotebook({silent=false}={}){
+  const btn=$('btnSaveNote');
+  if(!state.draftsReady||btn.disabled)return;
+  const id=state.selectedNote;
+  const pending=Object.keys(state.book?.dirty||{}).length;
+  if(!id&&!pending){toast('Create or select a note first.','info');return;}
+  const changed=state.editorDirty||pending;
+  btn.disabled=true;
+  btn.setAttribute('aria-busy','true');
+  saveLabel('Saving…','busy');
+  try{
+    state.saveTimer?.cancel();
+    await flushNoteSave();
+    if(state.editorDirty&&$('noteSaveState').textContent==='Save failed')throw Error();
+    if(!cloudNotes)await persistLocal({quiet:true});
+    const result=cloudNotes?await cloudNotes.save():{kind:'ok'};
+    if(result.conflict){
+      saveLabel('Review','pending');
+      return;
+    }
+    if(result.kind!=='ok'){
+      saveLabel('Retry',result.kind);
+      const offline=result.message.startsWith('Offline');
+      const queued=Object.keys(state.book.dirty).length;
+      const message=queued?'Saved on this device. Cloud sync will retry automatically.':'Cloud unavailable. Try Save again when connected.';
+      toast(offline?message:result.message+'.',result.kind,5600);
+      return;
+    }
+    if(id!==state.selectedNote||state.editorDirty){
+      saveLabel();
+      if(state.editorDirty&&!silent)toast('New edits are still saving.','info',2200);
+      return;
+    }
+    const saved=cloudNotes?(changed?'Saved to your cloud space.':'Up to date. No changes to save.'):'Saved on this device.';
+    saveLabel('✓ Saved','ok');
+    if(!silent)toast(saved,'ok',2600);
+  }catch{
+    saveLabel('Retry','error');
+    toast('Could not confirm the save. Try Save again or export a copy.','error',6500);
+  }finally{
+    btn.disabled=false;
+    btn.removeAttribute('aria-busy');
+  }
 }
 function newNote(select=true){
   flushNoteSaveSync();
@@ -1230,7 +1290,13 @@ function noteTitle(n){
   const title=tmp.content.textContent.trim().split('\n')[0].replace(/\s+/g,' ');
   return title?title.slice(0,60):tmp.content.querySelector('img')?'Image note':'Untitled note';
 }
+function openNote(id){
+  selectNote(id);
+  const title=noteTitle(currentNote());
+  toast('Opened “'+(title.length>46?title.slice(0,45)+'…':title)+'”.','ok',1800);
+}
 function selectNote(id){
+  if(!$('btnSaveNote').disabled)saveLabel();
   if(state.saveTimer){ state.saveTimer.cancel(); }
   flushNoteSaveSync();
   state.selectedNote=id; state.activeNoteDraftId=id;
@@ -1254,10 +1320,13 @@ function selectNote(id){
 function currentNote(){ return state.notes.find(n=>n.id===state.selectedNote)||null; }
 function currentEditorHtml(){ return noteSource($('noteEditor')); }
 function scheduleNoteSave(){
+  if(!$('btnSaveNote').disabled)saveLabel();
+  $('noteSaveState').dataset.state='busy';
   if(!state.selectedNote) return;
   state.editorDirty=true;
   $('imageNoteHelp').hidden=!$('noteEditor').querySelector('img[src^="data:image/"]');
-  $('noteSaveState').textContent='Saving\u2026';
+  $('noteSaveState').textContent='Saving…';
+  $('noteSaveState').title='Saving changes';
   if(state.saveTimer) state.saveTimer.cancel();
   state.saveTimer=debounce(async ()=>{ await flushNoteSave(); },700);
   state.saveTimer();
@@ -1265,7 +1334,7 @@ function scheduleNoteSave(){
 async function flushNoteSave(){
   const id=state.selectedNote;
   try { await persistCurrentNote(true); if(id===state.selectedNote&&!state.editorDirty){if(cloudNotes)cloudNotes.status();else $('noteSaveState').textContent='Saved';} }
-  catch(e) { if(id===state.selectedNote){state.editorDirty=true;$('noteSaveState').textContent='Save failed';} }
+  catch(e) { if(id===state.selectedNote){state.editorDirty=true;$('noteSaveState').dataset.state='error';$('noteSaveState').textContent='Save failed';} }
 }
 function flushNoteSaveSync(){
   if(!state.selectedNote) return;
@@ -1327,11 +1396,11 @@ function renderNoteList(){
     card.appendChild(head);
     const body=document.createElement('div'); body.className='note-render'; body.textContent=noteTitle(n); card.appendChild(body);
     const acts=document.createElement('div'); acts.className='ac-actions';
-    const edit=document.createElement('button'); edit.type='button'; edit.className='btn small'; edit.textContent='Edit'; edit.addEventListener('click',e=>{ e.stopPropagation(); selectNote(n.id); }); acts.appendChild(edit);
+    const edit=document.createElement('button'); edit.type='button'; edit.className='btn small'; edit.textContent='Edit'; edit.addEventListener('click',e=>{ e.stopPropagation(); openNote(n.id); }); acts.appendChild(edit);
     const del=document.createElement('button'); del.type='button'; del.className='btn small danger'; del.textContent='Delete'; del.addEventListener('click',e=>{ e.stopPropagation(); deleteNoteById(n.id); }); acts.appendChild(del);
     card.appendChild(acts);
-    card.addEventListener('click',()=>selectNote(n.id));
-    card.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target===card) selectNote(n.id); });
+    card.addEventListener('click',()=>openNote(n.id));
+    card.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target===card) openNote(n.id); });
     list.appendChild(card);
   }
 }
@@ -1357,7 +1426,7 @@ function bindTranslationControls(){
   // Keep the PDF range intact for mouse, pen and touch popup actions.
   $('selPopup').addEventListener('pointerdown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
   $('selPopup').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const act=b.dataset.act;
-    if(act==='copy'){ const t=getSelectedPdfText(); navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('Copied.','ok')).catch(()=>toast('Copy failed.','error')); hideSelPopup(); }
+    if(act==='copy'){ const t=getSelectedPdfText(); if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied.','ok')).catch(()=>toast('Copy failed.','error'));else toast('Clipboard unavailable. Copy the selection manually.','error'); hideSelPopup(); }
     else if(act==='translate'){ translateSelection(); hideSelPopup(); }
     else if(act==='highlight'){ createAnnoFromSelection('highlight'); }
     else if(act==='underline'){ createAnnoFromSelection('underline'); }
@@ -1783,7 +1852,7 @@ async function syncNow(){
     const operationId=uuid();
     const eligible=state.pending.filter(p=>p.kind!=='note'||!hasNoteImage(p.value?.html));
     if(eligible.length!==state.pending.length){
-      toast('Notes with images stay local. Use Export HTML for a portable copy.','info',7000);
+      toast('Zotero skipped notes with images. Cloud saving is separate.','info',7000);
       if(!eligible.length){setSyncState('draft','Image notes excluded from Zotero sync');return;}
     }
     const changes=eligible.map(p=>{
@@ -2169,9 +2238,9 @@ function bindEvents(){
    state.book.names[note.id]=$('noteName').value;
    scheduleNoteSave();
   });
-  $('btnNewNote').addEventListener('click',()=>newNote(true));
+  $('btnNewNote').addEventListener('click',()=>{newNote(true);toast('New note created.','ok',2000);});
   $('btnDeleteNote').addEventListener('click',()=>deleteNote());
-  $('noteSelect').addEventListener('change',()=>{ const id=$('noteSelect').value; if(id) selectNote(id); });
+  $('noteSelect').addEventListener('change',()=>{ const id=$('noteSelect').value; if(id) openNote(id); });
   $('btnInsertQuote').addEventListener('click',()=>{ const a=state.annotations.find(x=>x.id===state.selectedAnno); if(a) quoteToNote(a); else toast('Select an annotation first.','error'); });
   $('btnTranslate').addEventListener('click',()=>doTranslate());
   $('transSource').addEventListener('input',()=>{ resetTranslation();constrainText();renderStateChips(); });

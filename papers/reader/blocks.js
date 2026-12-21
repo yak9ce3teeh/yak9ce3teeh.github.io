@@ -80,17 +80,18 @@ export function pasteBlocks(data,text,sanitize){
  }
  return richText(text);
 }
-export function installBlocks({editor,insert,editable,scheduleNoteSave}){
+export function installBlocks({editor,insert,editable,scheduleNoteSave,toast}){
  const panel=$('blockMenu');
  const select=$('addBlock');
  select.onchange=()=>{
-  const type=select.value;select.value='';
+  const type=select.value,label=select.selectedOptions[0].textContent;select.value='';
   if(!type||!editable())return;
   if(type==='contents'){
    const old=editor.querySelector('nav.note-toc');
-   if(old){updateContents(editor);scheduleNoteSave();return;}
+   if(old){updateContents(editor);scheduleNoteSave();toast('Table of contents updated.','ok',2000);return;}
    const outline=toc(editor);
    editor.prepend(outline);
+   toast(editor.querySelector(heading)?'Table of contents inserted.':'Contents inserted. Add headings to fill it in.','ok',2800);
    if(!outline.nextSibling)editor.insertAdjacentHTML('beforeend','<p><br></p>');
    scheduleNoteSave();return;
   }
@@ -101,7 +102,7 @@ export function installBlocks({editor,insert,editable,scheduleNoteSave}){
    quote:'<blockquote>Quote</blockquote>',divider:'<hr>',page:'<hr class="note-page-break">',
    definition:'<dl><dt>Term</dt><dd>Definition</dd></dl>'
   };
-  if(blocks[type])insert(blocks[type]+'<p><br></p>');
+  if(blocks[type]){insert(blocks[type]+'<p><br></p>');toast(label+' inserted.','ok',1900);}
  };
  editor.addEventListener('click',e=>{
   const link=e.target.closest('.note-toc a');
@@ -119,11 +120,14 @@ export function installBlocks({editor,insert,editable,scheduleNoteSave}){
   const op=event.target.dataset.cell;
   if(!op||!cell||!editor.contains(cell))return;
   const row=cell.parentElement,grid=cell.closest('table'),i=cell.cellIndex;
+  if(op==='removeRow'&&grid.rows.length===1){toast('Keep at least one row.','info');return;}
+  if(op==='removeColumn'&&!Array.from(grid.rows).every(r=>r.cells.length>1)){toast('Keep at least one column.','info');return;}
   if(op==='row')addRow(row);
   if(op==='column')for(const r of grid.rows)r.insertCell(Math.min(i+1,r.cells.length)).innerHTML='<br>';
   if(op==='removeRow'&&grid.rows.length>1)row.remove();
   if(op==='removeColumn'&&Array.from(grid.rows).every(r=>r.cells.length>1))for(const r of grid.rows)r.cells[i]?.remove();
   panel.hidden=true;scheduleNoteSave();
+  toast(({row:'Row added.',column:'Column added.',removeRow:'Row removed.',removeColumn:'Column removed.'})[op],'ok',1700);
  };
  function addRow(row){
   const next=row.closest('table').insertRow(row.rowIndex+1);
