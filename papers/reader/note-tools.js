@@ -1,7 +1,7 @@
 import {installBlocks,pasteBlocks,updateContents} from './blocks.js?v=feedback1';
 import {installPick} from './figure-picker.js';
 import {installStructures,noteSource,typesetExport} from './structured-notes.js?v=feedback1';
-import {installFormat} from './note-format.js?v=book1';
+import {installFormat} from './note-format.js?v=type1';
 // Only locally encoded bitmap images enter drafts. Never fetch a pasted HTML image URL.
 export const hasNoteImage=html=>/<img\b[^>]*\bsrc=["']data:image\//i.test(html||'');
 const MAX_SIDE=1900,MAX_INPUT=16*1024*1024,IMAGE_BUDGET=2800000;

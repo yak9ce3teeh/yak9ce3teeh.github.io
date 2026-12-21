@@ -6,7 +6,7 @@
 <title>Paper Library Reader</title>
 <script>if(location.protocol==='file:')location.replace('https://yak9ce3teeh.github.io/papers/reader/'+location.search);</script>
 <link rel="stylesheet" href="./assets/vendor/pdfjs/web/pdf_viewer.css">
-<link rel="stylesheet" href="./reader.css?v=feedback1">
+<link rel="stylesheet" href="./reader.css?v=type1">
 <script type="importmap">
 {"imports":{"pdfjs-dist/build/pdf.mjs":"./assets/vendor/pdfjs/legacy/build/pdf.mjs?v=20261104-pdf-compat-1"}}
 </script>
@@ -114,7 +114,7 @@
           <button class="tb" type="button" id="btnClip" aria-pressed="false" title="Drag on the PDF to clip a figure into the note">Clip PDF</button>
           <button class="tb" type="button" id="btnFormula">Formula</button>
           <button class="tb" type="button" id="btnPipeline">Pipeline</button>
-          <button class="tb" type="button" id="btnFormat" aria-controls="formatPanel" aria-expanded="false">Format</button>
+          <button class="tb" type="button" id="btnFormat" title="Select text and right-click for quick formatting" aria-controls="formatPanel" aria-expanded="false">Format</button>
           <button class="tb" type="button" id="btnExpandNote" aria-pressed="false" title="Hide the note list while editing">Expand</button>
         </div>
         <div class="note-toolbar" role="toolbar" aria-label="Note formatting">
@@ -172,7 +172,7 @@
           <button type="button" data-cell="removeRow">− Row</button><button type="button" data-cell="removeColumn">− Column</button>
           <small>Ctrl+Enter to exit</small>
         </div>
-        <div id="noteEditor" class="note-content" contenteditable="false" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Click to write, paste a screenshot, or select text in the document…"></div>
+        <div id="noteEditor" aria-keyshortcuts="Shift+F10" class="note-content" contenteditable="false" role="textbox" aria-multiline="true" aria-label="Note content" data-placeholder="Click to write, paste a screenshot, or select text in the document…"></div>
         <small class="image-note-help" id="imageNoteHelp" hidden>Images are included in cloud notes and HTML exports. Zotero sync skips notes with embedded images.</small>
       </div>
       <div class="pane-head sub"><span class="hint">All notes for this material</span></div>
@@ -265,6 +265,28 @@
   </form>
 </dialog>
 
+<div id="noteContext" hidden role="group" aria-label="Format selected text">
+  <div class="type-options">
+    <label>Font<select data-style="noteFont"></select></label>
+    <label>Size (pt)<select data-style="noteSize"></select></label>
+    <label>Text<input data-style="noteColor" type="color"></label>
+    <label>Fill<input data-style="noteBg" type="color"></label>
+  </div>
+  <div class="type-styles">
+    <button type="button" data-format="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+    <button type="button" data-format="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+    <button type="button" data-format="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+    <button type="button" data-format="strikeThrough" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+    <button type="button" data-format="subscript" title="Subscript" aria-label="Subscript">x₂</button>
+    <button type="button" data-format="superscript" title="Superscript" aria-label="Superscript">x²</button>
+    <button type="button" data-format="clearText" title="Remove character formatting">Clear</button>
+  </div>
+  <div class="type-actions">
+    <button type="button" data-clipboard="cut">Cut</button>
+    <button type="button" data-clipboard="copy">Copy</button>
+    <button type="button" data-more>More formatting…</button>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" aria-atomic="true" aria-live="polite" hidden></div>
 <dialog id="structureDialog" aria-labelledby="structureTitle">
  <form id="structureForm">
@@ -278,6 +300,6 @@
   <div class="structure-actions"><button type="button" id="cancelStructure">Cancel</button><button type="submit" id="applyStructure">Insert</button></div>
  </form>
 </dialog>
-<script type="module" src="./reader.js?v=feedback1"></script>
+<script type="module" src="./reader.js?v=type1"></script>
 </body>
 </html>

@@ -45,6 +45,14 @@ test('a second browser restores named notes independently, including deletion an
  b.edit('first','<p>One</p>');await b.sync(false);await a.sync();
  assert.equal(a.state.notes.length,2);assert.equal(remote.get('second').revision,1);
 });
+
+test('quick formatting preserves supported sizes and inline colors on reload',()=>{
+ for(let size=8;size<=48;size++){
+  const style='font-size: '+size+'pt; color: #1166aa; background-color: rgb(255, 233, 145)';
+  assert.equal(safeNoteStyle(style),style);
+ }
+ assert.equal(safeNoteStyle('font-size: 7pt; font-size: 49pt; position: fixed'),'');
+});
 test('retry retains concurrent changes and logout stops queued uploads',async()=>{
  const remote=new Map(),a=client(remote),b=client(remote);
  a.edit('id','start');await a.sync();await b.sync();
