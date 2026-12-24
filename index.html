@@ -151,21 +151,30 @@ footer .arrow{transform:rotate(-45deg)}
 .song-toggle:hover{background:#eff7ff;color:#135eb9}
 .song-toggle[aria-expanded=true]{background:#e4f2ff;color:#095fbe}
 .song-links{grid-column:1/-1;min-width:0;margin-top:12px}
-.track{display:flex;align-items:center;min-height:40px;gap:12px;font-size:14px}
-.track-title{display:flex;align-items:baseline;gap:0 10px;flex-wrap:wrap;flex:1;min-width:0;padding:6px 0;text-align:left}
+.track-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 10px;color:var(--ink);font-size:14px;padding:4px 2px 9px}
 .track-title b{font-weight:600;overflow-wrap:anywhere;text-wrap:pretty}
 .track-title i{font-style:normal;color:#526980;font-size:13px}
-.track a{display:flex;align-items:center;gap:3px;min-height:40px;color:#125fae;font-size:13px}
-.track a:hover{text-decoration:underline;text-underline-offset:3px}
-.pick-track{width:100%;min-width:0;font-size:14px;font-weight:600;color:var(--ink);padding-inline:10px}
-.pick-track+.track,.pick-track~.track a{min-height:36px}
-.player-mount{position:relative;height:86px;max-width:100%;border-radius:9px;margin-top:3px;background:#f4f8fc}
-.player-mount:empty{display:none}
-.player-mount iframe{position:relative;display:block;width:100%;height:86px;border:0}
-.player-mount p{font-size:13px;color:var(--body);padding:0 10px;position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.pick-track{width:100%;min-width:0;font-size:14px;font-weight:600;color:var(--ink);padding-inline:10px;margin-bottom:3px}
+#soundtrack{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;background:#eff7ff;padding:6px 7px 6px 10px;border-radius:13px}
+#soundtrack button{display:grid;place-items:center;border-radius:50%;width:38px;height:38px;color:#2066a9}
+#soundtrack .play{background:#106ada;color:white}
+#soundtrack .play:hover{background:#085bbd}
+#soundtrack .volume:hover{background:#deeeff}
+#soundtrack svg{width:19px;height:19px}
+#soundtrack .bars,#soundtrack .playing .triangle,#soundtrack .cross,#soundtrack .muted .waves{display:none}
+#soundtrack .playing .bars,#soundtrack .muted .cross{display:block}
+#soundtrack .clock{font:12px/1.3 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:#315777}
+#soundtrack p{grid-column:1/-1;padding:0 6px 3px;font-size:13px;color:#375678}
+#soundtrack p:empty{display:none}
+#soundtrack audio{display:none}
+.scrub{appearance:none;width:100%;min-width:0;height:36px;margin:0;cursor:pointer;background:linear-gradient(to right,#1376e3 var(--position,0%),#cadff4 var(--position,0%)) center/100% 4px no-repeat}
+.scrub:disabled{cursor:default;opacity:.6}
+.scrub::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:#106ada}
+.scrub::-moz-range-thumb{border:0;width:12px;height:12px;border-radius:50%;background:#106ada}
+.scrub:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:1010px){.log-entry{gap:4px}.log-entry em{margin-left:1px;font-size:15px}}
-@media(max-width:820px){.log-entry .meta{gap:4px 9px}.log-entry time{padding-right:9px}.track{gap:8px;font-size:13.5px}.track-title i{font-size:12.5px}}
-@media(max-width:365px){#anime li{column-gap:10px}.log-entry em{font-size:13px}.log-entry .meta{gap:4px 6px}.log-entry time{padding-right:6px}}
+@media(max-width:820px){.log-entry .meta{gap:4px 9px}.log-entry time{padding-right:9px}.track-title{font-size:13.5px}.track-title i{font-size:12.5px}}
+@media(max-width:365px){#anime li{column-gap:10px}.log-entry em{font-size:13px}.log-entry .meta{gap:4px 6px}.log-entry time{padding-right:6px}#soundtrack{gap:7px;padding-inline:7px 3px}}
 </style></head><body id="top">
 <nav><a class="logo" href="#top" aria-label="Home"><svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M3 12Q9 2 19 10T37 8M3 23Q9 13 19 21T37 19"/></svg>yak9ce3teeh</a><div><a href="#projects">Projects</a><a href="#music">Music</a><a href="#anime">Anime log</a><a href="https://github.com/yak9ce3teeh">GitHub <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></nav>
 <header><div class="inner"><div class="label"><svg viewBox="0 0 36 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 9v2m6-6v10m6-13v16m6-11v6m6-9v12m6-7v2"/></svg>WE VIBE THE VIBES</div><h1>yak9ce3teeh</h1><p>To bring robotic companions and training partners to market, I study how robots of different shapes move, react in real time, reach target states, and improve with practice.</p></div></header>
@@ -189,120 +198,154 @@ footer .arrow{transform:rotate(-45deg)}
 <span class="crest"><img alt="" width="540" height="150" src="assets/home/millsage.svg"></span></div>
 </a>
 </section>
-<section id="anime"><div class="head"><h2>Anime log</h2><select aria-label="Season"><option value="">All seasons</option><option value="winter">Winter 2026</option><option value="10">Fall 2026</option><option value="07">Summer 2026</option><option value="04">Spring 2026</option></select></div><ul>
-
-<li class="watching" data-season="winter"><img src="assets/home/seitokai.jpg" alt="" loading="lazy" width="70" height="97">
+<section id="anime"><div class="head"><h2>Anime log</h2><select aria-label="Season"><option value="">All seasons</option>
+<option value="2026-winter">Winter 2026</option>
+<option value="2026-fall">Fall 2026</option>
+<option value="2026-summer">Summer 2026</option>
+<option value="2026-spring">Spring 2026</option>
+<option value="2025-fall">Fall 2025</option>
+</select></div><ul>
+<li class="watching" data-season="2026-winter"><img src="assets/home/seitokai.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">生徒会にも穴はある！</span><div class="meta"><time datetime="2026-12">2026.12</time><small>Watching</small></div></div>
 <button type="button" class="song-toggle" aria-label="Play music for 生徒会にも穴はある！" title="Play music for 生徒会にも穴はある！" aria-expanded="false" aria-controls="songs-0"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
 <div class="song-links" id="songs-0" hidden>
-<div class="track">
+<div class="track" data-song="seitokai">
 <div class="track-title"><b lang="ja">風の中は走るっきゃないっ！</b><i lang="ja">三月のパンタシア</i></div>
-<a href="https://music.163.com/song?id=3436763496" target="_blank" rel="noopener noreferrer" aria-label="Open 風の中は走るっきゃないっ！ on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <div class="player-mount"></div>
 </div></li>
 
-<li class="watching" data-season="winter"><img src="assets/home/your-lie-in-april.jpg" alt="" loading="lazy" width="70" height="97">
+<li class="watching" data-season="2026-winter"><img src="assets/home/your-lie-in-april.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">四月は君の嘘</span><div class="meta"><time datetime="2026-12">2026.12</time><small>Watching</small></div></div>
 <button type="button" class="song-toggle" aria-label="Play music for 四月は君の嘘" title="Play music for 四月は君の嘘" aria-expanded="false" aria-controls="songs-1"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
 <div class="song-links" id="songs-1" hidden>
-<div class="track">
+<div class="track" data-song="seven-colors">
 <div class="track-title"><b lang="ja">七色シンフォニー</b><i lang="ja">コアラモード.</i></div>
-<a href="https://music.163.com/song?id=30394711" target="_blank" rel="noopener noreferrer" aria-label="Open 七色シンフォニー on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <div class="player-mount"></div>
 </div></li>
 
-<li data-season="10"><img src="assets/home/clannad.jpg" alt="" loading="lazy" width="70" height="97">
+<li data-season="2026-fall"><img src="assets/home/clannad.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">CLANNAD <em lang="en">impressive!</em></span><div class="meta"><time datetime="2026-10">2026.10</time><small>Watched</small></div></div>
 <button type="button" class="song-toggle" aria-label="Play music for CLANNAD" title="Play music for CLANNAD" aria-expanded="false" aria-controls="songs-2"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
 <div class="song-links" id="songs-2" hidden>
-<div class="track">
+<div class="track" data-song="little-palm">
 <div class="track-title"><b lang="ja">小さなてのひら</b><i lang="ja">riya</i></div>
-<a href="https://music.163.com/song?id=22707009" target="_blank" rel="noopener noreferrer" aria-label="Open 小さなてのひら on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <div class="player-mount"></div>
 </div></li>
 
-<li data-season="10"><img src="assets/home/yuru-camp.jpg" alt="" loading="lazy" width="70" height="97">
+<li data-season="2026-fall"><img src="assets/home/yuru-camp.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">ゆるキャン△</span><div class="meta"><time datetime="2026-10">2026.10</time><small>Watched</small></div></div>
 <button type="button" class="song-toggle" aria-label="Play music for ゆるキャン△" title="Play music for ゆるキャン△" aria-expanded="false" aria-controls="songs-3"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
 <div class="song-links" id="songs-3" hidden>
-<div class="track">
+<div class="track" data-song="shiny-days">
 <div class="track-title"><b lang="ja">SHINY DAYS</b><i lang="ja">亜咲花</i></div>
-<a href="https://music.163.com/song?id=530995169" target="_blank" rel="noopener noreferrer" aria-label="Open SHINY DAYS on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <div class="player-mount"></div>
 </div></li>
 
-<li data-season="10"><img src="assets/home/fx-kurumi.jpg" alt="" loading="lazy" width="70" height="97">
+<li data-season="2026-fall"><img src="assets/home/fx-kurumi.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">FX戦士くるみちゃん</span><div class="meta"><time datetime="2026-10">2026.10</time><small>Watched</small></div></div></div></li>
 
-<li data-season="07"><img src="assets/home/mugendai.jpg" alt="" loading="lazy" width="70" height="97">
+<li data-season="2026-summer"><img src="assets/home/mugendai.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">バンドリ！ ゆめ∞みた</span><div class="meta"><time datetime="2026-07">2026.07</time><small>Watched</small></div></div>
 <button type="button" class="song-toggle" aria-label="Play music for バンドリ！ ゆめ∞みた" title="Play music for バンドリ！ ゆめ∞みた" aria-expanded="false" aria-controls="songs-5"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
 <div class="song-links" id="songs-5" hidden>
-<div class="track">
+<div class="track" data-song="impulse">
 <div class="track-title"><b lang="ja">愛は衝動</b><i lang="ja">夢限大みゅーたいぷ</i></div>
-<a href="https://music.163.com/song?id=3423330940" target="_blank" rel="noopener noreferrer" aria-label="Open 愛は衝動 on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <div class="player-mount"></div>
 </div></li>
 
-<li data-season="07"><img src="assets/home/grand-blue.jpg" alt="" loading="lazy" width="70" height="97">
+<li data-season="2026-summer"><img src="assets/home/grand-blue.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">ぐらんぶる Season 3</span><div class="meta"><time datetime="2026-07">2026.07</time><small>Watched</small></div></div></div></li>
 
-<li data-season="07"><img src="assets/home/yani-neko.jpg" alt="" loading="lazy" width="70" height="97">
+<li data-season="2026-summer"><img src="assets/home/yani-neko.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">ヤニねこ</span><div class="meta"><time datetime="2026-07">2026.07</time><small>Watched</small></div></div>
 <button type="button" class="song-toggle" aria-label="Play music for ヤニねこ" title="Play music for ヤニねこ" aria-expanded="false" aria-controls="songs-7"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
 <div class="song-links" id="songs-7" hidden>
-<div class="track">
+<div class="track" data-song="nanmonee">
 <div class="track-title"><b lang="ja">なんもねえ</b><i lang="ja">忘れらんねえよ</i></div>
-<a href="https://music.163.com/song?id=3394877950" target="_blank" rel="noopener noreferrer" aria-label="Open なんもねえ on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <div class="player-mount"></div>
 </div></li>
 
-<li data-season="07"><img src="assets/home/smoking-behind-the-supermarket.jpg" alt="" loading="lazy" width="70" height="97">
+<li data-season="2026-summer"><img src="assets/home/smoking-behind-the-supermarket.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">スーパーの裏でヤニ吸うふたり</span><div class="meta"><time datetime="2026-07">2026.07</time><small>Watched</small></div></div>
 <button type="button" class="song-toggle" aria-label="Play music for スーパーの裏でヤニ吸うふたり" title="Play music for スーパーの裏でヤニ吸うふたり" aria-expanded="false" aria-controls="songs-8"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
 <div class="song-links" id="songs-8" hidden>
-<div class="track">
+<div class="track" data-song="kuzurinen">
 <div class="track-title"><b lang="ja">クズリ念</b><i lang="ja">ずっと真夜中でいいのに。</i></div>
-<a href="https://music.163.com/song?id=2639244959" target="_blank" rel="noopener noreferrer" aria-label="Open クズリ念 on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <div class="player-mount"></div>
 </div></li>
 
-<li data-season="04"><img src="assets/home/kamiina-botan.jpg" alt="" loading="lazy" width="70" height="97">
+<li data-season="2026-spring"><img src="assets/home/revue-starlight.jpg" alt="" loading="lazy" width="70" height="97">
+<div class="log-entry"><div><span lang="ja">少女☆歌劇 レヴュースタァライト</span><div class="meta"><time datetime="2026-05">2026.05</time><small>Watched</small></div></div>
+<button type="button" class="song-toggle" aria-label="Play music for 少女☆歌劇 レヴュースタァライト" title="Play music for 少女☆歌劇 レヴュースタァライト" aria-expanded="false" aria-controls="songs-11"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
+<div class="song-links" id="songs-11" hidden>
+<div class="track" data-song="rondo">
+<div class="track-title"><b lang="ja">ロンド・ロンド・ロンド</b><i lang="ja">加藤達也</i></div>
+</div>
+<div class="player-mount"></div>
+</div></li>
+
+<li data-season="2026-spring"><img src="assets/home/kamiina-botan.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">上伊那ぼたん、酔へる姿は百合の花</span><div class="meta"><time datetime="2026-04">2026.04</time><small>Watched</small></div></div>
 <button type="button" class="song-toggle" aria-label="Play music for 上伊那ぼたん、酔へる姿は百合の花" title="Play music for 上伊那ぼたん、酔へる姿は百合の花" aria-expanded="false" aria-controls="songs-9"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
 <div class="song-links" id="songs-9" hidden>
-<div class="track">
+<div class="track" data-song="mebuku">
 <div class="track-title"><b lang="ja">芽吹くとき</b><i lang="ja">yonige</i></div>
-<a href="https://music.163.com/song?id=3363527827" target="_blank" rel="noopener noreferrer" aria-label="Open 芽吹くとき on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <div class="player-mount"></div>
 </div></li>
 
-<li data-season="winter"><img src="assets/home/cosmic-princess-kaguya.jpg" alt="" loading="lazy" width="70" height="97">
+<li data-season="2026-winter"><img src="assets/home/cosmic-princess-kaguya.jpg" alt="" loading="lazy" width="70" height="97">
 <div class="log-entry"><div><span lang="ja">超かぐや姫！</span><div class="meta"><time datetime="2026-01">2026.01</time><small>Watched</small></div></div>
 <button type="button" class="song-toggle" aria-label="Play music for 超かぐや姫！" title="Play music for 超かぐや姫！" aria-expanded="false" aria-controls="songs-10"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
 <div class="song-links" id="songs-10" hidden>
 <select class="pick-track" aria-label="Choose a song">
-<option value="3340114786">ray (超かぐや姫！ Version)</option>
-<option value="3340112781">Remember</option>
+<option value="ray">ray (超かぐや姫！ Version)</option>
+<option value="remember">Remember</option>
 </select>
-<div class="track">
+<div class="track" data-song="ray">
 <div class="track-title"><i lang="ja">かぐや &amp; 月見ヤチヨ</i></div>
-<a href="https://music.163.com/song?id=3340114786" target="_blank" rel="noopener noreferrer" aria-label="Open ray (超かぐや姫！ Version) on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
-<div class="track" hidden>
+<div class="track" data-song="remember" hidden>
 <div class="track-title"><i lang="ja">yuigot &amp; 月見ヤチヨ</i></div>
-<a href="https://music.163.com/song?id=3340112781" target="_blank" rel="noopener noreferrer" aria-label="Open Remember on NetEase Cloud Music in a new tab">Open on NetEase <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </div>
 <div class="player-mount"></div>
 </div></li>
-</ul></section></main><footer><div><span class="sign"><svg aria-hidden="true" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M3 12Q9 2 19 10T37 8M3 23Q9 13 19 21T37 19"/></svg>© 2026 yak9ce3teeh</span><a href="#top">Back to top <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></footer>
-<script src="assets/home/anime.js"></script>
+
+<li data-season="2025-fall"><img src="assets/home/k-on.jpg" alt="" loading="lazy" width="70" height="97">
+<div class="log-entry"><div><span lang="ja">けいおん！</span><div class="meta"><time datetime="2025-10">2025.10</time><small>Watched</small></div></div>
+<button type="button" class="song-toggle" aria-label="Play music for けいおん！" title="Play music for けいおん！" aria-expanded="false" aria-controls="songs-12"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 17.4V5.7l11-2.4v11.8M9 9.4 20 7" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><ellipse cx="6" cy="18.1" rx="4" ry="3.1" transform="rotate(-20 6 18.1)"/><ellipse cx="17" cy="15.8" rx="4" ry="3.1" transform="rotate(-20 17 15.8)"/></g></svg></button></div>
+<div class="song-links" id="songs-12" hidden>
+<div class="track" data-song="tenshi">
+<div class="track-title"><b lang="ja">天使にふれたよ!</b><i lang="ja">放課後ティータイム</i></div>
+</div>
+<div class="player-mount"></div>
+</div></li>
+</ul>
+<div id="soundtrack" role="group" aria-label="Soundtrack player" hidden>
+  <button class="play" type="button" aria-label="Play">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path class="triangle" d="M6 4a1 1 0 0 1 1.5-.85l14 8a1 1 0 0 1 0 1.7l-14 8A1 1 0 0 1 6 20Z"/>
+      <path class="bars" d="M5 4h5v16H5zM14 4h5v16h-5z"/>
+    </svg>
+  </button>
+  <input class="scrub" type="range" aria-label="Seek" min="0" step="0.1" value="0">
+  <div class="clock"></div>
+  <button class="volume" type="button" aria-label="Mute">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 9h4l5-4v14l-5-4H3z"/>
+      <path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+      <path class="cross" d="m16 9 6 6m0-6-6 6"/>
+    </svg>
+  </button>
+  <p role="status"></p>
+</div>
+</section></main><footer><div><span class="sign"><svg aria-hidden="true" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M3 12Q9 2 19 10T37 8M3 23Q9 13 19 21T37 19"/></svg>© 2026 yak9ce3teeh</span><a href="#top">Back to top <svg aria-hidden="true" class="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></footer>
+<script src="assets/home/anime.js?v=cloud1"></script>
 </body></html>

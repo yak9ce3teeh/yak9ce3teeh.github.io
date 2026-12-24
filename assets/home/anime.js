@@ -1,57 +1,133 @@
 (() => {
   const log = document.getElementById('anime');
-  const season = log.querySelector('select');
+  const season = log.querySelector('.head select');
+  const player = document.getElementById('soundtrack');
+  const playButton = player.querySelector('.play');
+  const volume = player.querySelector('.volume');
+  const seek = player.querySelector('.scrub');
+  const elapsed = player.querySelector('.clock');
+  const message = player.querySelector('[role=status]');
+  const base = 'https://yak-home-anime-audio.aper--ibrary--ervice.workers.dev/v1/listen/';
   let active = null;
+  let audio = null;
+  let muted = false;
+
+  function label(button, text) {
+    button.title = text;
+    button.setAttribute('aria-label', text);
+  }
+
+  function format(seconds) {
+    return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+  }
+
+  function updatePosition() {
+    const total = Number.isFinite(audio.duration) ? audio.duration : 0;
+    const time = audio.currentTime || 0;
+    seek.disabled = !total;
+    seek.max = total || 1;
+    seek.value = time;
+    seek.style.setProperty('--position', (total ? 100 * time / total : 0) + '%');
+    elapsed.textContent = format(time) + ' / ' + (total ? format(total) : '–:––');
+    seek.setAttribute('aria-valuetext', elapsed.textContent);
+  }
+
+  function updateButtons() {
+    const playing = !audio.paused && !audio.ended && !audio.error;
+    playButton.classList.toggle('playing', playing);
+    label(playButton, audio.error ? 'Retry playback' : playing ? 'Pause' : audio.ended ? 'Replay' : 'Play');
+    volume.classList.toggle('muted', audio.muted);
+    label(volume, audio.muted ? 'Unmute' : 'Mute');
+  }
+
+  function releaseAudio() {
+    const old = audio;
+    audio = null;
+    if (!old) return;
+    old.pause();
+    old.removeAttribute('src');
+    old.load();
+    old.remove();
+  }
 
   function closeSong() {
     if (!active) return;
+    releaseAudio();
     const {button, panel} = active;
-    panel.querySelector('.player-mount').replaceChildren();
     panel.hidden = true;
+    label(button, button.dataset.playLabel);
     button.setAttribute('aria-expanded', 'false');
-    button.title = button.dataset.playLabel;
-    button.setAttribute('aria-label', button.title);
     active = null;
   }
 
-  function play() {
+  function startAudio() {
+    const current = audio;
+    message.textContent = 'Loading…';
+    current.play().catch(error => {
+      if (current !== audio || error.name === 'AbortError') return;
+      updateButtons();
+      message.textContent = error.name === 'NotAllowedError'
+        ? 'Press play to start.' : 'Could not play this song. Press play to retry.';
+    });
+  }
+
+  function selectTrack() {
+    releaseAudio();
     const panel = active.panel;
-    const picker = panel.querySelector('.pick-track');
+    const choice = panel.querySelector('.pick-track');
     const tracks = panel.querySelectorAll('.track');
-    const track = tracks[picker ? picker.selectedIndex : 0];
-    const id = new URL(track.querySelector('a').href).searchParams.get('id');
-    if (!/^\d+$/.test(id)) return;
-    for (const item of tracks) item.hidden = item !== track;
-    // Only the provider handles media and availability. Leave the original
-    // song link visible even when a cross-origin frame cannot report an error.
-    const frame = document.createElement('iframe');
-    frame.title = 'NetEase Cloud Music · ' + (picker ? picker.selectedOptions[0].text : track.querySelector('b').textContent);
-    frame.allow = 'autoplay';
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.src = 'https://music.163.com/outchain/player?type=2&id=' + id + '&auto=1&height=66';
-    const status = document.createElement('p');
-    status.setAttribute('role', 'status');
-    status.textContent = 'Loading NetEase player…';
-    const slow = setTimeout(() => {
-      if (status.isConnected) status.textContent = 'Taking a while? Try the NetEase link above.';
-    }, 9000);
-    frame.addEventListener('load', () => {
-      clearTimeout(slow);
-      status.remove();
-    }, {once:true});
-    frame.addEventListener('error', () => {
-      clearTimeout(slow);
-      frame.remove();
-      status.textContent = 'Player unavailable. Open this song on NetEase.';
-    }, {once:true});
-    panel.querySelector('.player-mount').replaceChildren(status, frame);
+    const selected = choice ? choice.value : tracks[0].dataset.song;
+    for (const track of tracks) track.hidden = track.dataset.song !== selected;
+    panel.querySelector('.player-mount').append(player);
+    player.hidden = false;
+    const current = new Audio();
+    audio = current;
+    current.muted = muted;
+    if (location.protocol === 'https:') current.crossOrigin = 'anonymous';
+    current.preload = 'none';
+    current.setAttribute('controlslist', 'nodownload noremoteplayback');
+    current.disableRemotePlayback = true;
+    player.append(current);
+    // A late event from an old request must never change the next song's controls.
+    const on = (event, callback) => current.addEventListener(event, () => {
+      if (audio === current) callback();
+    });
+    for (const event of ['durationchange', 'timeupdate', 'seeked']) on(event, updatePosition);
+    on('playing', () => { message.textContent = ''; updateButtons(); });
+    on('pause', () => { if (!current.error) message.textContent = ''; updateButtons(); });
+    on('waiting', () => { if (!current.paused) message.textContent = 'Buffering…'; });
+    on('ended', () => { message.textContent = ''; updateButtons(); });
+    on('error', () => {
+      message.textContent = 'Audio unavailable. Press play to retry.';
+      updateButtons();
+    });
+    current.src = base + selected;
+    updatePosition();
+    updateButtons();
+    startAudio();
     const row = panel.closest('li');
     const rect = row.getBoundingClientRect();
-    if (rect.top < 0 || rect.bottom > window.innerHeight) {
-      (rect.height <= window.innerHeight ? row : panel).scrollIntoView({block:'nearest'});
+    if (rect.top < 0 || rect.bottom > innerHeight) {
+      (rect.height <= innerHeight ? row : panel).scrollIntoView({block:'nearest'});
     }
   }
 
+  playButton.addEventListener('click', () => {
+    if (!audio) return;
+    if (audio.error) selectTrack();
+    else if (audio.paused || audio.ended) startAudio();
+    else audio.pause();
+  });
+  volume.addEventListener('click', () => {
+    muted = !muted;
+    audio.muted = muted;
+    updateButtons();
+  });
+  seek.addEventListener('input', () => {
+    if (!Number.isFinite(audio.duration)) return;
+    audio.currentTime = seek.valueAsNumber;
+    updatePosition();
+  });
   log.addEventListener('click', event => {
     const button = event.target.closest('.song-toggle');
     if (!button) return;
@@ -62,13 +138,12 @@
     active = {button, panel};
     button.setAttribute('aria-expanded', 'true');
     button.dataset.playLabel = button.title;
-    button.title = 'Close player';
-    button.setAttribute('aria-label', button.title);
+    label(button, 'Close player');
     panel.hidden = false;
-    play();
+    selectTrack();
   });
   log.addEventListener('change', event => {
-    if (active && event.target.matches('.pick-track')) play();
+    if (active && event.target.matches('.pick-track')) selectTrack();
   });
   log.addEventListener('keydown', event => {
     if (event.key === 'Escape' && active) {
