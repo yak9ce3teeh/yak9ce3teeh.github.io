@@ -1,3 +1,5 @@
+import {createPdfNavigation} from './pdf-navigation.mjs?v=refs2';
+let pdfNavigation;
 import {updateContents} from './blocks.js?v=feedback1';
 import {notebook} from './cloud-notes.js?v=feedback1';
 let cloudNotes;
@@ -634,6 +636,9 @@ async function loadPdf(){
     state.pdf=pdf; state.numPages=pdf.numPages;
     $('pageTotal').textContent='of '+pdf.numPages;
     $('pageInput').max=String(pdf.numPages);
+    pdfNavigation=createPdfNavigation({state,renderPage,saveUi,toast,
+      blocked:()=>pointToolActive || $('pdfScroll').matches('.picking,.clip-mode'),
+      clearSelection:clearDocumentSelection});
     buildPagePlaceholders();
     updatePdfError(null);
     if(state.curPage>pdf.numPages) state.curPage=pdf.numPages;
@@ -670,7 +675,15 @@ async function renderPageByElement(el){
   await renderPage(num);
 }
 
-async function renderPage(num){
+// Distant jumps and the intersection observer can request the same page.
+function renderPage(num){
+  const p=state.pages[num-1];
+  if(!p) return;
+  if(!p.paint) p.paint=paintPage(num).finally(()=>{p.paint=null;});
+  return p.paint;
+}
+
+async function paintPage(num){
   const p=state.pages[num-1]; if(!p) return;
   if(p.rendered||p.rendering) { if(p.rendered) { renderOverlayForPage(num); } return; }
   p.rendering=true;
@@ -712,6 +725,7 @@ async function renderPage(num){
     p.canvas=canvas; p.rendered=true;
     p.wrapper.dispatchEvent(new CustomEvent('page-painted',{bubbles:true}));
     // Text layer
+    let textItems, textDivs;
     let TextLayerCtor = pdfjsLib.TextLayer;
     if(TextLayerCtor && typeof TextLayerCtor==='object' && TextLayerCtor.TextLayer) TextLayerCtor=TextLayerCtor.TextLayer;
     if(TextLayerCtor){
@@ -721,12 +735,16 @@ async function renderPage(num){
         p.wrapper.appendChild(textContainer);
         const tl = new TextLayerCtor({textContentSource:textContent, container:textContainer, viewport});
         await tl.render();
+        textItems=textContent.items.filter(item=>item.str!==undefined);
+        textDivs=tl.textDivs;
         const layerEl = p.wrapper.querySelector('.textLayer');
         if(layerEl){ p.textLayer=layerEl; } else { p.textLayer=textContainer; }
       }catch(e){ await renderTextLayerManual(p, page, viewport); }
     }else{
       await renderTextLayerManual(p, page, viewport);
     }
+    // A malformed annotation must not prevent viewing the PDF.
+    void pdfNavigation.attach(p,page,textItems,textDivs).catch(err=>console.warn('PDF references unavailable',err));
     const badge=document.createElement('span'); badge.className='page-num-badge'; badge.textContent=String(num); p.wrapper.appendChild(badge);
     const layer=document.createElement('div'); layer.className='annot-layer'; layer.dataset.page=num; p.wrapper.appendChild(layer); p.overlayEl=layer;
     renderOverlayForPage(num);
@@ -734,7 +752,7 @@ async function renderPage(num){
     p.rendering=false; p.wrapper.classList.add('placeholder'); p.wrapper.textContent='Page '+num+' failed: '+e.message; return;
   }
   p.rendering=false;
-  if(p.needsRender){ p.needsRender=false; p.rendered=false; await renderPage(num); }
+  if(p.needsRender){ p.needsRender=false; p.rendered=false; await paintPage(num); }
 }
 
 async function renderTextLayerManual(p,page,viewport){
@@ -777,6 +795,7 @@ async function renderVisiblePages(force){
 /* Re-render all currently rendered pages for zoom/rotation (memory-safe: only visible) */
 let rerenderTimer=null;
 async function reRenderAll(){
+  pdfNavigation?.cancel();
   if(!state.pdf) return;
   const scroll=$('pdfScroll'); const scrollTop=scroll.scrollTop; const sr=scroll.getBoundingClientRect();
   const toRender=[];
@@ -786,7 +805,7 @@ async function reRenderAll(){
     const near = r.bottom>=sr.top-600 && r.top<=sr.bottom+600;
     // unload far pages to free memory
     if(!near && p.canvas){
-      p.wrapper.classList.add('placeholder'); p.wrapper.innerHTML=''; p.rendered=false; p.canvas=null; p.textLayer=null; p.overlayEl=null;
+      p.wrapper.classList.add('placeholder'); p.wrapper.innerHTML=''; p.rendered=false; p.canvas=null; p.textLayer=null; p.overlayEl=null; p.links=null;
       p.wrapper.style.width=Math.floor(612*state.scale)+'px'; p.wrapper.style.height=Math.floor(792*state.scale)+'px';
     } else if(near){
       p.rendered=false;
@@ -803,6 +822,7 @@ function requestRerender(){ clearTimeout(rerenderTimer); rerenderTimer=setTimeou
 
 /* ---------------- Page navigation ---------------- */
 function goToPage(n, smooth=true){
+  pdfNavigation?.cancel();
   if(!state.numPages) return;
   n=clamp(Math.round(n),1,state.numPages);
   const near=Math.abs(n-state.curPage)<=1;

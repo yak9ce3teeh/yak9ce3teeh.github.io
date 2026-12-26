@@ -95,6 +95,14 @@ The Worker reads production secrets from Cloudflare. `DEEPSEEK_API_KEY` enables 
 
 The hosted browser client pins the production Worker origin and the Worker allows the production site origin. A separately hosted fork needs its own pair of origins and Cloudflare bindings. The Zotero add-on also pins the hosted site origin and update URL.
 
+### Following references in the reader
+
+Click an underlined reference, figure or table in the PDF to jump to it. Use **Back to p. …** to return to the same reading position. Alt+Left and Alt+Right move through the reader's jump history. Dragging across a link still selects text for annotations and translation.
+
+The reader resolves internal PDF link destinations first. When links are missing, it matches printed labels and author–year citations against text in the same PDF. Scanned pages need a text layer for this fallback. The in-memory index is built on demand and discarded when the paper closes. No paper text is sent to a search service.
+
+To check a release, try both a PDF with embedded links and one without them. Follow a grouped citation in a two-column paper and a figure on a different page, then check Back, zoom, rotation and drag selection. The Pages allowlist must include all three reference modules.
+
 ### Figures, formulas and formatting
 
 - **Pick image** detects PDF image placements. Hover, then click. Hold Shift for a surrounding panel or layout where detected. **Clip PDF** handles arbitrary crops. **Quote layout** preserves a single-page selection as a local image.

@@ -6,7 +6,7 @@
 <title>Paper Library Reader</title>
 <script>if(location.protocol==='file:')location.replace('https://yak9ce3teeh.github.io/papers/reader/'+location.search);</script>
 <link rel="stylesheet" href="./assets/vendor/pdfjs/web/pdf_viewer.css">
-<link rel="stylesheet" href="./reader.css?v=type1">
+<link rel="stylesheet" href="./reader.css?v=refs2">
 <script type="importmap">
 {"imports":{"pdfjs-dist/build/pdf.mjs":"./assets/vendor/pdfjs/legacy/build/pdf.mjs?v=20261104-pdf-compat-1"}}
 </script>
@@ -35,6 +35,8 @@
 <main class="workspace" id="workspace">
   <section class="pdf-pane" id="pdfPane" aria-label="PDF document">
     <div class="toolbar" role="toolbar" aria-label="PDF controls">
+      <button class="tb ref-history" id="btnRefBack" type="button" hidden>↩ Back</button>
+      <button class="tb ref-history" id="btnRefForward" type="button" hidden>↪</button>
       <button class="tb" id="btnFirst" type="button" title="First page" aria-label="First page">&#8676;</button>
       <button class="tb" id="btnPrev" type="button" title="Previous page" aria-label="Previous page">&#8592;</button>
       <label class="page-input-wrap" for="pageInput">Page
@@ -300,6 +302,6 @@
   <div class="structure-actions"><button type="button" id="cancelStructure">Cancel</button><button type="submit" id="applyStructure">Insert</button></div>
  </form>
 </dialog>
-<script type="module" src="./reader.js?v=type1"></script>
+<script type="module" src="./reader.js?v=refs2"></script>
 </body>
 </html>
