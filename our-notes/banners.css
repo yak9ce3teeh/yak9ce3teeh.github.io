@@ -1,0 +1,48 @@
+#music .feature+.feature{margin-top:18px}
+.feature.on-band{--fg:#0e466e;--wash:#e6f6ff;--light:#88d6fa;--dark:#228dc6;background:var(--wash);color:var(--fg)}
+.on-band .music-art{background:linear-gradient(110deg,var(--wash) 34%,var(--light) 72%,var(--dark));overflow:hidden}
+.on-band .music-art:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 76% 58%,transparent 0 41px,#fffa 42px,transparent 43px 70px);mask-image:linear-gradient(90deg,transparent 30%,black 66%)}
+.on-band .music-copy p{color:inherit}
+.on-band .visit,.on-band:hover .visit{color:inherit}
+.on-band .visit svg{transition:transform .25s}
+.on-band:hover .visit svg{transform:translate(3px,-3px)}
+.on-band:hover .ensemble{transform:scale(1.025)}
+.on-band .music-copy .entry-name{display:block;object-fit:contain;object-position:left center;width:clamp(185px,21vw,240px);height:74px;margin:-6px 0 1px}
+.on-mygo .music-copy .entry-name{height:86px;margin-top:-10px;margin-bottom:-6px}
+.feature.on-ave-mujica{--wash:#1c0d16;--light:#7b2439;--dark:#290813;--fg:#f8e7d7}
+.on-ave-mujica .music-copy .entry-name{height:96px;margin-top:-24px;margin-bottom:-4px}
+.feature.on-ikka{--wash:#ffda3b;--light:#ffab11;--dark:#f87235;--fg:#23180e}
+.on-ikka .music-art:before{background:radial-gradient(#42250388 1.2px,transparent 1.4px) 0 0/7px 7px}
+.feature.on-yumemita{--wash:#f2eaff;--light:#ffbaf5;--dark:#8dc7ff;--fg:#442375}
+.on-yumemita .music-art:before{background:linear-gradient(#fffa 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#fffa 1px,transparent 1px) 0 0/24px 24px}
+.on-band .ensemble{width:56%;right:2%;top:52%;aspect-ratio:2.55;translate:0 -50%;transition:transform .48s}
+.on-band .ensemble img{width:88%;height:auto;top:-28%;left:var(--x);translate:-50% 0;filter:drop-shadow(3px 2px 0 #ffffff99)}
+.on-band .p0{--x:12%}.on-band .p1{--x:31%}.on-band .p2{--x:50%;z-index:2}.on-band .p3{--x:69%}.on-band .p4{--x:88%}
+.on-band img.p2{width:99%;top:-21%}
+.on-band img.p1,.on-band img.p3{top:-31%}
+.on-ikka img.p3{top:-25%}.on-yumemita img.p1{top:-25%}
+@media(max-width:900px){
+ .on-band .ensemble{width:60%;top:46%;right:-2%}
+ .on-band .music-copy .entry-name{width:35%;height:70px}
+ .on-ave-mujica .music-copy .entry-name{margin-top:-16px;height:84px}
+}
+@media(max-width:600px){
+ .on-band .music-copy{padding-block:24px 23px}
+ .on-band .music-copy p{width:56%;max-width:22ch;text-wrap:pretty}
+ .on-band .music-copy .entry-name{height:58px;width:53%;margin-top:-5px}
+ .on-ave-mujica .music-copy .entry-name{height:68px;margin-top:-14px}
+ .on-band .ensemble{width:95%;top:41%;right:-26%}
+ .on-band .ensemble img{width:104%;top:-28%}
+ .on-band .ensemble .p0,.on-band .ensemble .p4{display:none}
+ .on-band .ensemble .p2{width:120%;top:-13%}
+ .on-band .ensemble .p1{--x:34%}.on-band .ensemble .p3{--x:70%}
+ .on-band .music-art{mask-image:linear-gradient(90deg,transparent 40%,#000 64%)}
+}
+@media(prefers-reduced-motion:reduce){.on-band .ensemble,.on-band .visit svg{transition:none}}
+@media(min-width:601px){
+ .on-band .ensemble{width:56%;top:61%}
+ .on-band .ensemble img{width:85%;top:-22%}
+ .on-band .ensemble img.p2{width:95%;top:-15%}
+ .on-band img.p1,.on-band img.p3{top:-23%}
+ .on-ikka img.p3,.on-yumemita img.p1{top:-19%}
+}

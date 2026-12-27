@@ -1,0 +1,7 @@
+/* Shared lettering for the homepage banners and four mastheads. */
+@font-face{font-family:Notebook;src:url(caveat.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Opera;src:url(cormorant-garamond.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Flyer;src:url(knewave.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Bubble;src:url(fredoka.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Screen;src:url(silkscreen.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;src:url(barlow-condensed.woff2) format("woff2");font-weight:700;font-display:swap}
