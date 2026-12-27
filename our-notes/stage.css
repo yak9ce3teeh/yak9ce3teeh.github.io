@@ -1,0 +1,229 @@
+/* Two decorative planes around the gallery, always behind the copy and controls. */
+#cover .stage-far, #cover .stage-near {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  user-select:none;
+}
+#cover .stage-near { z-index:-1 }
+#cover .stage-far { inset:-8% }
+#cover :is(.stage-far,.stage-near) :is(i,svg) { position:absolute; display:block }
+#cover :where(.stage-far,.stage-near) i {
+  left:var(--left);
+  width:var(--size);
+  aspect-ratio:1;
+}
+#cover :is(.stage-far,.stage-near) i {
+  animation-delay:var(--phase);
+}
+#cover .stage-glint {
+  color:white;
+  background:currentColor;
+  clip-path:polygon(50% 0,59% 36%,68% 44%,100% 50%,68% 57%,59% 65%,50% 100%,41% 65%,33% 57%,0 50%,33% 44%,41% 36%);
+}
+#cover .stage-glint:nth-child(3n) { width:calc(var(--size) * 1.4) }
+#cover .stage-glint:nth-child(even) { opacity:.7 }
+
+/* MyGO!!!!! — traces of rain and a folded sheet of notebook paper. */
+.mygo #cover .stage-far {
+  background:radial-gradient(ellipse at 52% 47%,#f8feffcc 0,transparent 52%),
+    linear-gradient(112deg,transparent 32%,#f9fcff80 32.1%,transparent 41%);
+}
+.mygo #cover .stage-near::before {
+  content:"";
+  position:absolute;
+  inset:-8%;
+  opacity:.68;
+  background:repeating-linear-gradient(175deg,#2a9ed444 0 1px,transparent 1px 30px);
+  mask-image:linear-gradient(164deg,#000,transparent 27%,transparent 62%,#000);
+}
+#cover .stage-rain {
+  width:2px;
+  height:calc(var(--size) * 9);
+  background:linear-gradient(transparent,#fff);
+  transform:rotate(23deg);
+}
+#cover .stage-rain:nth-child(3n) { background:linear-gradient(transparent,#248ecf9e) }
+#cover .stage-flight { width:min(34vw,510px); top:1.2%; left:-1%; color:#197eafb8 }
+#cover .stage-staff { width:68%; bottom:-2%; right:-3%; color:#fffd }
+#cover .stage-paper {
+  aspect-ratio:1.35;
+  background:linear-gradient(149deg,#fff 0 63%,#99d6f0 64% 72%,#e7f8ff 73%);
+  clip-path:polygon(0 11%,93% 0,100% 82%,27% 100%);
+  transform:rotate(var(--tilt));
+}
+.mygo #cover .stage-glint:nth-child(3n) { color:#439ccb }
+.mygo #cover .ornament { color:#ffffffb0 }
+
+/* Ave Mujica — brass, stained glass and low footlights. */
+.ave-mujica #cover .stage-far {
+  background:radial-gradient(ellipse at 66% 22%,#ffd69e69,transparent 34%),
+    conic-gradient(from 127deg at 70% -13%,transparent 0deg,#e39a5033 27deg,transparent 39deg 68deg,#ffc36926 83deg,transparent 96deg);
+}
+.ave-mujica #cover .stage-near::before {
+  content:"";
+  position:absolute;
+  inset:-28px;
+  background:radial-gradient(ellipse at 21% 8%,#ffc16a1f,transparent 25%),
+    radial-gradient(ellipse at 41% 105%,#d41a342c,transparent 38%);
+}
+#cover .stage-moon { top:-2%; left:0; width:min(33vw,456px); color:#ffdd9bd6 }
+#cover .stage-crescent { transform-origin:193px 0; filter:drop-shadow(0 0 8px #ffb56199) }
+#cover .stage-petal {
+  aspect-ratio:1.6;
+  border-radius:95% 10% 76% 12%;
+  background:linear-gradient(20deg,#9b5a24 2%,#ffd99c 44%,#c18a4f 70%,#ffdfad);
+  transform:rotate(var(--tilt));
+}
+#cover .stage-petal:nth-child(even) {
+  background:linear-gradient(35deg,#4f0d19,#ba193a 53%,#ff9275);
+  border-radius:70% 12% 95% 25%;
+}
+#cover .stage-ember { border-radius:50%; scale:.55; background:#ffe7bd; box-shadow:0 0 9px #ffad40 }
+.ave-mujica #cover .stage-glint { color:#ffe4a6; width:calc(var(--size)*.78) }
+.ave-mujica #cover .ornament { color:#ffdf917e }
+.ave-mujica #cover.featured .ornament { opacity:.12 }
+
+/* 一家Dumb Rock! — inked accents and a slow turning halftone sunburst. */
+.ikka #cover .stage-far {
+  background:radial-gradient(#863a1b80 2px,transparent 2.2px) 0 0/10px 10px;
+  mask-image:linear-gradient(118deg,#000,transparent 24%,transparent 78%,#000);
+}
+#cover .stage-burst { left:17%; top:2%; width:min(17vw,238px) }
+#cover .stage-riff { left:17%; bottom:4%; color:#241a11; width:min(15vw,235px); rotate:-6deg }
+#cover .stage-hit { transform-origin:center; transform-box:fill-box }
+#cover .stage-chip { background:#fffef6; transform:rotate(var(--tilt)); aspect-ratio:2.4 }
+#cover .stage-chip:nth-child(3n) { background:#221e16 }
+#cover .stage-chip:nth-child(4n) { background:#daff33; aspect-ratio:1.15 }
+.ikka #cover .stage-near .stage-chip:nth-child(3n+1) {
+  background:#292115;
+  clip-path:polygon(31% 0,100% 0,47% 44%,82% 39%,6% 100%,31% 57%,0 61%);
+  aspect-ratio:.8;
+}
+
+/* 夢限大みゅーたいぷ — pixel counter, light squares and tiny four-point stars. */
+.yumemita #cover .stage-far {
+  background:radial-gradient(ellipse at 69% 16%,#b7ffffb5,transparent 36%),
+    radial-gradient(ellipse at 45% 82%,#ff82ea99,transparent 40%);
+}
+#cover .stage-hearts { width:min(9vw,125px); top:9%; left:18%; color:#7e3bac; filter:drop-shadow(0 3px white) }
+#cover .stage-bit { background:white; box-shadow:0 0 5px #fff }
+#cover .stage-bit:nth-child(3n) { background:#fb83d1 }
+#cover .stage-bit:nth-child(5n) { background:#7cceff }
+#cover .stage-plus {
+  clip-path:polygon(40% 0,60% 0,60% 24%,76% 24%,76% 40%,100% 40%,100% 60%,76% 60%,76% 76%,60% 76%,60% 100%,40% 100%,40% 76%,24% 76%,24% 60%,0 60%,0 40%,24% 40%,24% 24%,40% 24%);
+  background:#fff;
+}
+#cover .stage-plus:nth-child(3n) { background:#b47ef2 }
+#cover .stage-plus:nth-child(4n) { background:#fff57a; width:calc(var(--size) * 1.5) }
+
+/* Leave the first portrait and the smaller Japanese text clear at tablet widths. */
+@media (min-width:681px) and (max-width:1100px) {
+  #cover .cover-copy p { max-width:25vw; text-wrap:balance; letter-spacing:.01em; font-size:clamp(16px,1.6vw,17px) }
+  #cover .cover-copy h1 { width:26.5vw }
+  #cover .cover-copy > small { letter-spacing:0; font-size:clamp(10px,1.22vw,13px) }
+  #cover .actions { width:min(28vw,310px); flex-wrap:wrap; row-gap:10px }
+}
+@media (min-width:681px) and (max-width:880px) {
+  #cover .cover-copy h1 { width:24vw }
+  .yumemita #cover .cover-copy > small { font-family:Barlow,var(--body) }
+}
+/* Keep the small-screen decoration on either side of the masthead. */
+@media (max-width:680px) {
+  #cover .stage-near { top:62vw; height:calc(100% - 62vw) }
+  #cover .stage-near i { scale:.76 }
+  #cover .stage-near i:nth-child(3n) { display:none }
+  #cover .stage-near i:nth-child(5n+1) { left:2% }
+  #cover .stage-near i:nth-child(5n+2) { left:5% }
+  #cover .stage-near i:nth-child(5n+3) { left:94% }
+  #cover .stage-near i:nth-child(5n+4) { left:91% }
+  #cover .stage-near i:nth-child(5n) { left:96% }
+  #cover .stage-near .stage-rain, .ave-mujica #cover .stage-near::before { display:none }
+  #cover .stage-flight { width:36vw; left:-13vw; top:11vw }
+  #cover .stage-staff { right:-29%; width:79%; bottom:0 }
+  #cover .stage-moon { width:52vw; left:-17vw; top:1vw; mask-image:linear-gradient(transparent,#000 34%) }
+  #cover .stage-burst { left:1vw; width:17vw; top:10vw }
+  #cover .stage-riff { left:auto; right:1vw; width:17vw; top:16vw }
+  #cover .stage-hearts { width:15vw; left:3vw; top:14vw }
+  #cover .stage-near .stage-glint { width:11px }
+  #cover .stage-petal, #cover .stage-paper { width:16px }
+  .mygo #cover .stage-near::before { mask-image:linear-gradient(100deg,#000,transparent 26% 81%,#000) }
+}
+
+@keyframes stage-arrive { from{opacity:0; translate:0 13px} }
+@keyframes stage-appear { from{opacity:0} }
+@keyframes stage-turn { to{transform:translateY(-50%) rotate(360deg)} }
+@keyframes stage-glow { from{opacity:.25;transform:scale(.68) translateY(8px)} to{opacity:1;transform:scale(1) translateY(-4px)} }
+@keyframes stage-rain {
+  0% { opacity:0; transform:rotate(23deg) translateY(-136px) }
+  16%,53% { opacity:.95 }
+  79%,100% { opacity:0; transform:rotate(23deg) translateY(135px) }
+}
+@keyframes stage-fold {
+  0% { transform:translate(-16px,16px) rotate(var(--tilt)) rotateX(50deg) }
+  54% { transform:translate(3px,-4px) rotate(calc(var(--tilt) - 27deg)) rotateX(-5deg) }
+  100% { transform:translate(17px,-14px) rotate(calc(var(--tilt) + 5deg)) rotateX(-48deg) }
+}
+@keyframes stage-sweep { to{stroke-dashoffset:-96} }
+@keyframes stage-fly { to{transform:translate(5px,-6px)} }
+@keyframes stage-sway { from{transform:rotate(-5deg)} to{transform:rotate(5deg)} }
+@keyframes stage-fall {
+  0% { opacity:0; transform:translate(12px,-55px) rotate(var(--tilt)) rotateX(40deg) }
+  17%,76% { opacity:.92 }
+  44% { transform:translate(-9px,-4px) rotate(calc(var(--tilt) - 75deg)) rotateX(-52deg) }
+  100% { opacity:0; transform:translate(7px,62px) rotate(calc(var(--tilt) - 165deg)) rotateX(-143deg) }
+}
+@keyframes stage-hit {
+  0%,23%,100% {transform:scale(1)}
+  7% {transform:scale(1.12) rotate(-4deg)}
+  13% {transform:scale(.97) rotate(3deg)}
+}
+@keyframes stage-chip {
+  0%,47%,100% { transform:rotate(var(--tilt)) }
+  16% { transform:translate(3px,-7px) rotate(calc(var(--tilt) + 18deg)) }
+  27% { transform:translate(-1px,1px) rotate(calc(var(--tilt) - 7deg)) }
+}
+@keyframes stage-beat { 0%,42%,100%{translate:0} 13%,26%{translate:0 -2px} }
+@keyframes stage-up { from{opacity:0;translate:0 20px} 45%{opacity:1} to{opacity:0;translate:0 -34px} }
+@keyframes stage-down { 0%,65%,100%{translate:0} 35%{translate:0 5px} }
+
+@media (prefers-reduced-motion:no-preference) {
+  #cover .cover-copy > * { animation:stage-arrive .7s cubic-bezier(.19,.76,.3,1) backwards }
+  #cover .cover-copy h1 { animation-delay:.09s }
+  #cover .cover-copy p { animation-delay:.17s }
+  #cover .cover-copy .actions { animation-delay:.25s }
+  #cover .cover-copy .hero-film { animation-delay:.31s }
+  #cover .cover-copy > :focus-within { animation:none }
+  #cover .stage-near { animation:stage-appear .85s ease-out backwards }
+  #cover .stage-far, #cover .stage-near { transition:transform .65s cubic-bezier(.18,.58,.26,1) }
+  #cover .ornament { transition:translate .72s ease-out, opacity .48s ease }
+  #cover .scroll-down svg { animation:stage-down 2.4s ease-in-out infinite }
+  #cover .cta svg { transition:translate .25s }
+  #cover .cta:is(:focus-visible,:hover) svg { translate:4px 0 }
+  #cover .stage-glint, #cover .stage-ember { animation:stage-glow 2.9s ease-in-out infinite alternate }
+  .mygo #cover .ornament { animation:stage-turn 205s linear infinite }
+  #cover .stage-rain { animation:stage-rain 3s linear infinite }
+  #cover .stage-rain:nth-child(odd) { animation-duration:4.6s }
+  #cover .stage-trail { animation:stage-sweep 12s linear infinite }
+  #cover .stage-plane { animation:stage-fly 3.1s ease-in-out infinite alternate }
+  #cover .stage-paper { animation:stage-fold 6s ease-in-out infinite alternate }
+  .ave-mujica #cover .ornament { animation:stage-turn 173s linear infinite reverse }
+  #cover .stage-crescent { animation:stage-sway 4.6s ease-in-out infinite alternate }
+  #cover .stage-petal { animation:stage-fall 8.7s linear infinite }
+  #cover .stage-petal:nth-child(even) { animation-duration:11s }
+  .ikka #cover .ornament { animation:stage-turn 127s linear infinite }
+  #cover .stage-chip { animation:stage-chip 2.4s ease-in-out infinite }
+  #cover .stage-hit { animation:stage-hit 2.4s ease-out infinite }
+  #cover .stage-hit:nth-child(3) { animation-delay:-1.2s }
+  #cover .stage-hearts g { animation:stage-beat 2.6s steps(3) infinite }
+  #cover .stage-hearts g:nth-child(2) { animation-delay:.17s }
+  #cover .stage-hearts g:nth-child(3) { animation-delay:.34s }
+  #cover .stage-bit { animation:stage-up 5.2s steps(14) infinite }
+  #cover .stage-plus, .yumemita #cover .ornament span { animation:stage-glow 2.3s ease-in-out infinite alternate }
+  .yumemita #cover .ornament span:nth-child(even) { animation-delay:-2s }
+  .yumemita #cover .ornament span:nth-child(3n) { animation-delay:-1.3s }
+  #cover.stage-idle :is(.stage-far,.stage-near,.ornament) { transition:none }
+  #cover.stage-idle .ornament span,
+  #cover.stage-idle :is(.stage-far,.stage-near,.ornament,.scroll-down) *,
+  #cover.stage-idle :is(.stage-near,.ornament) { animation-play-state:paused }
+}

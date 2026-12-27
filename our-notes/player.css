@@ -1,4 +1,6 @@
 .notes-audio {
+  --na-progress: 0%;
+  --na-halo: color-mix(in srgb, var(--accent) 13%, transparent);
   width: 100%;
   min-width: 0;
   color: var(--ink);
@@ -29,7 +31,9 @@
   letter-spacing: inherit;
   cursor: pointer;
   touch-action: manipulation;
+  transition: color .2s, background-color .2s, transform .2s;
 }
+.notes-audio button:active:not(:disabled) { transform: scale(.94); }
 .notes-audio svg { display: block; width: 21px; height: 21px; }
 .notes-audio button:disabled { opacity: .4; cursor: default; }
 .notes-audio :is(button, input):focus-visible {
@@ -47,19 +51,35 @@
   gap: 14px;
 }
 .notes-audio .na-time span { white-space: nowrap; }
+.notes-audio .na-time span:first-child { color: var(--accent); }
 .notes-audio .na-controls {
-  justify-content: space-between;
-  margin: 4px 0 14px;
+  gap: clamp(3px, 2cqi, 12px);
+  margin: 5px 0 14px;
 }
-.notes-audio .na-transport { gap: clamp(3px, 2cqi, 12px); }
+.notes-audio .na-transport { gap: clamp(4px, 2cqi, 12px); }
 .notes-audio .na-play {
+  position: relative;
   width: 44px;
   height: 44px;
   border-radius: 50%;
   background: var(--accent);
   color: var(--paper);
+  box-shadow: 0 3px 10px var(--na-halo);
 }
-.notes-audio .na-volume { width: clamp(90px, 35%, 146px); }
+.notes-audio .na-play::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(var(--accent) var(--na-progress), var(--na-halo) 0);
+  mask: radial-gradient(closest-side, transparent 91%, black 94%);
+}
+.notes-audio .na-repeat { width: 36px; height: 36px; border-radius: 50%; }
+.notes-audio .na-repeat svg { width: 18px; height: 18px; }
+.notes-audio .na-repeat[aria-pressed=true] { background: var(--na-halo); color: var(--accent); }
+.notes-audio .na-volume { width: clamp(84px, 37%, 152px); margin-left: auto; }
+.notes-audio .na-volume:has(input[hidden]) { width: auto; }
 .notes-audio .na-files {
   border-top: 1px solid var(--line);
   gap: 12px;
@@ -82,7 +102,11 @@
   color: color-mix(in srgb, var(--ink) 75%, var(--paper));
 }
 .notes-audio .na-clear { width: 32px; }
+.notes-audio[data-state="error"] .na-status { color: var(--accent); font-weight: 650; }
 @container (max-width: 310px) {
+  .notes-audio .na-transport button:not(.na-play), .notes-audio .na-volume button { width: 34px; }
+  .notes-audio .na-controls, .notes-audio .na-transport { gap: 4px; }
+  .notes-audio .na-volume { min-width: 0; }
   .notes-audio .na-files { font-size: 12px; gap: 6px; }
   .notes-audio .na-choose { gap: 4px; }
   .notes-audio .na-status { white-space: normal; overflow-wrap: anywhere; }
@@ -103,7 +127,8 @@
   border: 0;
   border-radius: 0;
   background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill))
-    center / 100% 2px no-repeat;
+    center / 100% 3px no-repeat;
+  touch-action: pan-y;
   cursor: pointer;
   color: var(--accent);
 }
@@ -114,6 +139,7 @@
   border: none;
   border-radius: 50%;
   background: currentColor;
+  transition: box-shadow .18s;
 }
 .notes-audio input[type="range"]::-moz-range-thumb {
   width: 12px;
@@ -121,14 +147,24 @@
   border: none;
   border-radius: 50%;
   background: currentColor;
+  transition: box-shadow .18s;
 }
-.notes-audio input[type="range"]:disabled { cursor: default; }
+.notes-audio input[type="range"]:is(:active,:focus-visible)::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--na-halo); }
+.notes-audio input[type="range"]:is(:active,:focus-visible)::-moz-range-thumb { box-shadow: 0 0 0 5px var(--na-halo); }
+.notes-audio input[type="range"]:disabled { cursor: default; background-size: 100% 1px; }
 .notes-audio input:disabled::-webkit-slider-thumb { opacity: 0; }
 .notes-audio input:disabled::-moz-range-thumb { opacity: 0; }
 @media (hover: hover) {
   .notes-audio button:not(:disabled):hover { color: var(--accent); }
   .notes-audio .na-play:not(:disabled):hover { background: var(--ink); color: var(--paper); }
   .notes-audio .na-choose:not(:disabled):hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .notes-audio[data-state="loading"] .na-play::after {
+    background: conic-gradient(transparent, var(--accent));
+    animation: na-load .8s linear infinite;
+  }
+  @keyframes na-load { to { transform: rotate(1turn); } }
 }
 @media (forced-colors: active) {
   .notes-audio input[type="range"] { appearance: auto; }

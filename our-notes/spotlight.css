@@ -1,0 +1,253 @@
+/* Member colours form the paper, ink and dial of each print. */
+#members {
+  --spot-ink:color-mix(in srgb,var(--spot-color) 40%,var(--ink));
+  --spot-curve:cubic-bezier(.2,.75,.22,1);
+}
+#members #portraits button {border-color:transparent}
+#members #portraits button::after {
+  content:"";position:absolute;bottom:-4px;left:0;width:100%;height:4px;
+  background:color-mix(in srgb,var(--color) 86%,var(--ink));
+  transform:scaleX(0);transform-origin:left;transition:transform .42s var(--spot-curve);
+}
+#members #portraits button[aria-pressed=true]::after {transform:scaleX(1)}
+#members #portraits button::before {
+  content:"";position:absolute;inset:0 0 -3px;opacity:0;pointer-events:none;
+  background:linear-gradient(transparent 60%,color-mix(in srgb,var(--color) 16%,transparent));
+  transition:opacity .32s;
+}
+#members #portraits button[aria-pressed=true]::before {opacity:1}
+#members #portraits :is(small,strong) {padding-left:6px}
+#portraits .part-icon {
+  position:absolute;right:5%;bottom:16px;width:clamp(28px,3.25vw,46px);opacity:.5;
+  color:color-mix(in srgb,var(--color) 37%,var(--ink));transition:opacity .3s,rotate .4s var(--spot-curve);
+}
+#portraits button:is([aria-pressed=true],:hover,:focus-visible) .part-icon {opacity:1;rotate:-9deg}
+#members #profile {position:relative;isolation:isolate;margin-top:clamp(22px,3.2vw,48px)}
+#members #profile::before {
+  content:"";position:absolute;inset:-5% calc(-1 * var(--gutter)) -8%;z-index:-1;
+  background:var(--spot-color);transition:background-color .72s;opacity:.27;
+  mask-image:radial-gradient(ellipse 56% 53% at 49% 46%,#000,transparent);
+  pointer-events:none;
+}
+#members .portrait-full,#live #show {touch-action:pan-y pinch-zoom}
+#members .portrait-full {
+  isolation:isolate;background:color-mix(in srgb,var(--color) 62%,var(--paper));
+  transition:background-color .62s;
+}
+#members .portrait-full::before {
+  inset:3%;border-color:#fff9;pointer-events:none;z-index:-1;
+}
+#members #character {height:110%;top:-3%;max-height:none}
+#members #character:is([src$="chihaya-anon.webp"],[src$="umezato-chieri.webp"],[src$="shiina-taki_2.webp"],[src$="yakura-yomogi.webp"]) {
+  top:1%;height:104%;
+}
+#members #character[src$="togawa-sakiko.webp"] {left:43.5%}
+#members .score-art {
+  position:absolute;inset:0;z-index:-2;color:white;pointer-events:none;
+  background:radial-gradient(ellipse 65% 58% at 50% 44%,#fff9,transparent);
+}
+#members .score-art::before {
+  content:"";position:absolute;inset:-12%;opacity:.72;transform:translateX(-4%);
+  background:linear-gradient(114deg,transparent 18%,#fff5 36%,transparent 49% 54%,#fff6 55%,transparent 56%);
+}
+#members .part-chart {
+  position:absolute;width:120%;left:-10%;top:47%;translate:0 -50%;opacity:.69;
+}
+#members .part-signature {
+  position:absolute;left:0;width:100%;top:56%;transform:translateY(-50%) rotate(-8deg);
+  fill:var(--spot-ink);font:700 164px/1 var(--display);
+}
+#members .part-signature text {opacity:.64}
+#members .part-staff {position:absolute;width:102%;left:-1%;top:71%}
+#members .part-seal {
+  position:absolute;width:clamp(46px,5.6vw,80px);left:6%;bottom:6%;
+  color:var(--spot-ink);rotate:-9deg;pointer-events:none;
+}
+#members .part-seal svg {width:100%;stroke-width:1.25}
+#members #pose {right:6%;bottom:6%;color:var(--ink);transition:background-color .3s,color .3s}
+#members #pose:hover {background:var(--ink);color:var(--paper)}
+#members .profile-copy {min-width:0}
+#members .bio>small {display:inline-flex;align-items:center;gap:10px}
+#members .bio>small::before {
+  content:"";width:36px;height:3px;background:color-mix(in srgb,var(--color) 79%,var(--ink));
+}
+#members .bio .roman {color:var(--spot-ink)}
+#members .profile-copy>.under {position:relative}
+#members .profile-copy>.under::before {
+  content:"";position:absolute;left:0;right:0;top:-1px;height:2px;
+  background:linear-gradient(90deg,var(--color),transparent);
+}
+.mygo #members .score-art::after {
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(108deg,transparent 0 27px,#fff6 28px,transparent 29px 98px);
+}
+.mygo #members .portrait-full {box-shadow:0 9px 24px var(--shadow);border:7px solid white}
+.mygo #members #pose {border-radius:40px}
+.ave-mujica #members .portrait-full::before {border-radius:inherit;border-color:#e8ba8580}
+.ave-mujica #members .score-art {
+  color:#fff0b8;background:radial-gradient(ellipse at 50% 39%,#ffd99355,transparent 50%),linear-gradient(180deg,#28031733,#170e14eb);
+}
+.ave-mujica #members .score-art::before {opacity:.25}
+.ave-mujica #members .part-chart {opacity:.58}
+.ave-mujica #members .part-signature {transform:translateY(-50%);fill:#ffe4be;font-variant:small-caps}
+.ave-mujica #members .part-staff {opacity:.52}
+.ave-mujica #members .part-seal,.ave-mujica #members #pose {color:var(--accent);border-color:currentColor}
+.ave-mujica #members #pose:hover {color:var(--paper)}
+.ikka #members .score-art {
+  background:radial-gradient(#1f1e1744 1px,transparent 1.5px) 0 0/7px 7px;
+}
+.ikka #members .part-chart {opacity:.43}
+.ikka #members .part-signature {
+  fill:var(--ink);font-weight:400;font-size:139px;text-transform:uppercase;
+  paint-order:stroke fill;stroke:white;stroke-width:9px;
+}
+.ikka #members .part-signature text {opacity:.83}
+.ikka #members .part-seal {color:var(--ink);filter:drop-shadow(2px 2px white)}
+.ikka #members #pose {border-width:2px;box-shadow:3px 3px 0 var(--ink);rotate:-3deg}
+.yumemita #members .score-art {
+  background:linear-gradient(#fff6 1px,transparent 1px) center/24px 24px,
+    linear-gradient(90deg,#fff6 1px,transparent 1px) center/24px 24px,linear-gradient(140deg,#fff8,transparent 60%,#edc4ff);
+}
+.yumemita #members .part-chart {opacity:1;filter:drop-shadow(2px 3px #9b57e8)}
+.yumemita #members .part-signature {fill:white;stroke:#863ab4;stroke-width:3px;filter:drop-shadow(3px 5px #9b57e8)}
+.yumemita #members .part-signature text {opacity:.93}
+.yumemita #members #pose {border-radius:32px;box-shadow:2px 3px 0 var(--accent)}
+
+/* A pool of stage light and a folding date stub, with a permanent control strip. */
+#live {
+  --stage-a:#389edf;--stage-b:#65bebf;
+  --stub-paper:#ceeaf7;--stub-ink:#084f77;
+  position:relative;isolation:isolate;
+}
+#live .spot-rig {
+  position:absolute;inset:0 0 auto;height:min(100%,850px);overflow:hidden;pointer-events:none;
+  mask-image:linear-gradient(#000 48%,transparent);z-index:-1;
+}
+#live .spot-rig i {
+  position:absolute;width:32%;height:100%;top:-6%;left:12%;
+  transform-origin:50% 0;transform:rotate(var(--beam));opacity:.24;
+  --beam:-22deg;background:linear-gradient(var(--stage-a),transparent);
+  clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);
+}
+#live .spot-rig i:nth-child(2) {left:40%;--beam:27deg;background:linear-gradient(var(--stage-b),transparent)}
+#live .spot-rig i:nth-child(3) {left:58%;--beam:-15deg;background:linear-gradient(var(--stage-b),transparent)}
+#live .spot-rig i:nth-child(4) {left:81%;--beam:32deg}
+#live .ticket {padding:0;position:relative;overflow:hidden;isolation:isolate}
+#live #show {
+  display:grid;grid-template-columns:29% minmax(0,1fr);position:relative;gap:0;min-height:285px;overflow:clip;
+}
+#live :is(.stub,.stub-out) {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;isolation:isolate;
+  font:14px var(--micro);letter-spacing:.1em;
+  color:var(--stub-ink);background:var(--stub-paper);
+  border-right:2px dashed color-mix(in srgb,var(--stub-ink) 45%,var(--paper));
+  transform-origin:100% 50%;backface-visibility:hidden;
+}
+#live :is(.stub,.stub-out)::before {
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.24;
+  background:repeating-radial-gradient(ellipse 68% 90% at 115% -20%,transparent 0 8px,currentColor 9px,transparent 10px 16px);
+}
+#live :is(.stub,.stub-out) strong {font:700 clamp(38px,6vw,81px)/1.22 var(--display);letter-spacing:-.05em}
+#live :is(.stub,.stub-out) span {font-size:15px;letter-spacing:.16em}
+#live :is(.stub,.stub-out)::after {
+  content:"";margin-top:24px;width:60%;height:29px;opacity:.82;
+  background:repeating-linear-gradient(to right,currentColor 0 1px,transparent 1px 3px,currentColor 3px 6px,transparent 6px 7px,currentColor 7px 8px,transparent 8px 12px,currentColor 12px 14px,transparent 14px 16px,currentColor 16px 20px,transparent 20px 24px,currentColor 24px 25px,transparent 25px 27px,currentColor 27px 29px,transparent 29px 32px,currentColor 32px 33px,transparent 33px 36px);
+}
+#live .stub-out {
+  grid-area:1/1/2/2;position:absolute;inset:0;z-index:1;pointer-events:none;
+  box-shadow:12px 0 19px var(--shadow);
+}
+#live .desc {
+  grid-area:1/2;align-self:center;padding:clamp(24px,3vw,40px) clamp(24px,4vw,62px);
+  min-width:0;
+}
+#live .ticket>.under {position:relative;margin-top:0;padding:12px 4%;border-top:1px dashed var(--line)}
+#live .ticket>.under::after,#live .ticket>.under::before {
+  content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;
+  background:var(--tint);box-shadow:inset 0 1px 3px var(--shadow);
+}
+#live .ticket>.under::before {left:-10px}
+#live .ticket>.under::after {right:-10px}
+#live #allshows button {position:relative;isolation:isolate}
+#live #allshows button::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:color-mix(in srgb,var(--accent) 9%,transparent);
+  transform:scaleX(0);transform-origin:left;transition:transform .35s ease;
+}
+#live #allshows button[aria-pressed=true] {background:transparent}
+#live #allshows button[aria-pressed=true]::before {transform:scaleX(1)}
+#live #allshows svg {transition:transform .25s}
+#live #allshows button:hover svg {transform:translateX(4px)}
+.ave-mujica #live {
+  --stage-a:#cf434b;--stage-b:#d97856;--stub-paper:#421520;--stub-ink:#ffdfa9;
+}
+.ave-mujica #live :is(.stub,.stub-out) strong {font-weight:600;letter-spacing:-.025em}
+.ave-mujica #live :is(.stub,.stub-out)::before {
+  background:repeating-radial-gradient(ellipse 60% 70% at 50% 50%,transparent 0 14px,currentColor 15px,transparent 16px 24px);
+}
+.ave-mujica #live .ticket::after {
+  content:"";position:absolute;inset:7px;border:1px solid var(--accent);pointer-events:none;z-index:2;
+}
+.ave-mujica #live .ticket>.under {padding-block:15px}
+.ikka #live {
+  --stage-a:#ff4713;--stage-b:#ff8807;--stub-paper:var(--ink);--stub-ink:#ffe35f;
+}
+.ikka #live :is(.stub,.stub-out) strong {font-weight:400;transform:rotate(-3deg);letter-spacing:0}
+.ikka #live :is(.stub,.stub-out)::before {background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0/18px 18px;opacity:.09}
+.ikka #live .ticket>.under {border-top:2px dashed var(--ink)}
+.ikka #live .ticket>.under::before,.ikka #live .ticket>.under::after {display:none}
+.yumemita #live {
+  --stage-a:#c766f6;--stage-b:#3ecbdc;--stub-paper:#ead3ff;--stub-ink:#582592;
+}
+.yumemita #live :is(.stub,.stub-out)::before {
+  background:linear-gradient(#fff8 2px,transparent 2px) 0 0/16px 16px,
+   linear-gradient(90deg,#fff8 2px,transparent 2px) 0 0/16px 16px,linear-gradient(-38deg,#ffc1e9,#bde6fc);
+  opacity:.8;
+}
+.yumemita #live :is(.stub,.stub-out) strong {text-shadow:3px 3px white}
+.yumemita #live :is(.stub,.stub-out) span {font-size:12px;letter-spacing:0}
+@media (prefers-reduced-motion:no-preference) {
+  #members .spot-on .score-art::before {animation:spot-wash 9s ease-in-out infinite alternate}
+  #live .spot-on i {animation:spot-beam 8s ease-in-out infinite alternate}
+  #live .spot-on i:nth-child(even) {animation-delay:-6s}
+  #live .spot-on i:nth-child(n+3) {animation-duration:11s}
+}
+@keyframes spot-wash {to {transform:translateX(8%);opacity:.22}}
+@keyframes spot-beam {to {transform:rotate(calc(var(--beam) + 14deg))}}
+@media (max-width:880px) {
+  #members #portraits :is(small,strong) {padding-left:0}
+  #portraits .part-icon {bottom:35px;right:4px;width:25px}
+  #members .portrait-full {height:54vw}
+}
+@media (max-width:680px) {
+  #members #profile {margin-top:22px}
+  #members .portrait-full {height:91vw}
+  #members #portraits small {margin-top:10px;font:700 11px/1.5 Barlow,sans-serif;white-space:nowrap}
+  #members #portraits strong {font-size:clamp(10px,2.7vw,12px)}
+  #portraits .part-icon {
+    bottom:auto;right:1px;top:calc((100% - 66px) * .95);width:22px;
+    color:var(--ink);background:var(--paper);padding:2px;
+    opacity:0;border:1px solid currentColor;border-radius:50%;
+  }
+  #members #pose {padding:6px 10px;right:5%;bottom:5%}
+  #members .part-seal {width:15%}
+  #live .spot-rig i {width:57%;height:72%}
+  #live #show {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:300px}
+  #live :is(.stub,.stub-out) {
+    transform-origin:50% 100%;border:0;border-bottom:2px dashed color-mix(in srgb,var(--stub-ink) 43%,var(--paper));
+    flex-direction:row;gap:12px;padding:11px 6%;justify-content:flex-start;
+  }
+  #live :is(.stub,.stub-out) strong {font-size:clamp(29px,8.5vw,41px)}
+  #live :is(.stub,.stub-out) span {font:700 12px Barlow,sans-serif;letter-spacing:.06em}
+  #live :is(.stub,.stub-out)::after {margin:0 0 0 auto;width:30%;height:24px}
+  #live .desc {grid-area:2/1;padding:19px 6%}
+  #live .ticket>.under {padding-inline:6%;gap:4px}
+  #live .ticket>.under .arrows {gap:4px}
+}
+@media (max-width:380px) {
+  #live .ticket>.under .arrows button {width:32px}
+  #live .ticket>.under .arrows {gap:2px}
+  #live .ticket>.under .auto {font-size:12px}
+  #live :is(.stub,.stub-out) {gap:8px}
+  #live :is(.stub,.stub-out)::after {width:24%}
+}

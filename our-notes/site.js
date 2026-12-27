@@ -33,7 +33,7 @@ const themeLabels={
  3:['从屏幕那边来','画面の向こうから','從螢幕那邊來']
 };
 const names={'mygo':'MyGO!!!!!','ave-mujica':'Ave Mujica','ikka':'一家Dumb Rock!','yumemita':'夢限大みゅーたいぷ','millsage':'millsage'};
-const homepage='https://millsage-nocturne.thebadlyegg.chatgpt.site/';
+const homepage='https://millsage-website.onrender.com/';
 const related=Object.entries(names).filter(([s])=>s!==d.slug).map(([s,n])=>'<a href="'+(s==='millsage'?homepage:s+'.html')+'">'+n+' ↗</a>').join('');
 const official='https://bang-dream-on.bushimo.jp/character/'+d.ident+'/';
 const title=(id,subtitle)=>'<div class="section-title"><div><small>'+pad(menu.findIndex(k=>k[0]===id)+1)+' / '+T(subtitle)+'</small><h2>'+menu.find(k=>k[0]===id)[1]+'</h2></div><div class="rule"></div>'+badge+'</div>';
@@ -50,17 +50,56 @@ const symbol=()=>{
  return '<div class="ornament"><span>✦</span><span>✧</span><span>✦</span><span>✦</span><span>♡</span></div>';
 };
 const root=document.createElement('div');root.id='top';document.body.append(root);
-let member=0,daily=false,slide=0,selected=0,newsFilter='all',more=false,liveTab=0,liveIndex=0,filter=0,follow=false,reading=false;
+let guide;
+let member=0,daily=false,slide=0,selected=0,newsFilter='all',more=false,liveTab=0,liveIndex=0,filter=0;
 const fact=['事关剧情结局，展开阅读','結末を含む記録を開く','含劇情結局，展開閱讀'];
 const playerLabel=['播放器','プレーヤー','播放器'];
-const chapterSongs={1:[0,1,3,2],2:[0,1,2,3],3:[0,1,2,3],5:[0,1,2,3]}[d.num].map(i=>d.cueMap[i]);
+const chapterSongs=({1:[0,3,3,2],2:[0,1,2,3],3:[0,1,2,3],5:[0,1,2,3]})[d.num].map(i=>d.cueMap[i]);
+if(d.num===3)chapterSongs[2]=d.tracks.findIndex(t=>t.title==='in my words');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const stopIcon=svg('<path stroke-width="4" d="M8 5v14M16 5v14"/>');
+const startIcon=svg('<path fill="currentColor" d="M6 4v16l13-8Z"/>');
+const playerMeter='<i class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i>';
 const byline=T('非官方粉丝站','非公式ファンサイト','非官方粉絲站');
+const videos={
+ '春日影 (MyGO!!!!! ver.)':'ZsvJUh03MwI','迷星叫':'w-Gvclnnfpc','詩超絆':'wJ-OebTVyvk','叶有灯':'HsOzjCTz_SQ',
+ '黒のバースデイ':'WIhtJ7eJ-oI','Symbol I : △':'2O5C0mJx0Fs','KiLLKiSS':'l3iJTA7lmH8','BADDY BADDY':'DdJcldvN3Ck',
+ 'ホーミー・タイッ！！':'yEceBm82tt0','Keep on Riddim':'h0QJo5XjosA','ジャイアント・キラー・チューン':'JUMtHFw4a2I','ピースフル・ピーシーズ！':'v8iMgOM5Lnc','アイライク・ユアライク':'NhrF8malA_c',
+ '夢現妄想世界':'GB2MEvY2sQk','エンプティパペット':'A3lRSM6v44c','in my words':'YzKXbj8mCY8','チューニング':'rkpYy32ik7E','うちゅうのふしぎ':'Ps8vxSKsbOc','Calling':'HuyK2j3EH7Y'
+};
+const videoID=t=>videos[t.title]||t.ref?.match(/^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})$/)?.[1];
+const videoAction=(i,hero=false)=>videoID(d.tracks[i])?'<button class="'+(hero?'hero-film':'official-video')+'" data-video="'+i+'">'+startIcon+(hero?'OFFICIAL VIDEO':'YouTube')+'</button>':'';
+const screen=document.createElement('dialog');
+screen.id='tour-screen';
+screen.setAttribute('aria-labelledby','video-title');
+screen.innerHTML='<div><b id="video-title"></b><a target="_blank" rel="noopener noreferrer">YouTube ↗</a><button aria-label="Close">×</button></div>';
+document.body.append(screen);
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-video]');
+ if(!btn)return;
+ const t=d.tracks[Number(btn.dataset.video)],id=videoID(t);
+ if(!id)return;
+ guide?.exit(true);player.pause();
+ const frame=document.createElement('iframe');
+ frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0';
+ frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
+ frame.allowFullscreen=true;
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.title=d.name+' — '+t.title;
+ $('#video-title').textContent=frame.title;
+ $('a',screen).href='https://www.youtube.com/watch?v='+id;
+ screen.append(frame);screen.showModal();
+});
+$('button',screen).onclick=()=>screen.close();
+screen.onclose=()=>screen.querySelector('iframe')?.remove();
+screen.onclick=e=>{if(e.target===screen)screen.close()};
+
 root.innerHTML=`
 <header><div class="bar">
- <a href="../#music" class="brand" aria-label="Our Notes · Home">${badge}<span>Our Notes</span></a>
+ <a href="./" class="brand" aria-label="Our Notes · Home">${badge}<span>Our Notes</span></a>
  <nav id="nav">${menu.map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('')}</nav>
  <div class="tools"><label>${globe}<select aria-label="Language"><option value="0">简体中文</option><option value="1">日本語</option><option value="2">繁體中文</option></select>${angles}</label>
- <button class="open-player" aria-controls="dock" aria-expanded="false">${music}<span>${T(playerLabel)}</span></button>
+ <button class="open-player" aria-controls="dock" aria-expanded="false">${music}${playerMeter}<span>${T(playerLabel)}</span></button>
  <button id="mobile" aria-controls="nav" aria-label="Menu" aria-expanded="false">${svg('<path d="M3 6h18M3 12h18M3 18h18"/>')}</button></div>
  </div><div id="progress"></div></header>
 <main>
@@ -69,9 +108,9 @@ root.innerHTML=`
  <div class="cover-copy">
  <small>BanG Dream! &nbsp; / &nbsp; ${byline}</small>
  <h1 aria-label="${esc(d.name)}"><span aria-hidden="true"></span></h1>
- <p>${T(d.tagline)}</p><div class="actions">${act('story',T('阅读乐队故事','物語を読む','閱讀樂團故事'))}${auto()}</div>
+ <p>${T(d.tagline)}</p><div class="actions">${act('story',T('阅读乐队故事','物語を読む','閱讀樂團故事'))}${auto()}</div>${videoAction(0,true)}
  </div>
- <div class="folio">${arrows('gallery')}<span id="caption"></span></div>
+ <div class="folio"><button id="hold" aria-label="Pause slides"></button>${arrows('gallery')}<span id="caption"></span></div>
  <a class="scroll-down" href="#news">SCROLL ${arrow}</a>
 </section>
 <section id="news" class="wrap">${title('news',['近期动态','お知らせ','近期動態'])}
@@ -80,7 +119,9 @@ root.innerHTML=`
 <section id="story" class="tinted" data-cue="${d.cueMap[0]}"><div class="wrap">
  ${title('story',['乐队故事','バンドストーリー','樂團故事'])}
  <div class="story-lead"><h3 lang="ja">${esc(d.storyTitle)}</h3><p>${T(d.intro)}</p></div>
- <div class="story-body"><div class="sticky"><div class="still"><img loading="lazy" src="${d.art[0]}" alt=""></div><div class="under"><small id="chcount">01 / 04</small>${auto()}</div></div>
+ <div class="mobile-read">${auto()}</div>
+ <div class="story-body"><div class="sticky"><div class="still">${d.art.map((a,i)=>'<img class="frame'+(i?'':' current')+'" loading="lazy" src="'+a+'" alt="">').join('')}</div>
+ <div class="still-ticks">${d.art.map((a,i)=>'<a href="#ch'+i+'" aria-label="Chapter '+(i+1)+'"></a>').join('')}</div><div class="under"><small id="chcount">01 / 04</small>${auto()}</div></div>
  <div class="chapters">${d.chapters.map((c,i)=>`<article id="ch${i}" data-cue="${chapterSongs[i]}"><img class="inline-still" loading="lazy" src="${d.art[i]}" alt=""><small>CHAPTER ${pad(i+1)}</small><h3>${T(c.title)}</h3><p>${T(c.body)}</p><div class="under">${cue(chapterSongs[i])}${out(c.url,T('读原章','資料を読む','讀原章'))}</div></article>`).join('')}</div></div>
  <details class="archive"><summary>${T('分话目录','エピソード一覧','分話目錄')} · ${d.book.length}</summary><div class="book">${listLinks(d.book)}</div></details>
 </div></section>
@@ -95,7 +136,7 @@ root.innerHTML=`
   <div class="event-main"><div class="event-art"><img loading="lazy" alt="" src="${e.art}"></div>
   <div><small>OUR NOTES　/　${esc(d.members[e.member]?.name)}</small><h3 lang="ja">${esc(e.title)}</h3><time>${esc(e.schedule)} JST</time><p>${T(e.body)}</p>
   <div class="under">${cue(e.cue)}${out(e.url,T('活动资料','イベント資料','活動資料'))}</div></div></div>
-  <details class="archive"><summary>${T(fact)} · ${e.book.length}</summary><div class="book episodes">${e.book.map((r,k)=>`<div><a target="_blank" rel="noopener noreferrer" href="${esc(r.at(-1))}"><small>${esc(r[0])}</small><b>${esc(r.slice(1,-2).join(' · '))}</b><time>${esc(r.at(-2))} ↗</time></a>${e.synopsis[k]?.body?'<p>'+T(e.synopsis[k].body)+'</p>':''}</div>`).join('')}</div></details></article>`).join('')}
+  <details class="archive"><summary>${T(fact)} · ${e.book.length}</summary><div class="episode-transport"><span>${music} ${esc(e.track)}</span>${auto()}</div><div class="book episodes">${e.book.map((r,k)=>`<div id="ep${e.id}-${k}"><a target="_blank" rel="noopener noreferrer" href="${esc(r.at(-1))}"><small>${esc(r[0])}</small><b>${esc(r.slice(1,-2).join(' · '))}</b><time>${esc(r.at(-2))} ↗</time></a>${e.synopsis[k]?.body?'<p>'+T(e.synopsis[k].body)+'</p>':''}</div>`).join('')}</div></details></article>`).join('')}
 </div></section>
 <section id="music" class="wrap">${title('music',['唱片架','音の記録','唱片架'])}
  <div class="music-grid"><div class="deck">
@@ -112,10 +153,17 @@ root.innerHTML=`
  <details class="archive"><summary>${T('资料和图像来源','資料・画像の出典','資料和圖像來源')}</summary>
  <p>${T('本站为非营利粉丝创作。角色立绘、标志、唱片及剧情图像的权利归原权利人所有。导读与听歌笔记为本站撰写，站内资料含非官方存档。','非営利のファンサイトです。キャラクター・ロゴ・ジャケット・作中画像の権利は各権利者に帰属します。紹介文と試聴ノートは独自執筆です。資料には非公式アーカイブを含みます。','本站為非營利粉絲創作。角色立繪、標誌、唱片及劇情圖像的權利歸原權利人所有。導讀與聽歌筆記為本站撰寫，站內資料含非官方存檔。')}</p>
  <div class="links">${out(official,'Our Notes')}${out('https://bdon.moe/ja/story/main/'+d.num,'BDON · Story')}${out('https://bdon.moe/ja/music','BDON · Music')}${out('https://haneoka.org/jp/ja/events/','Haneoka · Events')}${out('OFL.txt','Fonts')}</div></details>
- <div class="links">${related}</div><div class="under"><span>${byline}　©BDP ©FTK ©BUSHI</span><a href="../#music">← yak9ce3teeh</a></div>
+ <div class="links">${related}</div><div class="under"><span>${byline}　©BDP ©FTK ©BUSHI</span><a href="https://yak9ce3teeh.github.io/#music">← yak9ce3teeh</a></div>
 </div></footer>
-<aside id="dock" hidden><div class="dock-top"><button id="expand" aria-expanded="true"><span></span>${angles}</button><button id="quick" aria-label="Play">${music}</button><button id="close" aria-label="Close">×</button></div><div id="dock-body"><div id="mount"></div><div class="under"><button class="sync"></button>${auto()}</div></div></aside>
-<div class="readbar" hidden><span></span>${auto()}</div>`;
+<aside id="dock" hidden><div class="dock-top"><img id="sleeve" referrerpolicy="no-referrer" alt="">${playerMeter}<button id="expand" aria-expanded="true"><span></span>${angles}</button><button id="quick" aria-label="Play">${music}</button><button id="close" aria-label="Close">×</button></div><div id="dock-body"><div id="mount"></div><div id="dock-context"></div><div class="under"><button class="sync"></button>${auto()}</div></div></aside>
+<aside id="spine" aria-hidden="true"><span></span><div><i></i></div><b>00</b></aside>
+<div id="wipe" aria-hidden="true"><div class="wipe-band"></div><div class="wipe-name">${badge}<span></span></div></div>
+<aside class="readbar" hidden>
+ <button id="guide-back" aria-label="Previous">${arrow}</button><button class="auto" aria-pressed="false"></button><button id="guide-next" aria-label="Next">${arrow}</button>
+ <div class="guide-info"><b></b><span></span></div><button class="guide-speed">1×</button>
+ <button id="guide-exit" aria-label="Close">×</button>
+ <div class="guide-lines"><div id="ticks"></div><input type="range" min="0" max="1000" value="0" aria-label="Reading progress"></div>
+</aside>`;
 
 function cycle(id,fn){
  const el=$('#'+id);
@@ -125,14 +173,47 @@ function cycle(id,fn){
  el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
  el.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-y))fn(dx>0?-1:1)},{passive:true});
 }
+let held=motion.matches,slideTimer=0,slideRev=0;
+const hero=$('#cover'),hold=$('#hold');
+function holdLabel(){
+ hold.innerHTML=held?startIcon:stopIcon;
+ hold.setAttribute('aria-label',tr(held?['继续轮播','スライドを再開','繼續輪播']:['暂停轮播','スライドを停止','暫停輪播']));
+ hero.classList.toggle('hold-motion',held);
+}
+function resetSlide(){
+ clearTimeout(slideTimer);
+ if(!held&&!document.hidden&&hero.getBoundingClientRect().bottom>120)slideTimer=setTimeout(()=>gallery(1),8500);
+}
 function gallery(step=0){
  slide=(slide+step+3)%3;
- const group=$('.scene .ensemble');
- if(step) group.innerHTML=slide<2?art(slide===1):'<img class="feature-art" src="'+d.events.at(-1).art+'" alt="'+esc(d.events.at(-1).title)+'">';
- $('#cover').classList.toggle('featured',slide===2);
+ const group=$('.scene .ensemble:not(.leaving)'),rev=++slideRev,ix=slide;
+ if(step){
+  const source=document.createElement('template');
+  source.innerHTML=slide<2?art(slide===1):'<img class="feature-art" src="'+d.events.at(-1).art+'" alt="'+esc(d.events.at(-1).title)+'">';
+  const next=[...source.content.children];
+  const swap=()=>{
+   if(rev!==slideRev)return;
+   if(!motion.matches){
+    const ghost=group.cloneNode(true);ghost.classList.add('leaving');ghost.setAttribute('aria-hidden','true');
+    const box=group.getBoundingClientRect(),scene=$('.scene').getBoundingClientRect();
+    Object.assign(ghost.style,{left:(box.left-scene.left)+'px',top:(box.top-scene.top)+'px',width:box.width+'px',height:box.height+'px',translate:'none',transform:'none',maskImage:getComputedStyle(group).maskImage});
+    group.before(ghost);
+    ghost.animate([{opacity:1},{opacity:0}],{duration:540,fill:'forwards'}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+   }
+   hero.classList.toggle('featured',ix===2);
+   group.replaceChildren(...next);
+   if(!motion.matches)group.animate([{opacity:0},{opacity:1}],{duration:640,easing:'ease-out'});
+  };
+  if(motion.matches)swap();else Promise.allSettled(next.map(img=>img.decode())).then(swap);
+ }
  $('#gallery .count').textContent=pad(slide+1)+' / 03';
  $('#caption').innerHTML=[T('舞台装','ステージ衣装','舞台裝'),T('日常装','私服','日常裝'),'<a href="#evt'+d.events.at(-1).id+'">'+esc(d.events.at(-1).title)+' ↓</a>'][slide];
+ resetSlide();
 }
+hold.onclick=()=>{held=!held;holdLabel();resetSlide()};
+motion.addEventListener('change',()=>{held=motion.matches;holdLabel();resetSlide()});
+new IntersectionObserver(resetSlide,{threshold:.15}).observe(hero);
+document.addEventListener('visibilitychange',resetSlide);
 cycle('gallery',gallery);gallery();
 const newsTypes={all:['全部','すべて','全部'],release:['发行','リリース','發行'],live:['演出','ライブ','演出'],goods:['周边','グッズ','周邊'],other:['其他','その他','其他']};
 function filters(root,labels,pick,fn){
@@ -166,6 +247,7 @@ function person(i){
   <div class="links">${out(official+m.key+'/',T('官方档案','公式プロフィール','官方檔案'))}
   ${out(m.side.at(-1),T('个人篇','アナザー','個人篇')+' · '+esc(m.side.at(-3)))}</div>
   ${featured.map(e=>'<a class="personal" href="#evt'+e.id+'">EVENT　'+esc(e.title)+' ↓</a>').join('')}`;
+ document.dispatchEvent(new CustomEvent('notes:member',{detail:{index:member,daily,member:m}}));
 }
 $('#pose').onclick=()=>{daily=!daily;person(member)};
 $$('[data-member]').forEach((b,i)=>{
@@ -176,8 +258,8 @@ cycle('memberswitch',step=>person(member+step));person(0);
 
 const playerBox=document.createElement('div');
 $('#player-mount').append(playerBox);
-const player=window.createPlayer(playerBox,d.tracks,lang,i=>{selected=i;drawTrack()});
-const audio=$('audio',playerBox);
+const player=window.createPlayer(playerBox,d.tracks,lang,i=>{selected=i;drawTrack();guide?.sourceChanged()});
+const activeAudio=()=>player.audio||$('audio',playerBox);
 const compact=$('#dock');
 const types=[newsTypes.all,['原创','オリジナル','原創'],['翻唱','カバー','翻唱'],['伴奏','インスト','伴奏'],['谈话','トーク','談話']];
 const kind=t=>t.kind||(t.cover?2:1);
@@ -195,11 +277,16 @@ function drawTrack(){
  $('.now').innerHTML=`<div class="record"><div class="vinyl"></div><img loading="lazy" referrerpolicy="no-referrer" src="${esc(t.img||fallback)}" alt=""></div>
  <div><small>${T(types[kind(t)])}　${esc(t.date)}　${seconds}</small><h3 lang="ja">${esc(t.title)}</h3>
  <div class="album-name">${esc(t.release)}${t.with?'<br>'+esc(t.with):''}</div>
- ${out(cloudLink+t.id,T('网易云音乐','NetEase Cloud Music','網易雲音樂'))}</div>
+ ${out(cloudLink+t.id,T('网易云音乐','NetEase Cloud Music','網易雲音樂'))}${videoAction(selected)}</div>
  <div class="songnote">${t.note?'<p>'+T(t.note)+'</p>'+out(t.ref,(t.cover?T('原唱','原曲','原唱')+' · ':'')+esc(t.credit)):''}</div>`;
  const img=$('.record img');
  img.onerror=()=>{img.onerror=null;img.src=fallback};
+ const thumb=$('#sleeve');thumb.onerror=()=>{thumb.onerror=null;thumb.src=fallback};thumb.src=t.img||fallback;
  $('#expand span').textContent=t.title;
+ $('#dock-context').innerHTML=out(cloudLink+t.id,'NetEase')+'<span>'+esc(t.release)+'</span>'+videoAction(selected);
+ if(!motion.matches)$('.record').animate([{opacity:.4,transform:'translateX(-12px) rotate(-5deg)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.23,1,.3,1)'});
+
+ 
  $$('#songs button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.t)===selected));
  $$('[data-song]').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.song)===selected));
 }
@@ -222,7 +309,7 @@ function trackList(){
  }).join('')||'<p>'+T('没有匹配的曲目','該当する曲はありません','沒有符合的曲目')+'</p>';
  $('#songs').scrollTop=0;
  $$('#songs button').forEach(b=>b.onclick=()=>{
-  follow=false;states();
+  guide.manual();
   const i=Number(b.dataset.t);
   if(selected===i)player.toggle();else {
    player.select(i);
@@ -232,24 +319,29 @@ function trackList(){
 }
 query.oninput=trackList;
 $$('.ranking button').forEach(b=>b.onclick=()=>{sortBy=b.dataset.sort;trackList()});
-function openDock(show=true){
+function openDock(show=true,expand=true){
  compact.hidden=!show;
  $('.open-player').setAttribute('aria-expanded',show);
- $(show?'#mount':'#player-mount').append(playerBox);
+ const host=$(show?'#mount':'#player-mount');if(host!==playerBox.parentElement)host.append(playerBox);
  $('#music').classList.toggle('floating',show);
- if(show){$('#dock-body').hidden=false;$('#expand').setAttribute('aria-expanded',true)}
+ if(show){$('#dock-body').hidden=!expand;$('#expand').setAttribute('aria-expanded',expand);playing()}
 }
-$('.open-player').onclick=()=>{if(!compact.hidden){openDock(false);return}openDock()};
+$('.open-player').onclick=()=>{if(!compact.hidden&&$('#dock-body').hidden){$('#expand').click();return}openDock(compact.hidden)};
 $('#expand').onclick=()=>{$('#dock-body').hidden=!$('#dock-body').hidden;$('#expand').setAttribute('aria-expanded',!$('#dock-body').hidden)};
 $('#quick').onclick=()=>player.toggle();
-$('#close').onclick=()=>{audio.pause();openDock(false);follow=false;states()};
-$$('[data-song]').forEach(b=>b.onclick=()=>{follow=false;states();player.select(Number(b.dataset.song));openDock()});
+$('#close').onclick=()=>{guide.manual();player.pause();openDock(false)};
+$$('[data-song]').forEach(b=>b.onclick=()=>{guide.manual();const i=Number(b.dataset.song);player.select(i,player.hasSource(i));openDock()});
 function playing(){
+ const audio=activeAudio();
  document.body.classList.toggle('playing',!audio.paused);
  $('#quick').innerHTML=audio.paused?svg('<path fill="currentColor" d="M6 4v16l13-8Z"/>'):svg('<path stroke-width="4" d="M8 5v14M16 5v14"/>');
  $('#quick').setAttribute('aria-label',audio.paused?'Play':'Pause');
 }
-for(const ev of ['play','pause','ended','emptied'])audio.addEventListener(ev,playing);
+for(const ev of ['play','pause','ended','emptied','loadedmetadata'])document.addEventListener(ev,event=>{if(event.target===activeAudio())playing()},true);
+playerBox.addEventListener('click',ev=>{if(ev.target.closest('.na-next,.na-back'))guide?.manual()},true);
+for(const ev of ['timeupdate','emptied','loadedmetadata'])document.addEventListener(ev,e=>{
+ const audio=activeAudio();if(audio===e.target)compact.style.setProperty('--track-progress',audio.currentTime/audio.duration||0);
+},true);
 playing();trackList();drawTrack();
 
 // Show dates are interpreted in Japan regardless of the visitor's time zone.
@@ -294,85 +386,29 @@ function concerts(step=0){
  $('#allshows').innerHTML=items.map((r,i)=>'<button aria-pressed="'+(i===liveIndex)+'"><time>'+esc(r.date)+'</time><span>'+esc(r.title)+'</span>'+arrow+'</button>').join('');
  $$('#allshows button').forEach((b,i)=>b.onclick=()=>{liveIndex=i;concerts();$('.ticket').scrollIntoView({block:'center'})});
  countDown();
+ document.dispatchEvent(new CustomEvent('notes:live',{detail:{index:liveIndex,tab:liveTab,show:s}}));
 }
 cycle('shows',concerts);concerts();setInterval(countDown,30000);
 
-let frame=0,start=0,base=0,currentCue=-1;
-function states(){
- $$('.auto').forEach(b=>{
-  b.setAttribute('aria-pressed',reading);
-  b.innerHTML=reading?svg('<path stroke-width="4" d="M8 5v14M16 5v14"/>')+T('暂停阅读','一時停止','暫停閱讀'):'▷ '+T('自动阅读','自動で読む','自動閱讀');
- });
- $$('.sync').forEach(b=>{b.setAttribute('aria-pressed',follow);b.innerHTML=T('章节选曲','章に合わせる','章節選曲')+'　'+(follow?'ON':'OFF')});
- $('.readbar').hidden=!reading;
-}
-function stop(){
- if(!reading)return;
- reading=false;cancelAnimationFrame(frame);states();
-}
-function reader(t){
- if(!reading)return;
- if(!start)start=t;
- const y=base+(t-start)*.032;
- window.scrollTo({top:y,behavior:'instant'});
- if(y+innerHeight>=document.documentElement.scrollHeight-2){stop();return}
- frame=requestAnimationFrame(reader);
-}
-function toggleRead(){
- if(reading){stop();return}
- if(scrollY<$('#cover').offsetHeight*.5)$('#story').scrollIntoView({behavior:'instant'});
- reading=true;start=0;base=scrollY;states();frame=requestAnimationFrame(reader);
-}
-$$('.auto').forEach(b=>b.onclick=toggleRead);
-for(const type of ['wheel','touchmove'])window.addEventListener(type,stop,{passive:true});
-document.addEventListener('click',e=>{if(!e.target.closest('.auto')&&e.target.closest('a,summary,button,select,input'))stop()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 const mobile=$('#mobile');
 function setMenu(on){mobile.setAttribute('aria-expanded',on);$('#nav').classList.toggle('opened',on)}
 mobile.onclick=()=>setMenu(mobile.getAttribute('aria-expanded')!=='true');
 document.addEventListener('click',e=>{if(!mobile.contains(e.target))setMenu(false)});
 window.addEventListener('keydown',e=>{
- if(e.key==='Escape'){setMenu(false);if(!compact.hidden)openDock(false);stop()}
- if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(e.key))stop();
+ if(e.key==='Escape'){setMenu(false);if(!compact.hidden)openDock(false);else guide.exit()}
 });
 function language(i){
  lang=i;$('.open-player').setAttribute('aria-label',tr(playerLabel));document.documentElement.lang=keys[i];$('select').value=String(i);
  $$('[data-text]').forEach(el=>el.textContent=tr(JSON.parse(el.dataset.text)));
  player.setLang(i);
  query.placeholder=tr(['搜曲名或专辑','曲名・アルバム','搜尋曲名或專輯']);query.setAttribute('aria-label',query.placeholder);
- countDown();states();
+ countDown();guide?.translate();holdLabel();
 }
 $('select').onchange=e=>{
  language(Number(e.target.value));
  try{localStorage.setItem('on-language',keys[lang])}catch{}
 };
-const scenes=$$('[data-cue]'),sections=$$('main>section');
-let viewed=0,active='',pending=false;
-function readPosition(){
- pending=false;
- const y=scrollY,visible=innerHeight*.43;
- $('#progress').style.transform='scaleX('+y/Math.max(1,document.documentElement.scrollHeight-innerHeight)+')';
- const here=sections.filter(s=>s.getBoundingClientRect().top<=visible).at(-1)||sections[0];
- if(active!==here.id){
-  active=here.id;
-  $$('#nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+active));
-  $('.readbar span').textContent=menu.find(m=>m[0]===active)?.[1]||d.name;
- }
- const part=scenes.filter(el=>el.getBoundingClientRect().top<=visible).at(-1);
- if(part?.id.startsWith('ch')){
-  const ix=Number(part.id.slice(2));
-  if(ix!==viewed){viewed=ix;$('.still img').src=d.art[ix];$('#chcount').textContent=pad(ix+1)+' / 04'}
- }
- if(follow&&part&&active!=='music'&&Number(part.dataset.cue)!==currentCue){
-  currentCue=Number(part.dataset.cue);
-  player.select(currentCue);
- }
-}
-$$('.sync').forEach(b=>b.onclick=()=>{follow=!follow;currentCue=-1;states();readPosition()});
-for(const type of ['scroll','resize'])window.addEventListener(type,()=>{
- if(!pending){pending=true;requestAnimationFrame(readPosition)}
-},{passive:true});
 language(lang);
-if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
-readPosition();
+guide=window.mountTour({d,$,$$,motion,player,activeAudio,tr,pad,menu,person,openDock,startIcon,stopIcon,playing,
+ current:()=>({member,selected,liveTab,liveIndex}),shows, showDate:(tab,i)=>{liveTab=tab;liveIndex=i;concerts()}});
 })();

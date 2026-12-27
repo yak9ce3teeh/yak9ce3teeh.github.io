@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Notes — Band Select</title>
+<meta name="description" content="MyGO!!!!!・Ave Mujica・一家Dumb Rock!・夢限大みゅーたいぷの非公式ファンサイト。">
+<link rel="stylesheet" href="marks.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:0 3.25vw;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh;color:#17171f;background:#f8f6f1;font:700 15px Barlow,sans-serif}
+a{color:inherit;text-decoration:none}
+header,footer,.label{display:flex;align-items:center;justify-content:space-between}
+header{padding:3vh 0 2.5vh}
+h1{font:700 clamp(34px,3.6vw,64px)/1 Notebook,cursive;margin:0;transform:rotate(-3deg)}
+header span,footer,.label{letter-spacing:.12em}
+footer{padding:2.25vh 0;font-size:14px}
+footer a:hover,header a:hover{text-decoration:underline;text-underline-offset:4px}
+main{display:flex;gap:clamp(6px,1vw,20px);min-height:500px}
+main a{display:flex;flex-direction:column;position:relative;isolation:isolate;flex:1;overflow:hidden;min-width:0;justify-content:space-between;background:var(--bg);color:var(--ink);border-radius:3px}
+main a:focus-visible{outline:3px solid;outline-offset:3px}
+.label{padding:20px;gap:8px;font-size:clamp(14px,1.35vw,25px);position:relative;z-index:2}
+.label:after{content:'';border-top:1px solid;flex:1;opacity:.55}
+main a:before{content:'';position:absolute;inset:0;background:var(--texture);z-index:-2}
+main a:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,var(--base) 81%);z-index:-1}
+.one{--base:#d4efff;--ink:#006394;--bg:linear-gradient(30deg,#5fb7ee,#e8faff);--texture:repeating-radial-gradient(circle at 50% 53%,transparent 0 8%,#fffa 8.1%,transparent 8.3%);--mark:url(mark1.svg)}
+.two{--base:#250d17;--ink:#f8d0ae;--bg:radial-gradient(ellipse at center,#c67a62,#70192e 42%,#250d17 81%);--texture:repeating-conic-gradient(from 9deg,#ffd88f40 0 .14deg,transparent .16deg 18deg);--mark:url(mark2.svg)}
+.three{--base:#ffdb21;--ink:#211505;--bg:repeating-conic-gradient(#ffeb56 0deg 10deg,#ffbb27 10deg 20deg);--texture:radial-gradient(#9b4a2066 1px,transparent 1.5px) 0 0/6px 6px;--mark:url(mark5.svg)}
+.four{--base:#fee2fb;--ink:#842dbe;--bg:linear-gradient(140deg,#e6c3ff,#8edfff 44%,#ffc2ef);--texture:linear-gradient(#fffa 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#fffa 1px,transparent 1px) 0 0/24px 24px;--mark:url(mark3.svg)}
+img{position:absolute;left:50%;top:-3%;height:139%;translate:-50% 0;z-index:-2;filter:drop-shadow(4px 3px #ffffff66)}
+.two img{left:56%;filter:drop-shadow(1px 1px 10px #31051d88)}
+.four img{left:46%}
+strong{display:block;position:relative;margin:0 auto 4.5vh;width:82%;height:19%;mask:var(--mark) center/contain no-repeat;background:var(--ink)}
+.four strong{background:linear-gradient(145deg,#473bcc,#ed227c 57%,#8137b4)}
+i{font-style:normal;order:2}
+@media(hover:hover){main a:is(:hover,:focus-visible){flex:1.48}}
+@media(prefers-reduced-motion:no-preference){main a{transition:flex .6s cubic-bezier(.16,.65,.15,1);animation:enter .7s backwards}main a:nth-child(2){animation-delay:.07s}main a:nth-child(3){animation-delay:.14s}main a:nth-child(4){animation-delay:.21s}@keyframes enter{from{opacity:0;transform:translateY(28px)}}}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ main{flex-direction:column;min-height:490px}
+ main a{justify-content:center;overflow:hidden}
+ header a,footer{font-size:12px;letter-spacing:.02em}
+ header span{display:none}
+ .label{position:absolute;padding:10px 13px;inset:0 0 auto;font-size:13px}
+ .label:after{display:none}
+ main a:after{background:linear-gradient(90deg,var(--base) 24%,transparent 68%)}
+ strong{margin:12px 0 0 5%;width:38%;height:58%}
+ img,.two img,.four img{height:292%;left:74%;top:-20%}
+ .three img,.four img{top:-13%}
+}
+</style>
+</head>
+<body>
+<header><h1>Our Notes</h1><span>BAND SELECT</span><a href="https://yak9ce3teeh.github.io/#music">YAK9CE3TEEH ↗</a></header>
+<main aria-label="Band Select">
+<a class="one" href="mygo.html" aria-label="MyGO!!!!!"><div class="label">01 <i>↗</i></div><img alt="" src="takamatsu-tomori.webp"><strong></strong></a>
+<a class="two" href="ave-mujica.html" aria-label="Ave Mujica"><div class="label">02 <i>↗</i></div><img alt="" src="misumi-uika.webp"><strong></strong></a>
+<a class="three" href="ikka.html" aria-label="一家Dumb Rock!"><div class="label">03 <i>↗</i></div><img alt="" src="suga-raika.webp"><strong></strong></a>
+<a class="four" href="yumemita.html" aria-label="夢限大みゅーたいぷ"><div class="label">04 <i>↗</i></div><img alt="" src="nakamachi-arale.webp"><strong></strong></a>
+</main>
+<footer><span>BanG Dream! &nbsp; / &nbsp; UNOFFICIAL FAN SITE</span><a href="https://millsage-website.onrender.com/">millsage ↗</a></footer>
+</body></html>
