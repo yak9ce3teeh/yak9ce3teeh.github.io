@@ -51,6 +51,100 @@ const castButtons=names5.map((name,i)=>{
 const clean=html('button','jr-clean','<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.5"><path d="M1.5 12Q12-3 22.5 12Q12 27 1.5 12Z"/><circle cx="12" cy="12" r="3.25"/><path class="jr-slash" d="M3 3L21 21"/></svg>');
 const glide=html('button','jr-glide','<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-4v12l-6-4z"/><path class="jr-off" d="M3 3l18 18"/></svg>');
 Q('tools').append(glide,clean);
+let walking=false,peopleOn=true,hiddenPins=false;
+const personKey='on-people-'+slug,keys=new Set();
+try{peopleOn=localStorage.getItem(personKey)!=='hide'}catch{}
+const bar=html('div','jr-explore-bar');
+const pict=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+const people=html('button','jr-people',icon(3)+'<span></span>'),roam=html('button','jr-roam',pict('<circle cx="12" cy="12" r="9.4"/><path d="M16.6 7.4 13.3 13.3 7.4 16.6 10.7 10.7Z" fill="currentColor"/>')+'<span></span>');
+const help=html('div','jr-controls'),hint=html('div','jr-walk-tip');
+const stick=html('div','jr-stick','<i></i>'),lift=html('div','jr-lift');
+const rise=html('button','jr-rise',pict('<path d="m5 14 7-7 7 7"/>')),sink=html('button','jr-sink',pict('<path d="m5 10 7 7 7-7"/>'));
+lift.append(rise,sink);bar.append(people,roam);help.append(stick,hint,lift);scope.append(bar,help);
+scope.style.setProperty('--empty','url('+slug+'-empty.webp?v=11)');
+function updateWalk(){
+ doc.classList.toggle('no-people',!peopleOn);
+ cast.inert=!peopleOn||walking;
+ people.setAttribute('aria-pressed',String(peopleOn));
+ ctl(people,peopleOn?T('隐藏人物','人物を隠す','隱藏人物'):T('显示人物','人物を表示','顯示人物'));
+ people.lastElementChild.textContent=T('人物','人物','人物');
+ roam.disabled=!engine;
+ roam.setAttribute('aria-pressed',String(walking));
+ ctl(roam,!engine?T('场景加载中','読み込み中','場景載入中'):walking?T('退出漫游','探索を終了','退出漫遊'):T('自由漫游','自由探索','自由漫遊'));
+ roam.lastElementChild.textContent=walking?T('退出漫游','探索終了','退出漫遊'):T('漫游','探索','漫遊');
+ ctl(rise,T('上升','上昇','上升'));ctl(sink,T('下降','下降','下降'));
+ const key=n=>'<kbd>'+n+'</kbd>';
+ hint.innerHTML='<span>'+key('WASD')+T('移动','移動','移動')+key('Q / E')+T('降 / 升','上下','降 / 升')+'</span><span>'+T('拖动环顾','ドラッグで見回す','拖動環顧')+'</span><span>'+key('Esc')+T('退出','終了','退出')+'</span>';
+}
+people.onclick=()=>{
+ peopleOn=!peopleOn;
+ try{localStorage.setItem(personKey,peopleOn?'show':'hide')}catch{}
+ engine?.people(peopleOn);updateWalk()
+};
+const stickAxes={x:0,y:0,z:0},contacts=new Map();
+const axes={KeyW:[0,1,0],KeyS:[0,-1,0],KeyA:[-1,0,0],KeyD:[1,0,0],KeyQ:[0,0,-1],KeyE:[0,0,1],ArrowUp:[0,1,0],ArrowDown:[0,-1,0],ArrowLeft:[-1,0,0],ArrowRight:[1,0,0],ShiftLeft:[0,0,0],ShiftRight:[0,0,0]};
+function drive(){
+ if(!walking)return;
+ let {x,y,z}=stickAxes;
+ keys.forEach(code=>{const v=axes[code];x+=v[0];z+=v[1];y+=v[2]});
+ engine.drive(x,z,y,keys.has('ShiftLeft')||keys.has('ShiftRight'))
+}
+function releaseAll(){
+ contacts.clear();keys.clear();stickAxes.x=stickAxes.y=stickAxes.z=0;
+ stick.firstChild.style.transform='';rise.classList.remove('held');sink.classList.remove('held');drive()
+}
+function moveStick(e){
+ if(contacts.get(stick)!==e.pointerId)return;
+ const rect=stick.getBoundingClientRect(),x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;
+ const len=rect.width*.315,scale=Math.max(len,Math.hypot(x,y));
+ stickAxes.x=x/scale;stickAxes.z=-y/scale;
+ stick.firstChild.style.transform='translate('+stickAxes.x*len+'px,'+(-stickAxes.z*len)+'px)';
+ drive()
+}
+function height(){
+ for(const el of [rise,sink])el.classList.toggle('held',contacts.has(el));
+ stickAxes.y=Number(contacts.has(rise))-Number(contacts.has(sink));drive()
+}
+for(const el of [stick,rise,sink]){
+ el.oncontextmenu=e=>e.preventDefault();
+ el.onpointerdown=e=>{
+  if(!walking||e.button||contacts.has(el))return;
+  e.preventDefault();el.setPointerCapture(e.pointerId);contacts.set(el,e.pointerId);
+  if(el===stick)moveStick(e);else height()
+ };
+ el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{
+  if(contacts.get(el)!==e.pointerId)return;
+  contacts.delete(el);
+  if(el===stick){stick.firstChild.style.transform='';stickAxes.x=stickAxes.z=0;drive()}else height()
+ };
+ if(el!==stick)el.onclick=e=>{
+  if(!e.detail&&walking){const code=el===rise?'KeyE':'KeyQ';keys.add(code);drive();setTimeout(()=>{keys.delete(code);drive()},140)}
+ }
+}
+stick.onpointermove=moveStick;
+window.addEventListener('blur',releaseAll);
+document.addEventListener('visibilitychange',releaseAll);
+window.addEventListener('keyup',e=>{if(keys.delete(e.code))drive()},true);
+function toggleWalk(flag){
+ if(!engine||flag===walking)return;
+ releaseAll();
+ if(flag)hiddenPins=doc.classList.contains('view-only');
+ walking=engine.explore(flag);
+ if(walking!==flag)return;
+ doc.classList.toggle('roaming',walking);
+ doc.classList.toggle('wide-view',walking||hidden);
+ main.inert=walking||hidden||!at;
+ updateWalk();unmask(walking?false:hiddenPins);engine.resize()
+}
+roam.onclick=()=>toggleWalk(!walking);
+function walkKey(e){
+ if(e.key!=='Home'&&e.key!=='Escape'&&!(e.code in axes))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.key==='Escape')toggleWalk(false);
+ else if(e.key==='Home'){releaseAll();engine.reset()}
+ else if(!e.repeat){keys.add(e.code);drive()}
+}
+updateWalk();
 function cameraButton(){
  glide.setAttribute('aria-pressed',String(!reduce.matches));
  ctl(glide,reduce.matches?T('开启镜头移动','カメラ移動をオン','開啟運鏡'):T('关闭镜头移动','カメラ移動をオフ','關閉運鏡'));
@@ -82,9 +176,10 @@ function setCostume(daily){
  if(dressing)dressing.textContent='↻  '+(daywear?T('查看舞台装','衣装を見る','查看舞台裝'):T('查看日常装','私服を見る','查看日常裝'));
 }
 function unmask(mute){
+ if(walking)releaseAll();
  doc.classList.toggle('view-only',!!mute);
  clean.setAttribute('aria-pressed',String(!!mute));
- ctl(clean,mute?T('显示标记','案内を表示','顯示標記'):T('隐藏标记','案内を隠す','隱藏標記'));
+ ctl(clean,walking?(mute?T('显示漫游控制','操作を表示','顯示漫遊控制'):T('隐藏漫游控制','操作を隠す','隱藏漫遊控制')):mute?T('显示标记','案内を表示','顯示標記'):T('隐藏标记','案内を隠す','隱藏標記'));
 }
 clean.onclick=()=>unmask(!doc.classList.contains('view-only'));
 const routeNames={'mygo':'01 / NOTEBOOK','ave-mujica':'02 / THEATRUM','ikka':'05 / PEACE MICA','yumemita':'03 / VR FLOOR','millsage':'04 / GARAGE'};
@@ -103,7 +198,7 @@ function personFocus(i){
  castButtons.forEach((a,j)=>{a.setAttribute('aria-pressed',String(i===j));a.tabIndex=at===3||(!at&&!corner)?0:-1});
 }
 function choosePerson(i){
- if(at!==3||hidden)to('members');
+ if(at!==3||hidden||walking)to('members');
  memberTabs[i]?.click();personFocus(i);
  if(!M)main.scrollTop=0;
 }
@@ -151,6 +246,7 @@ const groupCaption=()=>{
  $('strong',heading).textContent=titles[at]+'  '+T(...names[at]);
 };
 function translate(){
+ updateWalk();
  cameraButton();
  const labels=names.map(v=>T(...v));
  buttons.forEach((b,i)=>{b.lastElementChild.textContent=labels[i];ctl(b,titles[i]+' · '+labels[i])});
@@ -189,6 +285,7 @@ function project(pointList,actors,azimuth=0,spot=null){
   return (Math.abs(x-faceX)<dx+.09*height&&y>faceY-dy-4&&y<faceY+.31*height+dy)||
    (Math.abs(x-cx)<dx+.11*height&&y>faceY+.18*height-dy&&y<fy+dy);
  });
+ const reserved=[bar,Q('tools')].map(el=>[el.offsetLeft-9,el.offsetTop+el.offsetHeight+24]);
  const leaders=[],boxes=[],mobile=w<690,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),minSpace=mobile?51:61;
  markers.forEach((b,i)=>{
   const [px,py]=pointList[i],bw=Math.max(mobile?67:83,b.offsetWidth||88),x=clamp(px,bw/2+12,w-bw/2-12);
@@ -197,7 +294,7 @@ function project(pointList,actors,azimuth=0,spot=null){
   let best=null;
   for(let dy=0;dy<h;dy+=minSpace*.5)for(let sign of [-1,1])for(let dx of [0,-1,1,-2,2]){
    const cx=clamp(x+dx*rad,bw/2+9,w-bw/2-9),cy=clamp(py+dy*sign,a,high);
-   const cost=(Math.hypot(cx-px,cy-py)<(mobile?32:39)?95:0)+Math.hypot(cx-px,cy-py)+(cy>py?7:0)+boxes.filter(p=>Math.abs(cx-p.x)<bw+12&&Math.abs(cy-p.y)<minSpace*.85).length*2200+(inCast(cx,cy,bw*.53,18)?1480:0)+(slug==='mygo'&&cy<76&&cx<175?1020:0)+((cx+bw/2>w-145&&cy<80)?950:0)+((cx-bw/2<w*.44&&cy>h-100)?330:0);
+   const cost=(Math.hypot(cx-px,cy-py)<(mobile?32:39)?95:0)+Math.hypot(cx-px,cy-py)+(cy>py?7:0)+boxes.filter(p=>Math.abs(cx-p.x)<bw+12&&Math.abs(cy-p.y)<minSpace*.85).length*2200+(inCast(cx,cy,bw*.53,18)?1480:0)+(slug==='mygo'&&cy<76&&cx<175?1020:0)+(reserved.some(([l,bottom])=>cx+bw/2>l&&cy<bottom)?7500:0)+((cx-bw/2<w*.44&&cy>h-100)?330:0);
    if(!best||cost<best.cost)best={x:cx,y:cy,cost};
   }
   boxes.push(best);b.style.left=best.x+'px';b.style.top=best.y+'px';
@@ -314,6 +411,7 @@ function expand(exp){
 function to(id,push=true,auto=false,snap=false){
  id=String(id||'').replace(/^#/,'');
  const n=sectionOf(id);if(n<0)return;
+ if(walking)toggleWalk(false);
  let el=get(id);
  const prior=at,priorEl=current,prevHidden=hidden,oldCorner=corner;
  corner=conf.room&&roomKeys.includes(id)?roomKeys.indexOf(id)+7:0;
@@ -394,6 +492,7 @@ window.addEventListener('popstate',e=>{e.stopImmediatePropagation();to(location.
 window.addEventListener('hashchange',()=>{if(location.hash!==('#'+keyPage))to(location.hash,false)});
 window.addEventListener('keydown',e=>{
  if(e.target.closest('dialog,input,textarea,select,[role="tablist"],.readbar,#player-dock,#dock,main button')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(walking)return walkKey(e);
  if(e.key==='Escape'&&doc.classList.contains('view-only')){unmask(false);return}
  if(e.key==='Escape'&&(corner||at)&&!$('dialog[open]')&&!$('#dock:not([hidden]),#player-dock:not([hidden])')){e.preventDefault();to('cover');return}
  const step=(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0);
@@ -409,11 +508,11 @@ to(sectionOf(location.hash.slice(1))<0?'cover':location.hash.slice(1),false,fals
 stage.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'||e.buttons||!engine||reduce.matches||!lens.classList.contains('is-real'))return;
  const box=scope.getBoundingClientRect();
- if(e.target.closest('.jr-tools,.jr-dressing,.jr-labels,.jr-open'))return;
+ if(e.target.closest('.jr-explore-bar,.jr-tools,.jr-dressing,.jr-labels,.jr-open'))return;
  engine.track(Math.max(-1,Math.min(1,2*(e.clientX-box.left)/box.width-1)),Math.max(-1,Math.min(1,2*(e.clientY-box.top)/box.height-1)));
 },{passive:true});
 stage.addEventListener('pointerleave',()=>engine?.track(0,0));
-import('./lens.js?v=10').then(lib=>{
+import('./lens.js?v=11').then(lib=>{
  const fields=lib.acquire(conf);fields.catch(()=>{});
  lib.inspect(conf,lens,scope,print,i=>{
   if(i===25){to('story');return}
@@ -422,6 +521,6 @@ import('./lens.js?v=10').then(lib=>{
  },i=>i===25?T('经纪人 · 乐队故事','マネージャー · 物語','經紀人 · 樂團故事'):i>=20?names5[i-20]:i>=7?T(...roomWords[i-7]):T(...views[i].title)+'  ·  '+T(...names[i])+'  ↗',()=>engine,()=>corner);
  return lib.build(lens,scope,conf,project,reduce,false,fields)
 }).then(instance=>{
- engine=instance;if(daywear)engine.wardrobe(true);engine.select(profile);engine.change(corner||at,!pendingTravel,!hidden);pendingTravel=false;groupCaption();
+ engine=instance;engine.people(peopleOn);updateWalk();if(daywear)engine.wardrobe(true);engine.select(profile);engine.change(corner||at,!pendingTravel,!hidden);pendingTravel=false;groupCaption();
 }).catch(err=>{console.warn('3D',err);lens.classList.add('posters');postPositions();groupCaption()});
 })();
