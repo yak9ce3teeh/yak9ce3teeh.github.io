@@ -41,6 +41,21 @@ window.mountTour = ({d,$,$$,motion,player,activeAudio,tr,pad,menu,person,openDoc
  }
  function inView(){
   pending=false;
+  if(window.onSet){
+   if(!window.Route)return;
+   section=Route.section();body.dataset.place=section;
+   const panel=Route.current();
+   if(section==='story')focusStory(Math.max(0,stories.indexOf(panel)));
+   if(!panel||tour||!follow||navBusy||panel===currentScene)return;
+   currentScene=panel;clearTimeout(followTimer);
+   if(!panel.dataset.cue)return;
+   const index=+panel.dataset.cue;
+   followTimer=setTimeout(()=>{
+    if(!follow||tour||currentScene!==panel||section==='cover')return;
+    const running=!activeAudio().paused;
+    if(current().selected!==index&&(!running||player.hasSource(index)))player.select(index,running);
+   },360);return;
+  }
   const y=innerHeight*.46,progress=clamp(scrollY/Math.max(1,root.scrollHeight-innerHeight));
   $('#progress').style.transform='scaleX('+progress+')';
   rail.style.setProperty('--pct',progress.toFixed(4));
@@ -159,6 +174,7 @@ window.mountTour = ({d,$,$$,motion,player,activeAudio,tr,pad,menu,person,openDoc
   range.value=Math.round(total*1000);
   const cue=$('#ticks').children[tour.index];cue.style.setProperty('--portion',local);
   if(instant)Array.from($('#ticks').children).forEach((t,i)=>{if(i!==tour.index)t.style.setProperty('--portion',i<tour.index?1:0)});
+  if(window.onSet){window.Route?.read(p.el,local);return}
   const [start,dist]=placement(p);
   let goal=start+dist*smooth(clamp((local-.04)/.85));
   const next=tour.parts[tour.index+1];
@@ -332,6 +348,7 @@ window.mountTour = ({d,$,$$,motion,player,activeAudio,tr,pad,menu,person,openDoc
  }
  const wipe=$('#wipe');
  function navigate(id,push){
+  if(window.onSet){window.Route?.to(id,push);return}
   const target=document.getElementById(id||'top');if(!target)return;
   const seq=++transition;
   navBusy=true;clearTimeout(followTimer);exit(true);
@@ -358,6 +375,6 @@ window.mountTour = ({d,$,$$,motion,player,activeAudio,tr,pad,menu,person,openDoc
  });
  window.addEventListener('popstate',()=>navigate(location.hash.slice(1),false));
  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
- reveal();inView();updateUi();
+ if(window.onSet)document.addEventListener("route:focus",inView);else reveal();inView();updateUi();
  return {manual,exit,sourceChanged,translate:()=>{if(tour)mark();updateUi();refresh()}};
 };

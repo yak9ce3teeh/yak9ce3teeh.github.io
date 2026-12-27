@@ -320,7 +320,7 @@ function trackList(){
   const i=Number(b.dataset.t);
   if(selected===i)player.toggle();else {
    player.select(i);
-   if(matchMedia('(max-width:880px)').matches&&compact.hidden)$('.deck').scrollIntoView({block:'start'});
+   if(matchMedia('(max-width:880px)').matches&&compact.hidden)$(window.onSet?'.music-grid':'.deck').scrollIntoView({block:'start'});
   }
  });
 }
