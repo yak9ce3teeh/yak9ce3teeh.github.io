@@ -70,16 +70,16 @@ if(dressing){
 function setCostume(daily){
  const changed=daywear!==!!daily;
  daywear=!!daily;
- if(changed)engine?.wardrobe(daywear);
+ 
  if(!at||at===3)castButtons.forEach((btn,i)=>{
   const sheet=daywear?outfits[i].daily:outfits[i],im=btn.children[1];
-  if(sheet.src!==im.getAttribute('src'))im.src=sheet.src;
+  
   const [x,y,r,b]=sheet.rect,[w,h]=sheet.size,origin=sheet.head*.62+sheet.foot*.38;
   im.style.height=(h/(b-y)*100)+'%';im.style.bottom=(-(h-b)/(b-y)*100)+'%';im.style.translate=(-origin/w*100)+'% 0';
   btn.children[0].style.setProperty('--step',(sheet.foot-origin)/(b-y));
   btn.style.zIndex=String(Math.round(120+outfits[i].pose[2]*80));
  });
- if(dressing)dressing.textContent='↻  '+(daywear?T('全员舞台装','全員をステージ衣装に','全員舞台裝'):T('全员日常装','全員を私服に','全員日常裝'));
+ if(dressing)dressing.textContent='↻  '+(daywear?T('查看舞台装','衣装を見る','查看舞台裝'):T('查看日常装','私服を見る','查看日常裝'));
 }
 function unmask(mute){
  doc.classList.toggle('view-only',!!mute);
@@ -215,7 +215,7 @@ function project(pointList,actors,azimuth=0,spot=null){
   b.querySelector('i').hidden=!draw;b.style.setProperty('--distance',dist+'px');
  }
 }
-let relief2d=null,flatX=0,flatY=0;
+let flatX=0,flatY=0;
 function movePhoto(x,y,dx,dy,turn,pitch){
  dxPrint=x+dx;dyPrint=y+dy;
  flatX=Math.min(.29,Math.max(-.29,turn-dx/Math.max(280,scope.clientWidth)*1.82));
@@ -241,7 +241,7 @@ function postPositions(){
    const offX=height?flatX*(depth+.14)*850*k*-.81:0;
    return [(x-.5)*1376*k+w/2+dxPrint+offX,(y-.5)*850*k*stretch+h/2+dyPrint-flatY*depth*520*k,1,height*850*k*stretch];
   }),at===3,0,feet);
-  relief2d?.(flatX,flatY);
+  
   if(!at)scope.style.setProperty('--pan',(-.13*dxPrint-flatX*w*.146)+'px');
  }
 }
@@ -276,7 +276,7 @@ lens.addEventListener('pointermove',e=>{
  movePhoto(gesture[2],gesture[3],e.clientX-gesture[0],e.clientY-gesture[1],gesture[4],gesture[5]);
 });
 lens.addEventListener('lostpointercapture',()=>gesture=null);
-print.style.backgroundImage='url('+slug+'-frames.webp?v=8)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
+print.style.backgroundImage='url('+slug+'-frames.webp?v=9)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
 new ResizeObserver(postPositions).observe(scope);
 Q('tools').onclick=e=>{
  const f=e.target.dataset.z;if(!f)return;
@@ -413,19 +413,15 @@ stage.addEventListener('pointermove',e=>{
  engine.track(Math.max(-1,Math.min(1,2*(e.clientX-box.left)/box.width-1)),Math.max(-1,Math.min(1,2*(e.clientY-box.top)/box.height-1)));
 },{passive:true});
 stage.addEventListener('pointerleave',()=>engine?.track(0,0));
-import('./lens.js?v=8').then(lib=>{
- const fields=lib.relief(slug).catch(()=>null);
+import('./lens.js?v=9').then(lib=>{
+ const fields=lib.acquire(slug);fields.catch(()=>{});
  lib.inspect(conf,lens,scope,print,i=>{
+  if(i===25){to('story');return}
   if(i>=20){choosePerson(i-20);return}
   if(i>=7)to(i===8?'cover':roomKeys[i-7]);else to(ids[i])
- },i=>i>=20?names5[i-20]:i>=7?T(...roomWords[i-7]):T(...views[i].title)+'  ·  '+T(...names[i])+'  ↗',()=>engine,()=>corner);
- function backup(){
-  fields.then(data=>{if(data&&!relief2d){relief2d=lib.software(scope,conf,data,()=>at);postPositions()}});
- }
- lens.addEventListener('webglcontextlost',backup,true);
- 
- return lib.build(lens,scope,conf,project,reduce,false,fields).catch(e=>{backup();throw e})
+ },i=>i===25?T('经纪人 · 乐队故事','マネージャー · 物語','經紀人 · 樂團故事'):i>=20?names5[i-20]:i>=7?T(...roomWords[i-7]):T(...views[i].title)+'  ·  '+T(...names[i])+'  ↗',()=>engine,()=>corner);
+ return lib.build(lens,scope,conf,project,reduce,false,fields)
 }).then(instance=>{
- engine=instance;engine.wardrobe(daywear);engine.select(profile);engine.change(corner||at,!pendingTravel,!hidden);pendingTravel=false;groupCaption();
+ engine=instance;engine.select(profile);engine.change(corner||at,!pendingTravel,!hidden);pendingTravel=false;groupCaption();
 }).catch(err=>{console.warn('3D',err);lens.classList.add('posters');postPositions();groupCaption()});
 })();

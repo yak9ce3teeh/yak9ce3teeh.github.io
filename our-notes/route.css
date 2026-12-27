@@ -609,3 +609,7 @@ html#atlas,#atlas body,#atlas body #top{margin:0!important;padding:0!important;w
 #atlas #journey .jr-lens:not(.is-real):not(.posters)~.jr-window .jr-cast{visibility:hidden}
 #atlas #journey .jr-lens.is-real:not(.has-ink):not(.no-actors)~.jr-window .jr-cast{visibility:hidden}
 @media (max-width:355px){#atlas #journey .jr-tools button{width:28px;height:30px}#atlas #journey .jr-room-toggle{padding:5px 6px;gap:3px}}
+
+#atlas #journey .jr-cast .jr-actor img,#atlas #journey .jr-cast .jr-actor .jr-foot{display:none!important}
+#atlas #journey .jr-cast .jr-actor span{opacity:0}
+#atlas #journey .jr-cast .jr-actor:focus-visible span{opacity:1}
