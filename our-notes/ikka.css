@@ -1,0 +1,275 @@
+/* The dorm's weekly gig sheet. Each character gets one panel, both vocalists share the centre. */
+:root.ikka{--ink:#181613;--paper:#fffaf0;--accent:#9f280d;--sun:#ffdc20;--acid:#d7ff38;--strike:3px solid var(--ink)}
+.ikka header{background:var(--ink);color:var(--paper);border:none;backdrop-filter:none}
+.ikka #progress{bottom:0;background:var(--sun)}
+.ikka .bar{padding-inline:3.5vw;gap:12px}
+.ikka .bar .brand{color:var(--sun);font-size:clamp(18px,1.95vw,30px)}
+.ikka .brand .nest-brand{width:1.36em;rotate:-8deg}
+.ikka .bar .tools{gap:1.35vw}
+.ikka .tools option{color:var(--ink)}
+.ikka .bar .open-player{box-shadow:none;border:2px solid var(--sun);color:var(--sun);transform:skew(-7deg)}
+.ikka .bar .open-player:is(:hover,[aria-expanded=true]),.ikka .playing .open-player{color:var(--ink);background:var(--sun)}
+.ikka header :focus-visible{outline-color:var(--sun)}
+.ikka #nav{gap:0}
+.ikka #nav a{display:flex;justify-content:center;align-items:center;gap:.3em;padding:0 clamp(8px,1.08vw,27px);line-height:2.1;font-size:clamp(16px,1.42vw,24px);isolation:isolate}
+.ikka #nav a:before{content:'';position:absolute;inset:0;transform:skew(-12deg);background:var(--sun);scale:1 0;transform-origin:bottom;z-index:-1}
+.ikka #nav a::after{display:none}
+.ikka #nav a:is(:hover,.active,:focus-visible){color:var(--ink)}
+.ikka #nav a:is(:hover,.active,:focus-visible):before{scale:1}
+.ikka #nav a svg{width:1.12em;color:var(--sun)}
+.ikka #nav a:is(:hover,.active,:focus-visible) svg{color:var(--ink)}
+.ikka #cover.gig{
+ --spread:clamp(310px,min(34vw,58svh),820px);
+ --emblem:clamp(290px,min(32vw,50svh),545px);
+ display:block;text-align:center;height:auto;overflow:hidden;padding:0 0 86px;
+ background:radial-gradient(#cf5f1f55 1px,transparent 1.5px) 0 0/8px 8px,
+ repeating-conic-gradient(from 5deg at 50% 64%,#ffca1b 0 7deg,#ffdc22 7deg 17deg);
+}
+.ikka #cover.gig .scene{position:relative;inset:auto;height:var(--spread);z-index:0;overflow:hidden;background:var(--ink);border-bottom:7px solid var(--ink);mask-image:none;pointer-events:auto;touch-action:pan-y pinch-zoom}
+.ikka #cover.gig :is(.wash,.ornament,.stage-far){display:none}
+.ikka #cover.gig .ensemble{
+ position:absolute;left:0;right:auto;top:0;translate:0 0;width:100%;max-width:none;height:100%;
+ display:flex;align-items:stretch;gap:clamp(5px,.55vw,13px);background:var(--ink);mask-image:none;aspect-ratio:auto;
+}
+.ikka #cover.gig .ensemble:has(.room){left:-4%;width:108%;transform:skew(-8deg)}
+.ikka #cover.gig .ensemble.leaving{pointer-events:none}
+.ikka #cover.gig .ensemble.leaving>*{pointer-events:none;animation:none}
+@media(min-width:681px){.ikka #cover.gig .ensemble.leaving:has(.room){left:-4%!important;width:108%!important;transform:skew(-8deg)!important}}
+.ikka #cover.gig .ensemble.daily .room{background:radial-gradient(var(--swatch) 1.6px,transparent 1.75px) 0 0/10px 10px,linear-gradient(140deg,white,color-mix(in srgb,var(--swatch) 73%,white))}
+.ikka #cover.gig .ensemble.daily .room::before{mask-image:none;background:repeating-linear-gradient(45deg,#fff3 0 9px,transparent 9px 26px)}
+.ikka #cover.gig .ensemble.daily .name-strip{background:var(--paper);border:2px solid var(--ink);color:var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:950;line-height:1.32;letter-spacing:.03em}
+.ikka #cover.gig .ensemble.daily .name-strip b{font:900 .95em var(--body)}
+.ikka #cover.gig .ensemble.daily .name-strip svg{color:var(--ink)}
+.ikka #cover.gig .ensemble.daily .room:is(:hover,:focus-visible) .name-strip{background:var(--acid)}
+
+.ikka #cover.gig .room{
+ flex:1;position:relative;overflow:hidden;pointer-events:auto;isolation:isolate;outline-offset:-7px;
+ background-color:var(--swatch);background-image:radial-gradient(#30140066 1px,transparent 1.3px),linear-gradient(130deg,#fff6,transparent 52%);
+ background-size:6px 6px,100% 100%;
+}
+.ikka .room:is(:nth-child(2),:nth-child(3)){flex-grow:1.18}
+.ikka .room::before{content:'';position:absolute;inset:-20%;background:repeating-conic-gradient(at 50% 70%,transparent 0 10deg,#fff4 10deg 13deg);mask-image:linear-gradient(130deg,#fff,transparent 81%)}
+.ikka .ink-art{position:absolute;inset:0;transform:skew(8deg);pointer-events:none}
+.ikka #cover.gig .person{
+ top:var(--top,-13%);left:var(--left,50%);z-index:auto;translate:0 0;width:auto;max-width:none;height:var(--height,251%);transform:translateX(-50%);
+ filter:drop-shadow(5px 0 var(--paper)) drop-shadow(-4px 2px var(--paper)) drop-shadow(8px 6px var(--ink))
+}
+.ikka .room-2{--left:59%;--height:238%;--top:-11%}
+.ikka .room-0{--height:262%;--top:-13%}
+.ikka .room-1{--height:262%;--top:-13%}
+.ikka .room-3{--height:244%;--top:-23%}
+.ikka .room-4{--height:248%;--left:44%}
+.ikka .person[src$="chieri_2.webp"]{--top:-24%}
+.ikka .person[src$="yomogi_2.webp"]{--top:-9%}
+.ikka .person[src$="miku_2.webp"]{--top:-14%}
+.ikka .person[src$="shizuku_2.webp"]{--top:-14%}
+.ikka .name-strip{
+ position:absolute;display:flex;align-items:center;gap:.35em;left:50%;bottom:12%;width:max-content;white-space:nowrap;translate:-50% 0;
+ transform:skew(8deg) rotate(-5deg);font:400 clamp(14px,1.45vw,29px)/1.25 var(--display);
+ background:var(--ink);color:white;padding:.35em .72em;text-transform:uppercase;
+ box-shadow:3px 3px 0 var(--paper)
+}
+.ikka .name-strip b{font-weight:400}
+.ikka .name-strip i{font:700 .9em/1 var(--body)}
+.ikka .name-strip svg{color:var(--swatch);width:1.38em}
+.ikka .room-2 .name-strip{left:58%}
+.ikka .room-4 .name-strip{left:42%}
+.ikka .room-1 .name-strip,.ikka .room-0 .name-strip{bottom:25%}
+.ikka .room-3 .name-strip{bottom:18%}
+.ikka #cover.gig .room:is(:hover,:focus-visible) .name-strip{color:var(--ink);background:white;box-shadow:3px 3px 0 var(--ink)}
+.ikka #cover.gig .room:is(:hover,:focus-visible) .name-strip svg{color:var(--ink)}
+.ikka #cover.gig .room:focus-visible{outline:4px solid white}
+.ikka #cover.gig .feature-art{height:100%;object-fit:cover;width:60%;object-position:center 37%;clip-path:polygon(0 0,100% 0,91% 100%,0 100%)}
+.ikka .gig-poster{width:39%;align-self:center;display:grid;justify-items:center;color:white;line-height:1.2;transform:rotate(-5deg);pointer-events:auto;padding-bottom:4%}
+.ikka .gig-poster b{color:var(--sun);font:400 min(6vw,10svh)/1.2 var(--display);text-shadow:4px 4px 0 #ed421d}
+.ikka .gig-poster strong{font:700 min(2.35vw,4svh)/1.15 var(--micro);margin-block:1.5vw}
+.ikka .gig-poster span{background:var(--acid);color:var(--ink);font:700 16px var(--micro);padding:.35em 1.3em}
+.ikka #cover.gig .cover-copy{display:flex;flex-direction:column;align-items:center;position:relative;margin:0;width:auto;padding:0;gap:0;pointer-events:none}
+.ikka #cover.gig .cover-copy :is(button,a){pointer-events:auto}
+.ikka #cover.gig .cover-copy h1{
+ z-index:2;width:var(--emblem);margin:calc(var(--emblem)*-.17) auto 0;order:0;transform:rotate(-6deg);
+ filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(4px 4px 0 var(--ink));
+}
+.ikka #cover.gig .cover-copy h1::before{
+ content:"";position:absolute;inset:3% -2% 5%;z-index:-1;
+ background:linear-gradient(175deg,#ffffa9 0%,#ffdc22 50%,#ff9821 93%);
+ clip-path:polygon(0 19%,24% 20%,29% 5%,37% 11%,49% 1%,72% 9%,81% 4%,84% 17%,100% 14%,94% 47%,99% 58%,89% 72%,80% 72%,73% 95%,62% 83%,35% 78%,29% 96%,16% 91%,13% 59%,6% 54%)
+}
+.ikka #cover.gig .cover-copy h1 span{background:#181613}
+.ikka #cover.gig .cover-copy p{order:2;font:italic 950 clamp(16px,1.35vw,22px)/1.45 var(--body);letter-spacing:.05em;color:var(--ink);max-width:none;text-shadow:none;margin-top:clamp(14px,1.3vw,24px)}
+.ikka #cover.gig .actions{order:3;justify-content:center;flex-wrap:wrap;width:100%;margin:19px 0 0;gap:14px;pointer-events:auto}
+.ikka #cover.gig .actions>*{display:inline-flex;justify-content:center;align-items:center;gap:.6em;white-space:nowrap;background:var(--ink);color:var(--paper);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);height:46px;padding:0 19px;margin:0;transform:skew(-7deg);font-size:14px;font-weight:800}
+.ikka #cover.gig .actions .cta{background:var(--acid);color:var(--ink)}
+.ikka #cover.gig .hero-film{background:var(--paper);color:var(--ink)}
+.ikka #cover.gig .hero-film:after{display:none}
+.ikka #cover.gig .actions>*:is(:hover,:focus-visible){box-shadow:1px 1px 0 var(--ink);translate:2px 2px;text-decoration:none}
+.ikka #cover.gig .cover-copy>small{position:absolute;top:40px;left:4vw;max-width:27vw;white-space:nowrap;letter-spacing:.05em;padding:6px 14px;rotate:-2deg;font-size:clamp(12px,.96vw,15px)}
+.ikka .nest-banner {position:absolute;top:25px;right:5%;display:grid;justify-items:center;rotate:6deg}
+.ikka .nest-banner span:first-child{font:400 clamp(17px,1.9vw,36px)/1.3 var(--display);color:var(--ink)}
+.ikka .nest-banner em{color:#b5220b}
+.ikka .nest-banner span+span{font:800 clamp(12px,.88vw,18px)/1.25 var(--body);letter-spacing:.32em}
+.ikka #cover.gig .stage-near{inset:var(--spread) 0 0;height:auto;z-index:1}
+.ikka #cover.gig .stage-near .stage-riff{inset:auto 11vw 91px auto;width:10vw}
+.ikka #cover.gig .stage-burst{inset:auto auto 78px 7vw;width:12vw}
+.ikka #cover.gig .stage-chip{display:none}
+.ikka #cover.gig .folio{position:absolute;bottom:28px;left:50%;right:auto;translate:-50% 0;box-shadow:none;border:0;border-top:2px solid var(--ink);background:none;white-space:nowrap;padding:0 10px;max-width:95%}
+.ikka #cover.gig .scroll-down{left:4%;bottom:42px;font-size:15px;letter-spacing:.075em}
+.ikka #cover.gig #hold{height:39px}
+.ikka #cover.gig #caption{white-space:nowrap;min-width:0}
+.ikka #cover.gig #caption a{display:block;text-overflow:ellipsis;overflow:hidden}
+.ikka #cover.gig::after{height:18px;background-size:18px 18px}
+.ikka .section-title .rule{height:10px;background:repeating-linear-gradient(-55deg,var(--ink) 0 5px,transparent 5px 12px);border:none}
+.ikka .section-title small{display:inline-block;rotate:-3deg;color:var(--ink);padding:3px 10px;border:2px solid;background:var(--sun);font-weight:850}
+.ikka .section-title h2{line-height:1.12;margin-top:.16em;text-shadow:2px 2px 0 var(--paper),5px 5px 0 #fd8c2f}
+.ikka #news #bulletins{border:var(--strike);box-shadow:6px 7px var(--ink);background:var(--paper)}
+.ikka #news .bulletin{border-top:2px dashed var(--ink);padding-inline:3%}
+.ikka #news .bulletin:first-child{border-top:0}
+.ikka #news .bulletin[open]{background:#fff4b8}
+.ikka #news .bulletin:last-child{border-bottom:0}
+.ikka #news .bulletin time{font:700 16px var(--micro);letter-spacing:.06em}
+.ikka #news .bulletin summary:after{font-weight:900;color:var(--ink)}
+.ikka #story .story-lead{position:relative;column-gap:4vw;row-gap:14px}
+.ikka #story .story-lead h3{grid-row:1/3;padding:0 0 2% 4%;font:400 clamp(33px,4.35vw,74px)/1.45 var(--display),var(--body);rotate:-5deg;text-shadow:3px 3px 0 white}
+.ikka .house-stamp,.ikka .house-route,.ikka #story article small{display:inline-flex;align-items:center;gap:.45em;color:var(--paper);background:var(--ink);padding:4px 12px;white-space:nowrap;line-height:1.25;text-shadow:none}
+.ikka .house-stamp{display:flex;width:max-content;font:700 clamp(16px,1.42vw,22px)/1.22 var(--micro);letter-spacing:.11em}
+.ikka .house-route{background:var(--acid);color:var(--ink);font-size:14px;font-weight:750;justify-self:start;border:2px solid;padding:9px 14px;box-shadow:3px 3px 0 var(--ink)}
+.ikka #story .sticky{position:sticky;align-self:start}
+.ikka #story .still{transform:rotate(-2deg);box-shadow:7px 7px var(--ink)}
+.ikka #story .still-ticks{gap:8px}
+.ikka #story .still-ticks a::before{height:6px;transform:skew(-15deg);background:var(--paper);border:1px solid var(--ink)}
+.ikka #story .still-ticks a[aria-current=true]::before{background:var(--ink)}
+.ikka #story .chapters article{margin:0 0 28px;position:relative;min-height:33vh;min-height:min(38svh,430px);padding:clamp(20px,2vw,38px);background:var(--paper);border:var(--strike);box-shadow:6px 6px var(--ink)}
+.ikka #story .chapters article h3{font-weight:950;letter-spacing:0;line-height:1.22}
+.ikka #story .chapters article.in-focus h3{color:var(--ink);text-shadow:2px 2px 0 #ffca1b}
+.ikka #story .chapters article small{align-self:flex-start;letter-spacing:.04em;font-size:15px;transform:rotate(-2deg)}
+.ikka #story .chapters article.in-focus small{background:var(--acid);color:var(--ink);outline:2px solid var(--ink)}
+.ikka #story .chapters p{line-height:1.9}
+.ikka #story .chapters article:last-child{margin-bottom:10px}
+.ikka #members #portraits button[aria-pressed=true] .portrait{box-shadow:6px 6px var(--color);transform:rotate(0)}
+.ikka .nest-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;margin-block:12px 24px;border:2px solid var(--ink);padding:8px 12px;box-shadow:4px 4px var(--ink);font:700 14px/1.4 var(--body);text-align:left;background:var(--paper)}
+.ikka .nest-note svg{width:32px;padding:3px;background:var(--swatch);border:1px solid var(--ink);color:var(--ink)}
+.ikka .nest-note b{font-weight:900;letter-spacing:.03em}
+.ikka .nest-note:is(:hover,:focus-visible){background:var(--acid)}
+.ikka .nest-note::before{position:absolute;content:'';width:12px;height:12px;top:-9px;left:21px;transform:rotate(45deg);border-left:2px solid var(--ink);border-top:2px solid var(--ink);background:inherit}
+.ikka #events .event-index a{background:var(--ink);color:var(--paper);padding:8px 16px;transform:skew(-7deg);border-left:9px solid #ff671c}
+.ikka #events .event-index a:nth-child(even){border-left-color:#a29bf8}
+.ikka #events .event-index a:hover{color:var(--sun)}
+.ikka #music .deck{padding:clamp(15px,1.4vw,28px);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);background:var(--paper)}
+.ikka #music .songs #songs button[aria-pressed=true]{border-left:5px solid var(--ink);background:var(--sun)}
+@media(min-width:881px) and (max-width:1120px){
+ .ikka .bar{padding-inline:2vw;gap:8px}
+ .ikka #nav a{padding-inline:7px}
+ .ikka .bar .open-player{padding-inline:10px}
+ .ikka .tools label>svg:first-child{display:none}
+ .ikka .bar .tools{gap:9px}
+}
+@media(max-width:880px){
+ .ikka #nav{background:var(--ink);border:none;padding:10px 3vw 20px}
+ .ikka #nav a{padding:4px 0}
+ .ikka #cover.gig .cover-copy>small{font-size:11px;left:3vw;top:22px;padding:4px 7px;letter-spacing:0}
+ .ikka .nest-banner{right:4%;top:20px}
+ .ikka #cover.gig .stage-near :is(.stage-burst,.stage-riff){width:9vw;bottom:135px}
+ .ikka .name-strip{font-size:12px;padding:.3em .55em;gap:.3em}
+ .ikka .room-2 .name-strip{left:60%}
+ .ikka #cover.gig .actions>*{height:42px;font-size:13px;padding-inline:13px}
+ .ikka #cover.gig .stage-near .stage-burst{left:9%}
+}
+@media(min-width:681px) and (max-width:935px){
+ .ikka #cover.gig{--spread:clamp(249px,35vw,330px);--emblem:clamp(251px,34vw,290px)}
+ .ikka .room-2{--left:62%}
+ .ikka .room-4{--left:41%}
+ .ikka .room-2 .name-strip{left:63%}
+ .ikka .name-strip{font-size:clamp(11px,1.4vw,14px)}
+ .ikka .room-4 .name-strip{left:41%}
+}
+@media(max-width:680px){
+ .ikka #cover.gig{--spread:clamp(330px,90vw,504px);--emblem:clamp(208px,58vw,320px);padding-bottom:81px;background-size:6px 6px,100% 100%}
+ .ikka #cover.gig .ensemble:has(.room){inset:0;width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:51% 1fr;gap:5px;transform:none}
+ .ikka #cover.gig .room{grid-column:span 2}
+ .ikka #cover.gig .room-0,.ikka #cover.gig .room-1{grid-column:span 3;grid-row:1}
+ .ikka .ink-art{transform:none}
+ .ikka #cover.gig .person{left:50%;height:var(--height,236%)}
+ .ikka #cover.gig .room-2 .person,.ikka #cover.gig .room-3 .person,.ikka #cover.gig .room-4 .person{height:217%}
+ .ikka #cover.gig .room-3 .person{top:-18%}
+ .ikka #cover.gig .room-2 .person{top:-8%}
+ .ikka #cover.gig .room-4 .person{top:-9%}
+ .ikka #cover.gig .name-strip{left:50%;bottom:23%;font-size:clamp(11px,3.12vw,18px);padding:.32em .50em;box-shadow:2px 2px 0 white;transform:rotate(-4deg);gap:.22em}
+ .ikka #cover.gig .room-3 .name-strip{bottom:31%}
+ .ikka #cover.gig .room-0 .name-strip,.ikka #cover.gig .room-1 .name-strip{bottom:8%}
+ .ikka #cover.gig .feature-art{width:100%;height:72%;clip-path:none}
+ .ikka #cover.gig .gig-poster{position:absolute;top:72%;left:0;width:100%;height:20%;transform:none;display:flex;justify-content:center;gap:8px;padding:0 12px;align-items:center}
+ .ikka #cover.gig .gig-poster b{font-size:clamp(18px,5vw,27px);text-shadow:2px 2px 0 #c22}
+ .ikka #cover.gig .gig-poster strong{font-size:clamp(12px,3.55vw,19px);margin:0}
+ .ikka #cover.gig .gig-poster span{padding:.3em .5em;font-size:12px}
+ .ikka #cover.gig .cover-copy p{font-size:clamp(15px,3.8vw,19px);margin:7px auto 0;letter-spacing:0}
+ .ikka #cover.gig .cover-copy>small{position:relative;order:1;top:auto;left:auto;max-width:none;font-size:11px;margin:17px 0 0;padding:4px 9px;transform:none;rotate:-2deg}
+ .ikka .nest-banner{display:none}
+ .ikka #cover.gig .stage-near .stage-burst{inset:2vw auto auto 2.5vw;width:15vw}
+ .ikka #cover.gig .stage-near .stage-riff{inset:6vw 2.5vw auto auto;width:15vw}
+ .ikka #cover.gig .actions{gap:10px;margin-top:16px;padding-inline:10px}
+ .ikka #cover.gig .actions>*{height:42px;font-size:13px;padding-inline:12px}
+ .ikka #cover.gig .actions .hero-film{font-size:12px}
+ .ikka #cover.gig .folio{bottom:24px}
+ .ikka #story .chapters article{padding:18px}
+ .ikka #story .chapters .inline-still{margin-bottom:14px;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--ink)}
+ .ikka #story .story-lead h3{font-size:clamp(30px,8vw,42px);padding-left:1vw}
+ .ikka #story .story-lead{row-gap:18px}
+ .ikka .house-route{margin-top:14px}
+ .ikka .nest-note{font-size:13px;gap:6px;max-width:100%}
+}
+@media(max-width:425px){
+ .ikka #cover.gig .actions{max-width:306px;gap:10px 14px}
+ .ikka #cover.gig .actions .hero-film{height:31px;border:0;box-shadow:none;background:none}
+ .ikka #cover.gig .actions .hero-film:after{display:block;width:24px;background:currentColor}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ikka #nav a::before{transition:scale .19s cubic-bezier(.2,.71,.12,1)}
+ .ikka #nav a{transition:color .16s}
+ .ikka #cover.gig .room{transition:flex-grow .36s cubic-bezier(.2,.76,.15,1),background-color .25s;animation:print-room .44s cubic-bezier(.18,.82,.3,1) backwards;animation-delay:calc(var(--n)*55ms)}
+ .ikka #cover.gig .name-strip{transition:transform .25s}
+ .ikka #cover.gig .room:is(:hover,:focus-visible) .name-strip{transform:rotate(3deg)}
+ .ikka #cover.gig .room:is(:hover,:focus-visible)::before{animation:hot-print .6s both}
+ .ikka #story .still img.frame{transition:clip-path .42s cubic-bezier(.2,.7,.12,1),opacity .2s,scale .35s;clip-path:polygon(0 0,0 0,0 100%,0 100%);scale:1.02}
+ .ikka #story .still img.current{clip-path:polygon(0 0,120% 0,100% 100%,0 100%);scale:1.04}
+ .ikka .nest-note{transition:background .22s}
+}
+@media(min-width:681px) and (hover:hover){
+ .ikka #cover.gig .room:is(:hover,:focus-visible){flex-grow:1.55}
+}
+@keyframes print-room{0%{clip-path:polygon(0 0,100% 0,100% 0,0 0)}100%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes hot-print{from{transform:rotate(-10deg);opacity:.2}to{transform:rotate(10deg);opacity:1}}
+
+/* Side A, originals. Side B, covers. */
+.ikka #music .deck{background:linear-gradient(var(--paper) 0 62%,#fff5d3);border-radius:8px}
+.ikka #music .now{grid-template-columns:34% minmax(0,1fr);gap:18px 7%}
+.ikka #music .now h3{font-weight:950;font-style:italic}
+.ikka #music .record{--side:var(--sun);border:3px solid var(--ink);border-radius:6px;background:var(--ink);box-shadow:4px 5px 0 var(--side);rotate:-3deg;overflow:hidden;aspect-ratio:4/5}
+.ikka #music .record[data-side=B]{--side:#4fe2ef}
+.ikka #music .record img{width:100%;height:79%;border-radius:2px;box-shadow:none}
+.ikka #music .vinyl{display:none}
+.ikka #music .reels{height:21%;display:flex;align-items:center;justify-content:space-evenly;gap:3%;color:var(--side);container-type:size}
+.ikka #music .reels i{position:relative;height:61%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(var(--paper) 0 26deg,transparent 26deg 60deg)}
+.ikka #music .reels i::before{content:"";position:absolute;inset:25%;border-radius:50%;background:var(--ink)}
+.ikka #music .reels i::after{content:"";position:absolute;inset:-22%;border:2px solid var(--side);border-radius:50%;scale:calc(1 - var(--wound,0)*.19)}
+.ikka #music .reels i:last-child::after{scale:calc(.81 + var(--wound,0)*.19)}
+.ikka #music .reels b{font:700 clamp(11px,50cqh,22px)/1 var(--micro);text-align:center}
+.ikka #music .reels b:before,.ikka #music .reels b:after{content:'••';margin-inline:.28em;color:var(--paper);font-size:.75em;letter-spacing:.075em}
+.ikka #music .songnote{border-top:2px dashed var(--ink);padding-top:12px}
+.ikka #music #types button:nth-child(n+2):before{display:inline-block;padding:0 .4em;margin-right:.42em;color:var(--ink);border:1px solid var(--ink);font:700 .94em/1.3 var(--micro);rotate:-6deg}
+.ikka #music #types button:nth-child(2):before{content:"A";background:var(--sun)}
+.ikka #music #types button:nth-child(3):before{content:"B";background:#4fe2ef}
+.ikka #music #songs button {color:var(--ink);padding-inline:8px;border-bottom:1px dashed var(--ink);scroll-margin:0}
+.ikka #music #songs button>small{display:grid;place-items:center;color:var(--ink);font:400 17px/1 var(--display);rotate:-7deg}
+.ikka #music #songs button[aria-pressed=true]{border-left:none;box-shadow:inset 5px 0 var(--ink)}
+.ikka #music #songs button[aria-pressed=true]>small:after{color:var(--ink)}
+.ikka #music .notes-audio button.na-play {color:var(--ink);background:var(--sun);border:2px solid var(--ink);box-shadow:2px 2px var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+ .ikka #music .reels i{animation:vinyl 2.2s linear infinite paused}
+ .ikka .playing #music .reels i{animation-play-state:running}
+}
+@media(max-width:680px){
+ .ikka #music .reels i::after{border-width:1px}
+ .ikka #music #types{gap:7px 13px}
+ .ikka #music #songs button {padding-inline:5px}
+}
+.ikka #cover.gig .folio button,.ikka #cover.gig .actions>*{touch-action:manipulation}

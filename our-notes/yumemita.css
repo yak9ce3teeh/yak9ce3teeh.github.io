@@ -1,0 +1,291 @@
+/* ゆめみた · the desktop, broadcast screen and channel selector */
+html.yumemita{--rack:92px;--bar:62px;--edge:#36216a;--accent:#65269d;--lift:5px 5px var(--edge);--stroke:2px solid var(--edge);--ink:#321c5e}
+.yumemita header{border-bottom:var(--stroke);background:#fffaff;backdrop-filter:none}
+.yumemita .bar{padding:0 3vw}
+.yumemita .brand{color:var(--edge);font-size:26px}
+.yumemita .brand svg{color:#ff67ab;stroke:var(--edge)}
+.yumemita .open-player{background:#f1e6ff;box-shadow:2px 2px 0 var(--edge);border-color:var(--edge);border-radius:9px}
+.yumemita .open-player[aria-expanded=true],.yumemita .playing .open-player{background:var(--ink)}
+.y-clock{font:13px var(--mono);border-right:1px solid var(--line);padding-right:1.4vw;white-space:nowrap}
+.yumemita #nav a{font:700 15px/1.25 var(--display);display:flex;flex-direction:column;align-items:center;gap:5px;letter-spacing:0;min-width:0;padding:7px 3px;border:2px solid transparent;border-radius:10px}
+.yumemita #nav a svg{width:29px;filter:drop-shadow(1px 2px 0 #9f73ef73);transition:translate .25s}
+.yumemita #nav a:after,.yumemita #spine{display:none}
+.yumemita #nav a:is(:hover,:focus-visible,.active){background:#fff;box-shadow:2px 2px var(--edge);border-color:var(--edge)}
+.yumemita #nav a:is(:hover,:focus-visible) svg{translate:0 -2px}
+@media(min-width:881px){
+ .yumemita main,.yumemita footer{margin-left:var(--rack)}
+ .yumemita #nav{display:flex;position:fixed;top:calc(var(--bar) + 2px);left:0;bottom:0;padding:clamp(6px,2vh,28px) 6px 10px;width:var(--rack);flex-direction:column;align-items:stretch;background:#eee7ff;border-right:var(--stroke);gap:clamp(4px,1.2vh,15px);overflow:auto;scrollbar-width:thin}
+ .yumemita #nav a{flex-shrink:0}
+}
+@media(min-width:881px) and (max-height:565px){
+ .yumemita #nav a{padding:2px 0;font-size:13px;gap:1px}
+ .yumemita #nav a svg{width:22px}
+}
+@media(max-width:880px){
+ .yumemita #nav{background:#efeaff;text-align:center;border-bottom:var(--stroke)}
+ .yumemita .y-clock{display:none}
+ .yumemita .brand{font-size:21px}
+}
+.yumemita #cover{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,29%);align-items:center;gap:clamp(24px,3.3vw,66px);padding:clamp(48px,6vw,95px) max(3.7vw,(100% - 1580px)/2);
+ min-height:clamp(560px,calc(100svh - var(--bar) - 5vh),890px);height:auto;
+ text-align:left;border:0;border-bottom:var(--stroke);
+ background:linear-gradient(#fff7 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#fff7 1px,transparent 1px) 0 0/32px 32px,radial-gradient(ellipse at 76% 90%,#ffc8ec 5%,transparent 71%),linear-gradient(141deg,#95e4ff,#e9cafa 60%,#eee0ff)
+}
+.yumemita #cover:before,.yumemita #cover:after{content:"";position:absolute;z-index:-1;pointer-events:none;width:38%;height:45%;aspect-ratio:1;background:radial-gradient(#fff9 1.1px,transparent 1.5px) 0 0/6px 6px;mask-image:linear-gradient(-45deg,transparent 44%,black)}
+.yumemita #cover:before{top:0;left:0}
+.yumemita #cover:after{bottom:0;right:0;rotate:180deg}
+.yumemita #cover .stage-hearts,.yumemita #cover .scroll-down{display:none}
+.y-tv,.y-panel{border:var(--stroke);border-radius:18px;box-shadow:var(--lift);background:#fffcff;min-width:0;isolation:isolate;position:relative}
+.y-tv{overflow:hidden}
+.y-titlebar,.y-bar,.y-titlebar>div,.y-heart,.y-tuner,.y-keys,.y-log{display:flex;align-items:center}
+.y-titlebar{font:17px/1.3 Screen,monospace;gap:11px;padding:9px 16px;color:var(--edge);border-bottom:var(--stroke);background:#eee6ff}
+.y-titlebar>svg{width:26px}
+.y-titlebar>div{gap:4px}
+.y-titlebar>div svg{width:21px}
+.y-titlebar>i{height:10px;background:repeating-linear-gradient(#b693ea 0 2px,transparent 2px 4px);flex:1;margin:0 6px}
+.y-tv .scene,.y-solo{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1.6;overflow:hidden;z-index:0;mask:none}
+.yumemita .y-tv .scene{background:radial-gradient(ellipse at 50% 75%,#fff6a5 10%,#ffbbda 48%,#c6adff 83%,#a19aff)}
+.yumemita .y-tv .scene:before{background:repeating-conic-gradient(from 8deg at 50% 80%,transparent 0 4deg,#fff6 4deg 9deg,transparent 9deg 17deg)}
+.yumemita .y-tv .scene .wash{background:linear-gradient(transparent 86%,#6f2fb68c 106%)}
+.yumemita .y-tv .scene .ensemble:not(.leaving){top:0;left:0;right:auto;translate:none;width:100%;max-width:none;height:100%;aspect-ratio:auto;mask:none}
+.yumemita .y-tv .person{--y:-1%;--w:84%;filter:drop-shadow(-3px -1px 0 #fff) drop-shadow(3px 3px 0 white) drop-shadow(1px 2px 0 #7f69a5)}
+.yumemita .y-tv .at0{--x:11%}
+.yumemita .y-tv .at1{--x:30%;--y:-5%}
+.yumemita .y-tv .at2{--x:50%;--y:2%;--w:94%}
+.yumemita .y-tv .at3{--x:69%;--y:-6%}
+.yumemita .y-tv .at4{--x:88%}
+.yumemita .y-tv .ornament{font-size:5vw}
+.yumemita .y-tv .ornament span:nth-child(2){left:21%;top:2%}
+.yumemita .y-tv .ornament span:nth-child(5){top:47%;left:1%}
+.yumemita .y-tv .feature-art{object-position:50% 42%}
+.y-bar{gap:12px;justify-content:space-between;padding:10px 14px;border-top:var(--stroke);min-height:66px}
+.yumemita #cover .folio{position:static;translate:none;width:auto;max-width:100%;min-width:0;background:none;box-shadow:none;border:none;gap:10px;padding:0;flex:1;font-size:13px;white-space:nowrap}
+.yumemita #cover #gallery{gap:1px}
+.yumemita #cover .arrows button{width:31px;height:36px}
+.yumemita #cover #hold{width:36px;height:36px;flex-shrink:0;border:var(--stroke);border-radius:9px;box-shadow:2px 2px var(--edge);background:#a5f5ed;justify-content:center;padding:0}
+.yumemita #cover #caption{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;padding-left:12px}
+.yumemita #cover #caption a:hover{text-decoration:underline}
+.yumemita #cover .hero-film,.y-heart{margin:0;letter-spacing:0;height:36px;font:700 14px/1 var(--display);gap:6px;white-space:nowrap;justify-content:center;background:#e6dbff;border:var(--stroke);border-radius:9px;box-shadow:2px 2px var(--edge);padding:0 10px}
+.yumemita #cover .hero-film:after{display:none}
+.y-heart{font-family:var(--body);font-size:13px;background:#ffdded}
+.y-heart svg{width:20px}
+.y-heart:active,.yumemita #cover .hero-film:active,.yumemita #cover #hold:active,.yumemita #cover .cta:active,.y-reset:active{translate:2px 2px;box-shadow:none}
+.y-fx{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.y-bit{position:absolute;bottom:36px;right:32px;animation:y-cheer .92s cubic-bezier(.16,.52,.66,1) both}
+.y-bit svg{width:34px}
+@keyframes y-cheer{0%{scale:.45;opacity:0}15%{opacity:1}78%{opacity:.86}100%{translate:var(--dest) var(--lift);opacity:0;rotate:-20deg}}
+.yumemita #cover .cover-copy{display:flex;flex-direction:column;align-items:center;position:relative;min-width:0;max-width:none;width:100%;margin:0;text-align:center;padding:0}
+.yumemita #cover .cover-copy>small{order:0;display:block;font:700 13px Barlow,var(--body);color:var(--edge);margin:0 0 12px;letter-spacing:.06em}
+.yumemita #cover .cover-copy h1{width:100%;order:1;margin:0 0 20px;filter:drop-shadow(-2px -3px 0 #fff) drop-shadow(3px 4px white) drop-shadow(2px 3px 0 #9b6be2)}
+.yumemita #cover .cover-copy p{order:2;font-size:clamp(14px,1.15vw,21px);letter-spacing:0;max-width:none;line-height:1.65;text-wrap:balance}
+.yumemita #cover .actions{order:3;gap:clamp(12px,1.5vw,26px);margin-top:18px;flex-wrap:wrap;justify-content:center;width:100%}
+.yumemita #cover .cta{background:#fff680;box-shadow:3px 3px var(--edge);border:var(--stroke);border-radius:12px;color:var(--edge);padding:12px 17px;gap:9px}
+.yumemita #cover .cta:hover,.y-heart:hover,.yumemita #cover .hero-film:hover,.yumemita #cover #hold:hover{background:#fff}
+.y-panel{order:4;width:100%;margin-top:clamp(26px,3.1vw,54px);text-align:left;border-radius:14px}
+.y-tuner{gap:9px;border-bottom:var(--stroke);padding:8px 12px;background:#dbf9ff;border-radius:12px 12px 0 0;font:700 13px/1.4 var(--body)}
+.y-tuner b{font:16px Screen,monospace;background:var(--edge);color:white;border-radius:5px;padding:0 5px 2px}
+.y-all{margin-left:auto;border:1.5px solid var(--edge);border-radius:8px;padding:4px 9px;font:700 13px/1 var(--display);background:white}
+.y-all[aria-pressed=true],.y-all:hover{background:#fff98c}
+.y-keys{padding:16px 10px 12px;gap:6px;align-items:flex-start}
+.y-channel{min-width:0;flex:1;font:700 clamp(11px,.84vw,14px)/1.3 var(--body);text-align:center;position:relative}
+.y-avatar{display:block;aspect-ratio:1;border:1.75px solid var(--edge);border-radius:50%;position:relative;overflow:hidden;background:color-mix(in srgb,var(--member) 62%,white);transition:translate .23s}
+.y-avatar img{position:absolute;max-width:none;width:440%;top:-45%;left:50%;translate:-50% 0}
+.y-channel:is(:hover,:focus-visible,[aria-pressed=true]) .y-avatar{translate:0 -4px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--member)}
+.y-alias{display:block;margin-top:8px}
+.y-solo{background:radial-gradient(ellipse at 72% 45%,#fffe,#fff7 45%,transparent 72%),var(--member)}
+.y-solo:before{content:'';position:absolute;inset:0;background:radial-gradient(#fff9 1.3px,transparent 1.5px) 0 0/9px 9px;mask-image:linear-gradient(110deg,#000 15%,transparent 65%)}
+.y-cutout{position:absolute;max-width:none;height:180%;top:-10%;left:26%;translate:-50% 0;filter:drop-shadow(4px 4px 0 #fff)}
+.y-info{position:absolute;width:47%;right:5%;top:52%;translate:0 -50%;background:#ffffffe6;border:var(--stroke);padding:3% 3.2%;border-radius:14px;box-shadow:4px 4px var(--edge)}
+.y-info:before{content:"";width:13px;height:13px;position:absolute;left:-9px;top:22%;rotate:45deg;border-bottom:var(--stroke);border-left:var(--stroke);background:white}
+.y-part{font:700 clamp(13px,1.4vw,22px) var(--display);color:var(--accent)}
+.y-name{font-size:clamp(17px,2vw,38px);margin:0}
+.y-line{line-height:1.7;letter-spacing:0;margin:.6em 0;font-size:clamp(12px,1.1vw,19px)}
+.y-profile{font-weight:700;color:var(--accent);font-size:clamp(13px,1.05vw,17px)}
+.y-profile:hover{text-decoration:underline}
+.y-reset{position:absolute;top:3%;right:2%;width:32px;height:32px;background:#fff684;box-shadow:2px 2px var(--edge);border:var(--stroke);border-radius:8px;font:700 23px/1 sans-serif}
+.y-short{display:flex;flex-direction:column;gap:3px;line-height:1.4;min-width:0}
+.y-anime{font-size:12px;color:var(--accent);font-weight:700}
+.y-title{font-size:15px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.y-short:hover .y-title{text-decoration:underline}
+.yumemita #members .y-short{background:#fffcff;border:var(--stroke);border-radius:12px;box-shadow:3px 3px var(--edge);padding:12px 16px;margin:16px 4px 20px 0}
+/* The archive is a timeline. The third post is a reversible local reveal. */
+.yumemita .section-title{gap:16px;margin-bottom:clamp(26px,3.6vw,58px)}
+.yumemita .section-title>div:first-child{display:flex;flex-direction:column}
+.yumemita .section-title h2{font-size:clamp(48px,5vw,82px);letter-spacing:-.02em;-webkit-text-stroke:1.5px var(--edge);color:white;text-shadow:3px 4px var(--edge)}
+.yumemita .section-title small{font:700 13px/1.5 var(--body);margin-bottom:3px}
+.yumemita .section-title .rule{height:8px;background:repeating-linear-gradient(115deg,var(--edge) 0 2px,transparent 2px 6px);opacity:.65}
+.yumemita .section-title>svg{color:#ff83bc;stroke:var(--edge)}
+.yumemita .story-lead h3{font-family:var(--body);font-size:clamp(24px,3vw,40px)}
+.yumemita .story-body{gap:5%;grid-template-columns:44% minmax(0,1fr)}
+.yumemita .sticky{background:#fff;border:var(--stroke);border-radius:16px;overflow:hidden;box-shadow:var(--lift)}
+.yumemita .sticky:before{content:"●    ●    ●     /     STORY.LOG";white-space:pre;display:block;background:#edddff;letter-spacing:.1em;padding:10px 15px;font:14px var(--mono);border-bottom:var(--stroke)}
+.yumemita .sticky .still{box-shadow:none;transform:none;border:0;border-bottom:var(--stroke);border-radius:0}
+.yumemita .sticky .under,.yumemita .sticky .still-ticks{padding:0 15px 9px}
+.yumemita .chapters article{position:relative;min-height:0;margin:0 0 clamp(50px,8vh,90px) 18px;padding:clamp(22px,3vw,40px);border:var(--stroke);border-radius:20px 20px 20px 0;background:#ffffffdb;box-shadow:4px 4px var(--edge)}
+.yumemita .chapters article:before{position:absolute;content:'';top:28px;left:-36px;width:14px;height:14px;border-radius:50%;background:#fff;border:var(--stroke);z-index:1}
+.yumemita .chapters article.in-focus:before{background:#ff75af;box-shadow:0 0 0 5px #ffbedd}
+.yumemita .chapters article:not(:last-child):after{content:'';position:absolute;top:35px;bottom:calc(-1 * clamp(50px,8vh,90px) - 40px);left:-28px;border-left:2px dashed var(--edge)}
+.yumemita .chapters article:last-child{margin-bottom:0}
+.yumemita .chapters h3{font-size:clamp(22px,2vw,32px)}
+.yumemita .chapters article.in-focus{background:white}
+.yumemita .chapters .under{margin-top:16px}
+.y-log{align-self:flex-start;gap:6px;background:#ede1ff;border:1px solid var(--edge);padding:6px 11px;border-radius:8px;margin-top:12px;line-height:1.45;font-size:13px;font-weight:700;text-align:left}
+.y-log:hover{box-shadow:2px 2px var(--edge)}
+.y-log[aria-pressed=true]{background:#bcffeb}
+.y-draft{display:flex;gap:6px;min-height:45px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0 5px;line-height:1.5}
+.y-draft i{height:8px;background:#d5bef5;border-radius:5px;width:29%}
+.y-draft i:nth-child(2){width:13%}
+.y-draft i:nth-child(3){width:24%}
+.y-draft span{display:none;font-size:14px;color:var(--accent)}
+.y-unlocked .y-draft span{display:block}
+.y-unlocked .y-draft i{display:none}
+.yumemita #members #portraits{gap:10px}
+.yumemita #members #portraits button{display:grid;grid-template-columns:34% 1fr;grid-template-rows:auto 1fr;column-gap:8px;background:#fffcff;border:var(--stroke);border-radius:16px;align-items:center;padding:10px;box-shadow:2px 3px var(--edge);transition:translate .24s}
+.yumemita #members #portraits button[aria-pressed=true]{background:color-mix(in srgb,var(--color) 38%,white);translate:0 -5px;box-shadow:2px 6px var(--edge)}
+.yumemita #members #portraits button:before,.yumemita #members #portraits button:after,.yumemita #members #portraits .part-icon{display:none}
+.yumemita #members #portraits .portrait{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--edge);grid-row:1/3;box-shadow:none}
+.yumemita #members #portraits img{width:430%;top:-45%}
+.yumemita #members #portraits small{margin:0;padding:0;font:700 15px var(--display)}
+.yumemita #members #portraits strong{font-size:clamp(12px,1.1vw,16px);min-height:0;padding:0;line-height:1.4}
+.yumemita #members .portrait-full,.yumemita .event-art{border-radius:18px;border:var(--stroke);box-shadow:4px 4px var(--edge);overflow:hidden}
+.yumemita .event-art img{display:block}
+.yumemita .filters{gap:8px}
+.yumemita .filters button{background:#fff;border:1.5px solid var(--edge);border-radius:9px;padding:6px 11px;font-size:14px}
+.yumemita .filters button[aria-pressed=true]{background:#bcffef;box-shadow:2px 2px var(--edge);color:var(--edge)}
+.yumemita #songs button[aria-pressed=true]{background:#ebe3ff}
+.yumemita .songs #songs{border:var(--stroke);border-radius:14px;box-shadow:3px 3px var(--edge);background:#fff;padding:0 10px}
+.yumemita .deck{min-width:0}
+.yumemita .deck .record{padding:0}
+.yumemita .deck .record img{border:var(--stroke);border-radius:13px;box-shadow:4px 4px var(--edge)}
+.yumemita .deck .vinyl{display:none}
+.yumemita .music-grid{gap:4%}
+@media(prefers-reduced-motion:no-preference){
+ .y-unlocked .y-draft span{animation:y-type .7s steps(16) both}
+ @keyframes y-type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+ .y-tv{animation:y-boot .56s cubic-bezier(.23,.7,.35,1) backwards}
+ @keyframes y-boot{from{opacity:0;translate:0 16px}to{opacity:1;translate:none}}
+ .y-titlebar>div svg{animation:y-beep 2.8s steps(1) infinite}
+ .y-titlebar>div svg:nth-child(2){animation-delay:.18s}
+ .y-titlebar>div svg:last-child{animation-delay:.36s}
+ #cover:is(.stage-idle,.hold-motion) .y-titlebar>div svg{animation-play-state:paused}
+ @keyframes y-beep{0%,86%,100%{opacity:1}90%{opacity:.35}}
+}
+@media(max-width:1210px){
+ .yumemita #cover{grid-template-columns:minmax(0,1fr) minmax(260px,31%);padding-inline:3%;gap:3%}
+ .y-bar{gap:10px;padding:9px}
+ .yumemita #cover .folio{gap:6px}
+ .yumemita #cover .hero-film,.y-heart{padding:0 6px;font-size:12px;gap:2px}
+ .yumemita #cover #caption{font-size:12px;padding-left:7px}
+ .yumemita #cover .actions{gap:13px}
+ .yumemita #cover .cta{padding:10px 11px;font-size:13px}
+ .yumemita .y-keys{padding:12px 8px;gap:4px}
+ .yumemita #members #portraits button{padding:7px;column-gap:5px;grid-template-columns:31% 1fr}
+ .yumemita #members #portraits strong{font-size:12px}
+}
+@media(max-width:1060px){
+ .yumemita #cover .arrows button{width:26px}
+ .yumemita #cover .count{font-size:11px}
+ .yumemita #cover .y-heart{width:36px;flex-shrink:0;padding:0}
+ .yumemita .y-likes{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .yumemita .y-bar{gap:7px;min-height:55px}
+ .yumemita #members #portraits button{display:flex;flex-direction:column;text-align:center;gap:5px}
+ .yumemita #members #portraits .portrait{width:70%}
+ .yumemita .y-name{font-size:19px}
+}
+@media(max-width:940px){
+ html.yumemita{--rack:80px}
+ .yumemita #cover{grid-template-columns:minmax(0,1fr) 244px;min-height:500px}
+ .yumemita #cover .actions{gap:8px}
+ .yumemita #cover .actions button{font-size:13px}
+ .yumemita #cover .hero-film{font-size:11px}
+ .yumemita #cover .cover-copy>small{letter-spacing:0}
+ .yumemita #cover .cover-copy p{font-size:13px}
+ .yumemita .y-panel{margin-top:23px}
+ .yumemita .y-tuner{font-size:12px}
+ .yumemita .y-channel{font-size:11px}
+ .yumemita .y-name{font-size:17px}
+ .yumemita .y-titlebar{padding:7px 10px;font-size:15px}
+ .yumemita .y-line{font-size:12px}
+ .yumemita .y-info{width:49%;right:4%}
+}
+@media(max-width:880px){
+ .yumemita .music-grid{gap:38px}
+}
+@media(max-width:770px){
+ .yumemita #cover{display:flex;flex-direction:column;align-items:center;gap:0;min-height:0;padding:clamp(16px,4vw,28px) 4.8vw 32px}
+ .yumemita .y-tv{width:min(100%,590px)}
+ .yumemita #cover .y-tv .scene{height:auto;mask-image:none}
+ .yumemita #cover .cover-copy{margin-top:25px}
+ .yumemita #cover .cover-copy h1{width:min(66vw,320px);margin-bottom:12px}
+ .yumemita #cover .cover-copy p{font-size:15px}
+ .yumemita #cover .cover-copy>small{order:2;margin:0 0 8px;font-size:11px}
+ .yumemita #cover .actions{gap:20px;margin-top:12px}
+ .yumemita #cover .cta{padding:12px 15px}
+ .yumemita #cover .y-panel{width:min(100%,434px);margin-top:22px}
+ .yumemita #cover .y-keys{gap:10px;padding:13px 12px 12px}
+ .yumemita #cover .y-channel{font-size:12px}
+ .yumemita #cover .y-tuner{font-size:13px}
+ .yumemita #cover .stage-near{inset:0;height:100%}
+ .yumemita #cover #caption{max-width:none}
+ .yumemita #cover .hero-film{width:36px;font-size:0;gap:0;flex-shrink:0}
+ .yumemita #cover .hero-film svg{width:19px}
+ .yumemita #cover .y-bar{padding:8px;gap:7px}
+ .yumemita .y-titlebar>div svg{width:17px}
+ .yumemita .y-titlebar>svg{width:22px}
+ .yumemita #members #portraits{gap:5px}
+ .yumemita #members #portraits button{padding:6px 2px;border-radius:10px;box-shadow:1px 2px var(--edge)}
+ .yumemita #members #portraits .portrait{width:89%}
+ .yumemita #members #portraits strong{font-size:11px}
+ .yumemita #members #portraits small{font-size:11px;letter-spacing:0}
+ .yumemita .chapters article{border-radius:14px;padding:16px 15px 20px;margin-left:11px}
+ .yumemita .chapters article:before{left:-22px;width:10px;height:10px}
+ .yumemita .chapters article:not(:last-child):after{left:-16px}
+ .yumemita .chapters article.in-focus:before{box-shadow:0 0 0 3px #ffbedd}
+ .yumemita .inline-still{border-radius:8px;border:1px solid var(--edge)}
+ .yumemita .filters button{font-size:13px;padding:5px 8px}
+ .yumemita .filters{gap:6px}
+ .yumemita .y-info{top:54%;width:50%;padding:2.5%;right:3%}
+ .yumemita .y-line{font-size:12px;margin:4px 0;line-height:1.5}
+ .yumemita .y-name{font-size:16px}
+ .yumemita .y-reset{width:28px;height:28px;font-size:21px;top:2.5%;right:1.5%;border-radius:7px}
+ .yumemita .y-short .y-title{font-size:13px}
+}
+@media(max-width:440px){
+ .yumemita .y-tv .scene,.yumemita .y-solo{aspect-ratio:1.42}
+ .yumemita .y-tv .scene .ensemble:not(.leaving){top:5%}
+ .yumemita #cover .folio{gap:4px}
+ .yumemita #cover #gallery{gap:0}
+ .yumemita #cover .count{font-size:10px}
+ .yumemita #cover #caption{font-size:11px;padding-left:5px}
+ .yumemita .y-info{top:55%;line-height:1.4}
+ .yumemita .y-keys{padding:12px 8px}
+ .yumemita #cover .y-channel{font-size:11px}
+ .yumemita .y-line{font-size:11px}
+ .yumemita .y-name{font-size:15px}
+ .yumemita .y-profile{font-size:12px}
+ .yumemita #members #portraits strong{font-size:10px}
+ .yumemita #cover #hold{width:30px;height:33px}
+ .yumemita #cover .hero-film,.yumemita #cover .y-heart{width:33px;height:33px}
+ .yumemita .y-cutout{left:23%}
+}
+@media(max-width:360px){
+ .yumemita #cover .y-bar{padding:6px;gap:5px}
+ .yumemita .y-tuner{gap:6px}
+ .yumemita #cover .y-keys{gap:5px}
+ .yumemita .y-name{font-size:13px}
+ .yumemita .y-info{top:56%}
+ .yumemita .y-log{font-size:12px}
+}
+.yumemita #cover.featured .y-tv .ensemble:not(.leaving){width:100%;height:100%;top:0;mask-image:none}
+.yumemita #nav a{white-space:nowrap}
+.yumemita #music .deck{border:var(--stroke);border-radius:15px;box-shadow:var(--lift);padding:clamp(13px,1.6vw,24px);background:#fffcff}
+.yumemita #music .deck:before{content:"♫   MEW TYPE  /  SOUND";display:block;margin-bottom:18px;padding:0 0 12px;color:var(--edge);font:14px Screen,monospace;line-height:1.3;border-bottom:2px dotted var(--line)}
+@media(min-width:881px) and (max-width:940px){.yumemita #nav a{font-size:13px}}
+@media(max-width:770px){
+ .yumemita #cover .hero-film{font:700 12px var(--display);padding:0;order:0}
+ .yumemita #cover .hero-film svg{display:none}
+ .yumemita #cover .hero-film:before{content:"MV"}
+ .yumemita #cover .hero-film{font-size:0}
+ .yumemita #cover .hero-film:before{font-size:12px}
+}

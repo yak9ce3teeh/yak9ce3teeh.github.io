@@ -1,0 +1,358 @@
+/* MyGO!!!!!  A loose-leaf book, with a pocket for Tomori's collection. */
+html.mygo {
+  --page:#fffef8;
+  --ruling:repeating-linear-gradient(transparent 0 29px,#6eb6d339 29px 30px);
+  --pencil:#235174;
+}
+html.mygo header{background:#fbfdfbeb;border-bottom:1px solid #b0d1df}
+html.mygo #nav{gap:clamp(4px,.8vw,16px)}
+html.mygo #nav a{
+  display:flex;justify-content:center;align-items:center;
+  padding:0 clamp(9px,1.5vw,25px);font:700 clamp(19px,1.65vw,27px)/1.7 Notebook,sans-serif;
+  isolation:isolate;white-space:nowrap;
+}
+html.mygo #nav a::before{
+  content:'';position:absolute;inset:12% 0 2%;z-index:-1;background:var(--tab);
+  rotate:-1.5deg;opacity:.8;clip-path:polygon(0 9%,100% 0,98% 24%,100% 41%,97% 63%,100% 92%,0 100%,3% 84%,0 61%,2% 28%);
+  transition:transform .35s var(--ease),opacity .2s;
+}
+html.mygo #nav a:nth-of-type(even)::before{rotate:2deg}
+html.mygo #nav a:is(.active,:hover,:focus-visible)::before{opacity:1;transform:rotate(-5deg) scale(1.13)}
+html.mygo #nav a::after{background:none;border-bottom:2px solid currentColor;border-radius:50%;rotate:-5deg;bottom:2%;height:4px}
+html.mygo #cover{
+  background:linear-gradient(122deg,#afe4ff,#e8f8ff 24%,#7fbee9 94%);
+}
+html.mygo #cover .cover-copy{
+  isolation:isolate;position:relative;width:34%;margin:0 0 0 3.2%;
+  padding:clamp(21px,2.6vw,46px) 2vw clamp(16px,2vw,34px) 4.4vw;
+}
+html.mygo #cover .cover-copy::before,
+html.mygo .chapters article::before{
+  content:'';position:absolute;inset:0;z-index:-1;rotate:-2deg;border-radius:2px 5px 9px 3px;
+  background:
+    radial-gradient(circle at 17px 15px,#5596be 0,#aad7ef 4px,#6ca6bd 5px,#ffffff 6px,transparent 7px) 0 0 / 36px 30px repeat-y,
+    linear-gradient(90deg,transparent 35px,#ec9a985b 35px 36px,transparent 36px),
+    var(--ruling),var(--page);
+  box-shadow:0 6px var(--page),2px 7px #8cb9cc,1px 10px var(--page),3px 11px #9abcca,-1px 18px 38px #17476733;
+}
+html.mygo #cover .cover-copy::after,html.mygo .story-body .sticky::before,
+html.mygo #members #portraits .portrait::before{
+  content:"";position:absolute;top:-9px;left:34%;width:38%;height:28px;background:
+    repeating-linear-gradient(111deg,#beeafaab 0 8px,#8bc3df96 8px 16px);
+  rotate:5deg;z-index:2;pointer-events:none;clip-path:polygon(0 2%,100% 0,98% 18%,99% 36%,97% 64%,100% 97%,0 100%,2% 82%,1% 72%,3% 55%,0 31%,2% 22%);
+}
+html.mygo #cover h1{margin:clamp(8px,1.3vw,22px) 0;width:95%;rotate:-6deg}
+html.mygo #cover .cover-copy>small{font-size:clamp(11px,.98vw,15px);letter-spacing:.05em}
+html.mygo #cover .cover-copy>p{font-size:clamp(16px,1.5vw,26px);color:var(--pencil);position:relative;width:max-content;max-width:100%;line-height:1.6}
+html.mygo #cover .cover-copy>p::after{content:'';display:block;position:absolute;bottom:8%;left:0;width:101%;height:31%;background:#ffdf83ad;z-index:-1;rotate:-1deg;clip-path:polygon(1% 9%,100% 0,98% 87%,0 100%)}
+html.mygo #cover .actions{gap:clamp(10px,1.5vw,24px);margin-top:clamp(14px,1.8vw,30px);flex-wrap:wrap}
+html.mygo #cover .cta{background:var(--accent);padding:11px 16px;gap:12px;border-radius:3px 5px 2px 4px;box-shadow:2px 3px #90d5eb}
+html.mygo #cover .cta:hover{background:var(--ink)}
+html.mygo #cover .hero-film{margin-top:7px;color:#385d73}
+html.mygo #cover .folio{border:1px solid #fff;box-shadow:0 4px 11px #0c516730;rotate:-1deg;border-radius:3px;color:#1b4c6f;background:#fffef8}
+html.mygo #cover .stage-flight{width:22%;top:0;left:-2%}
+html.mygo #cover .scroll-down{bottom:1.3vw;left:3.5%;color:#114870}
+html.mygo #cover .mn-scrap{position:relative;z-index:2;margin-top:8px;order:5;width:100%}
+html.mygo .mn-index{display:flex;align-items:center;justify-content:space-between;gap:4px;padding-top:6px;border-top:1px dashed #6999a4}
+html.mygo .mn-index-label{font:700 clamp(11px,1vw,15px)/1.45 var(--serif);color:var(--pencil)}
+html.mygo .mn-object{position:relative;display:grid;place-items:center;width:clamp(34px,3.6vw,65px);height:clamp(32px,3.3vw,60px);color:var(--pencil)}
+html.mygo .mn-object svg{width:100%;height:100%;transition:transform .33s var(--ease);filter:drop-shadow(0 2px 1px #1d57741c)}
+html.mygo .mn-object:nth-of-type(2) svg{rotate:7deg}
+html.mygo .mn-object:is(:hover,:focus-visible,[aria-expanded=true]) svg{transform:translateY(-5px) rotate(-9deg) scale(1.12)}
+html.mygo .mn-object span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.mygo .mn-postit{
+  position:absolute;right:-6px;bottom:calc(100% + 6px);padding:16px 21px;width:100%;min-width:204px;
+  background:#fff0b6;rotate:1.5deg;text-align:left;
+  box-shadow:1px 1px 3px #223f4c1a,1px 6px 14px #68501e25;border-radius:2px 2px 8px 1px;
+}
+html.mygo .mn-memory{display:grid;gap:8px;font-size:14px;line-height:1.65}
+html.mygo .mn-memory>span:first-child{font:700 18px var(--serif);padding-right:24px}
+html.mygo .mn-turn{font-weight:700;color:#005175}
+html.mygo .mn-turn:is(:hover,:focus-visible){text-decoration:underline}
+html.mygo .mn-exit{position:absolute;top:0;right:0;width:38px;height:38px;font-size:23px}
+html.mygo .section-title .rule{background:repeating-linear-gradient(90deg,#5698b9 0 7px,transparent 7px 14px);rotate:-1deg}
+html.mygo h2{rotate:-4deg;position:relative;isolation:isolate}
+html.mygo h2::after{content:'';position:absolute;bottom:7%;left:0;right:-8%;height:17%;z-index:-1;background:#ffe99d;clip-path:polygon(1% 12%,98% 0,96% 55%,100% 91%,0 100%)}
+html.mygo #story{background-image:linear-gradient(#fff4 1px,transparent 1px),linear-gradient(90deg,#fff4 1px,transparent 1px);background-size:24px 24px}
+html.mygo .chapters article{position:relative;padding:clamp(34px,4vw,65px) 7% clamp(24px,4vw,65px) max(10%,46px);margin:0 0 clamp(48px,7vw,114px);border:0;isolation:isolate}
+html.mygo .chapters article::before{rotate:1deg}
+html.mygo .chapters article:nth-child(even)::before{rotate:-1.2deg}
+html.mygo .chapters article:last-child{margin-bottom:14px}
+html.mygo .chapters article p{line-height:30px}
+html.mygo .mn-leaf{position:absolute;right:5%;top:0;translate:0 -27%;rotate:6deg;filter:drop-shadow(0 4px 3px #48697c2a)}
+html.mygo .mn-leaf svg{width:clamp(48px,5vw,80px)}
+html.mygo .story-body .sticky::before{rotate:-9deg;top:-11px}
+html.mygo .still-ticks{gap:9px;padding-top:24px}
+html.mygo .still-ticks a{padding-block:5px}
+html.mygo .still-ticks a::before{display:none}
+html.mygo .still-ticks a[aria-current=true] .mn-leafmark,
+html.mygo .still-ticks a:hover .mn-leafmark{background:#fffef8;translate:0 -3px;box-shadow:1px 3px #85afc4}
+html.mygo .mn-leafmark{display:flex;gap:6px;justify-content:center;align-items:center;background:#ffffff5b;font:700 20px Notebook;color:var(--pencil);transition:.35s}
+html.mygo .mn-leafmark svg{width:32px}
+html.mygo #members #portraits button{background:#fdfdf8;padding:clamp(4px,.7vw,12px);box-shadow:0 3px 8px #244e6c2e;rotate:var(--tilt);transition:translate .35s,rotate .35s}
+html.mygo #members #portraits button:is(:hover,[aria-pressed=true],:focus-visible){translate:0 -7px;rotate:0deg}
+html.mygo #members #portraits .portrait::before{top:0;height:12px;background:var(--color);opacity:.78;left:25%;width:47%}
+html.mygo #members .profile-copy{background:var(--ruling);padding:16px}
+html.mygo #members .bio p{line-height:30px}
+html.mygo #music .deck{padding:clamp(14px,1.4vw,22px);background:linear-gradient(120deg,#fffef8,#f9fdff);box-shadow:1px 4px #d4ebf7,2px 5px #aec7d6,3px 8px #fff,4px 9px #aec7d6,2px 12px 27px #12364f16}
+
+@media(min-width:681px) and (max-width:1100px){
+  html.mygo #cover .cover-copy{width:36%;padding:24px 2vw 17px 44px;margin-left:2.6%}
+  html.mygo #cover .cover-copy h1{width:100%;margin-block:16px}
+  html.mygo #cover .cover-copy>p{font-size:clamp(14px,1.7vw,17px);letter-spacing:0}
+  html.mygo #cover .actions{width:auto;gap:11px;row-gap:6px}
+  html.mygo #cover .cta{gap:5px;padding:10px 12px}
+  html.mygo #cover .mn-index-label{font-size:11px;max-width:6em}
+  html.mygo .mn-index{gap:3px}
+  html.mygo #cover .mn-object{width:clamp(28px,3.2vw,36px);height:34px;flex-shrink:0}
+  html.mygo #cover .ensemble:not(.leaving){width:68%;right:-3%}
+  html.mygo #cover .scroll-down{display:none}
+}
+@media(max-width:880px){
+  html.mygo #nav.opened{gap:14px 8px;padding:20px 15px;background:var(--page)}
+  html.mygo #nav a{padding:0 4px}
+  html.mygo .mn-leafmark{gap:3px;font-size:16px}
+  html.mygo .mn-leafmark svg{width:24px}
+}
+@media(max-width:680px){
+  html.mygo #cover{padding-top:62vw;padding-bottom:88px}
+  html.mygo #cover .cover-copy{margin:0 auto;width:89%;padding:15px 7vw 14px calc(8% + 16px)}
+  html.mygo #cover .cover-copy::after{top:-10px;height:20px}
+  html.mygo #cover .cover-copy>small{margin:5px 0 8px}
+  html.mygo #cover .cover-copy h1{margin:3px 0 0;width:clamp(140px,43vw,204px)}
+  html.mygo #cover .cover-copy>p{font-size:clamp(15px,3.9vw,21px)}
+  html.mygo #cover .cta{font-size:13px;padding:10px 11px;gap:6px}
+  html.mygo #cover .actions{gap:14px;margin-top:13px}
+  html.mygo #cover .auto{font-size:13px;gap:4px}
+  html.mygo #cover .hero-film{margin:4px 0 0;height:30px}
+  html.mygo #cover .mn-scrap{margin-top:3px}
+  html.mygo #cover .mn-object{height:clamp(32px,9vw,44px);width:clamp(32px,9vw,44px)}
+  html.mygo #cover .mn-index-label{max-width:7em}
+  html.mygo #cover .stage-flight{top:0;left:0;width:32%}
+  html.mygo .chapters{margin-top:22px}
+  html.mygo .chapters article{padding:26px 15px 24px 42px}
+  html.mygo .chapters article::before{background:radial-gradient(circle at 12px 15px,#a3c7dc 0 4px,white 5px,transparent 6px) 0 0 / 26px 30px repeat-y,linear-gradient(90deg,transparent 27px,#da627344 27px 28px,transparent 28px),var(--ruling),var(--page)}
+  html.mygo #members #portraits button{padding:2px}
+  html.mygo #members #portraits :is(small,strong){padding-left:2px}
+  html.mygo #members .profile-copy{padding:6px 0}
+}
+
+/* Ave Mujica — five niches, five public names, one proscenium. */
+html.ave-mujica{--brass:#e6bb83;--wine:#420e1c}
+html.ave-mujica header{background:#110b10f5;color:var(--brass);border-bottom:3px double #976743a8}
+html.ave-mujica #nav a{
+  display:grid;place-items:center;line-height:1.3;gap:3px;padding-block:5px;
+  font-size:clamp(16px,1.4vw,23px);letter-spacing:.09em;
+}
+html.ave-mujica #nav a::before{content:attr(data-act);font:11px var(--serif);color:#be8854;letter-spacing:.18em}
+html.ave-mujica #nav a::after{height:1px;background:linear-gradient(90deg,transparent,currentColor,transparent)}
+html.ave-mujica #nav a:is(:hover,.active){text-shadow:0 0 11px #ffac67;color:#ffe3b8}
+html.ave-mujica #cover{
+  --theatre:min(85vw,1320px);--stage-height:min(36vw,560px);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:auto;
+  padding:calc(var(--stage-height) - min(4.1vw,66px)) 0 clamp(38px,3vw,64px);
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse 55% 60% at 50% 31%,#bb7b4e,#731726 50%,transparent 92%),linear-gradient(#15090f,#210912 70%,#0e070d 100%);
+}
+html.ave-mujica #cover::before{
+  position:absolute;inset:0;z-index:-1;content:'';pointer-events:none;
+  background:repeating-linear-gradient(91deg,#130409 0,#4e0c1b 1vw,#751022 1.9vw,#360811 2.6vw,#15070e 3.9vw);
+  mask-image:linear-gradient(90deg,#000 2%,transparent 16%,transparent 84%,#000 98%);
+}
+html.ave-mujica #cover::after{inset:13px;outline-offset:-5px;z-index:4}
+html.ave-mujica #cover .scene,html.ave-mujica #cover .am-signs{
+  position:absolute;top:0;left:50%;translate:-50% 0;
+  width:var(--theatre);height:var(--stage-height);right:auto;bottom:auto;
+}
+html.ave-mujica #cover .scene{overflow:hidden;mask-image:linear-gradient(#000 80%,transparent 100%);background:none}
+html.ave-mujica #cover .scene::before{display:none}
+html.ave-mujica #cover .ornament{width:83%;top:64%;left:8.5%;opacity:.45}
+html.ave-mujica #cover .stage-moon{left:-9%;top:-1.5%;width:25%;opacity:.85}
+html.ave-mujica #cover .stage-far{background:radial-gradient(ellipse at 50% 14%,#ffd38663,transparent 47%)}
+html.ave-mujica #cover .am-gates,html.ave-mujica #cover .am-signs{display:grid;grid-template-columns:repeat(5,1fr);gap:1.15%;padding:2.3% 1.1% 0}
+html.ave-mujica #cover .am-gates{position:absolute;inset:0}
+html.ave-mujica #cover :is(.am-frame,.am-cast){position:relative;margin-top:26%}
+html.ave-mujica #cover :is(.am-frame,.am-cast):nth-child(even){margin-top:11%}
+html.ave-mujica #cover :is(.am-frame,.am-cast):nth-child(3){margin-top:0}
+html.ave-mujica #cover .am-frame{
+  --tone:color-mix(in srgb,var(--glass) 52%,#d89b73);
+  background:
+    radial-gradient(ellipse 56% 44% at 50% 46%,#fdf1c2a6,transparent 92%),
+    repeating-conic-gradient(from 0deg at 50% 45%,#ffd49466 0 .38deg,transparent .5deg 17.8deg,#a06c5459 18deg),
+    radial-gradient(ellipse at 50% 45%,var(--tone),#842031 55%,#260918 87%);
+  clip-path:polygon(0 18%,4% 12%,11% 8%,21% 5%,35% 2%,50% 0%,65% 2%,79% 5%,89% 8%,96% 12%,100% 18%,100% 100%,0 100%);
+}
+html.ave-mujica #cover .am-frame svg{
+  position:absolute;inset:0;color:#f5c784;stroke-width:.65;width:100%;height:100%;overflow:visible;
+}
+html.ave-mujica #cover .am-frame::after{
+  content:'';position:absolute;inset:0 2px;z-index:2;
+  background:linear-gradient(90deg,#170e14cc,transparent 9%,transparent 91%,#170e14cc);
+  border-inline:1px solid #deac6f66;
+}
+html.ave-mujica #cover .ensemble:not(.leaving){
+  position:absolute;inset:0;right:auto;max-width:none;translate:none;
+  height:100%;width:100%;mask-image:none;aspect-ratio:auto;
+}
+html.ave-mujica #cover .person{
+  width:69%;left:var(--ax);top:var(--ay);
+  clip-path:inset(0 36.65%);filter:drop-shadow(0 6px 7px #1a0a0bc2);
+  transition:filter .4s;
+}
+html.ave-mujica #cover .person.at0{--ax:10.42%;--ay:16%}
+html.ave-mujica #cover .person.at1{--ax:30.2%;--ay:9%}
+html.ave-mujica #cover .person.at2{--ax:50%;--ay:3%}
+html.ave-mujica #cover .person.at3{--ax:69.8%;--ay:9%}
+html.ave-mujica #cover .person.at4{--ax:89.58%;--ay:16%}
+html.ave-mujica #cover .wash{
+  background:linear-gradient(0deg,#11070e 3%,#1b060eeb 14%,#19060c44 33%,transparent 56%);
+}
+html.ave-mujica #cover[data-spot] .wash{
+  background:linear-gradient(0deg,#11070e 3%,#1b060eeb 14%,#19060c44 33%,transparent 56%),
+    radial-gradient(ellipse 14% 74% at var(--beam) 36%,#ffdc841f,transparent 70%,#11030c88 100%);
+}
+html.ave-mujica #cover .am-signs{z-index:2;pointer-events:none;bottom:auto;height:calc(var(--stage-height)*.81);transition:opacity .35s}
+html.ave-mujica #cover .am-cast{
+  display:grid;place-items:end center;pointer-events:auto;outline-offset:0;
+  padding-bottom:5%;font:600 clamp(18px,1.8vw,32px)/1.45 Opera,var(--serif);letter-spacing:.06em;
+  color:#ffe0ad;text-shadow:0 2px 6px #000,0 0 5px #2c0a15;
+}
+html.ave-mujica #cover .am-cast:is(:hover,:focus-visible){color:#fff9e8}
+html.ave-mujica #cover .am-cast>span{
+  position:relative;grid-column:1;grid-row:1;transition:transform .36s var(--ease),opacity .25s;
+  background:linear-gradient(90deg,transparent,#1e070cc7 18%,#23070de6 78%,transparent);
+  width:100%;text-align:center;white-space:nowrap;
+}
+html.ave-mujica #cover .am-cast>span::after{content:'';position:absolute;bottom:0;left:9%;right:9%;height:1px;background:linear-gradient(90deg,transparent,#e8ba85,transparent)}
+html.ave-mujica #cover .am-name{font-size:.73em;line-height:2}
+html.ave-mujica:not(.am-unmasked) #cover .am-name,
+html.ave-mujica.am-unmasked #cover .am-alias{opacity:0;transform:translateY(-12px) rotateX(80deg)}
+html.ave-mujica #cover.featured .am-signs{opacity:0;visibility:hidden}
+html.ave-mujica #cover.featured .ensemble:not(.leaving){mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent)}
+html.ave-mujica #cover .cover-copy{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 25px;
+  width:min(680px,76%);margin:0;padding:0;text-align:center;
+}
+html.ave-mujica #cover .cover-copy h1{order:0;width:min(25vw,390px);margin:0;filter:drop-shadow(0 5px 18px #14040e)}
+html.ave-mujica #cover .cover-copy h1 span{background:linear-gradient(178deg,#fff3d8,#efbc87 64%,#a76c40)}
+html.ave-mujica #cover .cover-copy>small{order:5;flex-basis:100%;font:11px/1.5 var(--serif);margin:10px 0 0;letter-spacing:.12em;color:#caa794}
+html.ave-mujica #cover .cover-copy>p{
+  order:1;flex-basis:100%;font-size:clamp(15px,1.24vw,22px);line-height:1.45;
+  margin-top:3px;max-width:none;letter-spacing:.15em;
+}
+html.ave-mujica #cover .actions{order:2;flex-basis:100%;gap:20px;justify-content:center;margin:15px 0 6px;width:100%}
+html.ave-mujica #cover .cta{padding:10px 22px;gap:12px;background:linear-gradient(115deg,#d4a36a,#ffe4b9,#cf9864);box-shadow:inset 0 0 0 3px #1c0b13,inset 0 0 0 4px #f4dbb4;border-radius:0}
+html.ave-mujica #cover .cta:hover{filter:brightness(1.15)}
+html.ave-mujica #cover .hero-film,html.ave-mujica #cover .am-mask{
+  order:4;display:flex;align-items:center;justify-content:center;gap:8px;
+  font:600 13px/1.1 var(--serif);letter-spacing:.08em;height:33px;margin:0;color:var(--brass);
+}
+html.ave-mujica #cover .am-mask{order:3}
+html.ave-mujica #cover .am-mask svg{width:32px;transition:transform .32s}
+html.ave-mujica #cover .am-mask:is(:hover,:focus-visible,[aria-pressed=true]) svg{transform:rotate(-14deg) translateY(-3px)}
+html.ave-mujica #cover .hero-film{font:600 15px Opera,var(--serif);letter-spacing:.04em}
+html.ave-mujica #cover .hero-film::after{display:none}
+html.ave-mujica #cover .folio{background:#170a12c2;color:#ffd9ac;border-radius:0;border-width:1px 0;right:4%;bottom:40px}
+html.ave-mujica #cover .scroll-down{left:4%;bottom:55px;color:var(--brass)}
+html.ave-mujica .section-title{justify-content:center;text-align:center;gap:18px;margin-bottom:clamp(36px,5vw,80px)}
+html.ave-mujica .section-title>svg{display:none}
+html.ave-mujica .section-title::before,html.ave-mujica .section-title .rule{background:linear-gradient(90deg,transparent,#b48758);position:relative;margin-top:24px;flex:1;content:'';height:1px}
+html.ave-mujica .section-title .rule{rotate:180deg}
+html.ave-mujica .section-title small{font:13px var(--serif);letter-spacing:.14em}
+html.ave-mujica .section-title h2{font-size:clamp(54px,6.5vw,100px);font-weight:600;letter-spacing:.02em}
+html.ave-mujica .filters{justify-content:center}
+html.ave-mujica #story .story-lead{display:block;max-width:760px;margin-inline:auto;text-align:center}
+html.ave-mujica #story .story-lead h3{margin-bottom:18px}
+html.ave-mujica #story .chapters article{text-align:center}
+html.ave-mujica #story .chapters article small{letter-spacing:.2em}
+html.ave-mujica #story .chapters article h3{font-size:clamp(24px,2.45vw,40px);font-weight:500}
+html.ave-mujica #story .chapters article p{text-align:justify}
+html.ave-mujica #story .sticky .still{border-radius:44% 44% 3px 3px/24% 24% 3px 3px;box-shadow:0 0 0 3px #371417,0 0 0 4px #8e6649,0 0 48px #e0813429}
+html.ave-mujica #story .still-ticks{padding-top:23px;gap:12px}
+html.ave-mujica #story .still-ticks a{font:600 23px Opera;text-align:center;position:relative;color:#caab88}
+html.ave-mujica #story .still-ticks a::before{position:absolute;width:40px;height:40px;inset:50% auto auto 50%;transform:translate(-50%,-50%) rotate(45deg);background:none;border:1px solid #835c44}
+html.ave-mujica #story .still-ticks a:is(:hover,[aria-current=true]){color:#fff1d9;text-shadow:0 0 9px var(--brass)}
+html.ave-mujica #story .still-ticks a:is(:hover,[aria-current=true])::before{border-color:var(--brass);box-shadow:0 0 22px #d88e5329}
+html.ave-mujica #members #portraits button{text-align:center}
+html.ave-mujica #members #portraits strong{font:600 clamp(17px,1.6vw,26px) Opera,var(--serif)}
+html.ave-mujica.am-unmasked #members #portraits strong{font-size:clamp(14px,1.2vw,20px)}
+html.ave-mujica #members #portraits .part-icon{display:none}
+html.ave-mujica #music .songs{padding:18px;border:1px solid #90603d88;outline:1px solid #90603d66;outline-offset:5px}
+html.ave-mujica #music .deck{min-width:0}
+@media(min-width:881px){
+  html.ave-mujica #nav{gap:clamp(14px,2.35vw,42px)}
+  html.ave-mujica #story .sticky{grid-column:2;grid-row:1}
+  html.ave-mujica #story .chapters{grid-column:1;grid-row:1}
+  html.ave-mujica #music .songs{grid-column:1;grid-row:1;min-width:0}
+  html.ave-mujica #music .deck{grid-column:2;grid-row:1}
+}
+@media(max-width:1100px){
+  html.ave-mujica #cover .cover-copy h1{width:31vw}
+  html.ave-mujica #cover .am-cast{font-size:clamp(15px,2.3vw,21px)}
+  html.ave-mujica #cover .folio{right:3%;font-size:11px;padding:0 9px;gap:4px}
+  html.ave-mujica #cover .folio .arrows button{width:32px}
+  html.ave-mujica #cover .folio #caption{padding-left:9px;max-width:12vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+}
+@media(max-width:880px){
+  html.ave-mujica #cover{--theatre:92vw;--stage-height:40vw;padding-bottom:87px}
+  html.ave-mujica #cover .cover-copy h1{width:34vw}
+  html.ave-mujica #cover .folio{right:50%;translate:50% 0;bottom:30px}
+  html.ave-mujica #cover .folio #caption{max-width:27vw}
+  html.ave-mujica #cover .scroll-down{display:none}
+  html.ave-mujica #cover .am-cast{letter-spacing:0}
+}
+@media(max-width:680px){
+  html.ave-mujica #cover{--theatre:97vw;--stage-height:58vw;padding-top:48vw;padding-bottom:84px}
+  html.ave-mujica #cover::after{inset:6px;outline-offset:-3px}
+  html.ave-mujica #cover .am-signs{padding-top:4.8%}
+  html.ave-mujica #cover .am-gates{padding-top:4.8%}
+  html.ave-mujica #cover .am-frame svg{height:auto;width:100%}
+  html.ave-mujica #cover .am-cast{font-size:clamp(11px,2.65vw,17px);letter-spacing:-.02em}
+  html.ave-mujica #cover .am-cast .am-name{font-size:clamp(10px,2.06vw,13px)}
+  html.ave-mujica #cover .am-cast .am-name{white-space:normal}
+  html.ave-mujica #cover .person{width:80%;clip-path:inset(0 38.5%)}
+  html.ave-mujica #cover .person.at2{--ay:7%}
+  html.ave-mujica #cover .person.at1,html.ave-mujica #cover .person.at3{--ay:13%}
+  html.ave-mujica #cover .person.at0,html.ave-mujica #cover .person.at4{--ay:19%}
+  html.ave-mujica #cover .cover-copy{gap:0 14px;width:94%;padding:0}
+  html.ave-mujica #cover .cover-copy h1{width:51vw}
+  html.ave-mujica #cover .cover-copy>p{font-size:clamp(15px,3.6vw,19px);margin-top:6px;letter-spacing:.075em}
+  html.ave-mujica #cover .cta{padding:11px 16px;gap:7px;font-size:13px}
+  html.ave-mujica #cover .auto{font-size:13px;gap:6px}
+  html.ave-mujica #cover .am-mask{gap:5px;letter-spacing:.03em;font-size:12px}
+  html.ave-mujica #cover .am-mask svg{width:25px}
+  html.ave-mujica #cover .hero-film{gap:4px;font-size:13px;letter-spacing:.02em}
+  html.ave-mujica #cover .folio{bottom:24px}
+  html.ave-mujica #cover .stage-moon{display:none}
+  html.ave-mujica #members #portraits :is(small,strong){padding:0;font-size:clamp(11px,2.8vw,16px)}
+  html.ave-mujica #members #portraits small{display:none}
+  html.ave-mujica #members #portraits strong{margin-top:8px}
+  html.ave-mujica #music .songs{padding:10px}
+  html.ave-mujica .inline-still{outline:1px solid var(--brass);outline-offset:-6px}
+}
+
+/* Keep the foreground above the back-painted glass, below the footlights. */
+html.ave-mujica #cover .ensemble{z-index:1}
+html.ave-mujica #cover .am-frame svg{display:block}
+@media(min-width:681px){
+  html.mygo #cover{min-height:clamp(535px,41vw,795px)}
+  html.mygo #cover .ensemble:not(.leaving):not(:has(.feature-art)){
+    left:36%;width:66%;right:auto;max-width:1350px;translate:0 -50%;
+  }
+  html.mygo #cover .at0{--x:13%}
+  html.mygo #cover .at1{--x:31%}
+  html.mygo #cover .cover-copy{max-width:636px}
+}
+@media(min-width:1101px){
+  html.ave-mujica #cover{--theatre:min(85vw,1320px,max(840px,124svh));--stage-height:calc(var(--theatre)*.424);padding-top:calc(var(--stage-height)*.866)}
+  html.ave-mujica #cover .cover-copy h1{width:calc(var(--theatre)*.293)}
+  html.ave-mujica #cover .am-cast{font-size:clamp(18px,calc(var(--theatre)*.022),33px)}
+  html.mygo #cover .scroll-down{right:37%;left:auto;bottom:18px}
+}
+html.ave-mujica #cover.featured .am-gates{opacity:.12}
+html.ave-mujica #cover .am-gates{transition:opacity .42s}
+@media(max-width:680px){
+  html.ave-mujica #cover .cover-copy{flex-direction:row}
+  html.ave-mujica #cover .hero-film,html.ave-mujica #cover .am-mask{min-height:40px}
+  html.ave-mujica #cover .am-name{line-height:1.45;min-height:20px}
+}

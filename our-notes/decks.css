@@ -1,0 +1,90 @@
+/* Listening palettes. Nothing outside the floating transport is restyled. */
+#dock .bank{padding:8px 3px 9px;margin:4px 0 1px;line-height:1.35}
+#dock .bank-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 1px 7px;font-size:12px}
+#dock .bank-heading{flex-shrink:0;font-weight:750}
+#dock .bank-preview{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--accent)}
+#dock .bank-keys{display:grid;grid-template-columns:repeat(var(--bank-size),minmax(0,1fr));gap:7px}
+#dock .bank-key{display:flex;position:relative;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 2px;margin:0;font:700 14px/1.2 var(--body);touch-action:manipulation;white-space:nowrap}
+#dock .bank-key:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#dock .bank-key:active{translate:0 1px}
+#dock #dock-body{scrollbar-width:thin;overscroll-behavior:contain}
+#dock #dock-context{gap:7px}
+#dock #dock-body>.under{gap:5px}
+#dock #dock-body>.under :is(.sync,.auto){white-space:nowrap}
+#dock #expand{min-height:38px}
+@media(prefers-reduced-motion:no-preference){
+ #dock .bank-key{transition:box-shadow .2s,background-color .23s,translate .18s,transform .2s}
+ #dock .bank-key svg{transition:filter .35s,transform .26s}
+ #dock .bank-key[aria-pressed=true] .bank-label{animation:bank-pick .28s ease-out both}
+ @keyframes bank-pick{from{transform:translateY(3px);opacity:.45}to{transform:none;opacity:1}}
+}
+/* Torn-out paper, four tabs and a ribbon that doubles as the selection indicator. */
+.mygo #dock{border-color:#9acadd;border-radius:5px 9px 18px 5px;background:linear-gradient(90deg,transparent 8px,#a6d9ec 8px 9px,transparent 9px),repeating-linear-gradient(#f7fcff 0 25px,#dfedf6 25px 26px);padding-left:19px;box-shadow:2px 4px #b2d7eb,2px 5px #7db4d4,0 12px 46px #16324c38}
+.mygo #dock .dock-top{position:relative}
+.mygo #dock #sleeve{border:3px solid white;padding:0;border-radius:0;rotate:-5deg;box-shadow:1px 2px 4px #20527940}
+.mygo #dock .dock-top:after{content:'';pointer-events:none;position:absolute;left:8px;top:-4px;width:29px;height:10px;background:#b1dff5b8;rotate:-8deg}
+.mygo #dock .bank{border-top:1px solid var(--line);margin-top:10px}
+.mygo #dock .bank-keys{border-bottom:2px solid #497b9a;padding-inline:3px}
+.mygo #dock .bank-key{background:var(--pad-color);border-radius:7px 7px 0 0;border:1px solid #c7d9e1;border-bottom:none;color:#163b59;font-family:var(--serif);min-height:43px}
+.mygo #dock .bank-key:nth-child(odd){rotate:-2deg}
+.mygo #dock .bank-key[aria-pressed=true]{background:#205778;color:white;box-shadow:inset 0 3px 0 #80ddf2;rotate:0deg}
+.mygo #dock .bank-key[aria-pressed=true]:before{content:'';position:absolute;top:-3px;right:5px;width:7px;height:13px;background:#ff9ca5;clip-path:polygon(0 0,100% 0,100% 100%,50% 67%,0 100%)}
+.mygo #dock .bank-key:is(:hover,:focus-visible){translate:0 -2px}
+.mygo #dock .na-play{background:#205778}
+/* Four alchemical sigils. The ornament illuminates only the selected track. */
+.ave-mujica #dock{--accent:#efca8d;--line:#8f624a;background:radial-gradient(ellipse at 50% -5%,#62273e,#26101b 52%,#170d17);border:1px solid #debd8c;outline:1px solid #bb885b8c;outline-offset:-6px;box-shadow:0 12px 40px #1307118f}
+.ave-mujica #dock #sleeve{border-radius:50%;border:1px solid var(--accent);padding:2px}
+.ave-mujica #dock .bank{border-top:1px solid var(--line);margin-top:9px}
+.ave-mujica #dock .bank-heading{letter-spacing:.18em}
+.ave-mujica #dock .bank-key{border-block:1px solid #a9775e9e;min-height:50px;background:linear-gradient(90deg,transparent 4%,#b76d6724,transparent 96%);font:600 15px var(--serif);color:var(--pad-color)}
+.ave-mujica #dock .bank-key svg{width:23px}
+.ave-mujica #dock .bank-key[aria-pressed=true]{background:linear-gradient(0deg,#a44357aa,transparent),#582337;border-color:var(--pad-color);box-shadow:inset 0 1px var(--pad-color)}
+.ave-mujica #dock .bank-key[aria-pressed=true]:after{position:absolute;content:'';width:6px;height:6px;background:var(--pad-color);bottom:-3px;rotate:45deg}
+.ave-mujica #dock .bank-key:is(:hover,:focus-visible,[aria-pressed=true]) svg{filter:drop-shadow(0 0 4px currentColor);transform:scale(1.1)}
+.ave-mujica #dock .na-transport{gap:9px}
+/* Rehearsal amplifier with a woven grille, illuminated latches and a warm cabinet. */
+.ikka #dock{--ink:#fff9e9;--paper:#221e20;--line:#746652;--accent:#ffe070;color:var(--ink);background:#292528;border:3px solid #181516;box-shadow:0 0 0 2px #fff7cc,5px 6px 0 #191410,0 11px 24px #20171440;border-radius:8px}
+.ikka #dock .dock-top{padding:5px 8px;margin:-4px -6px 0;background:radial-gradient(#746854 1.1px,transparent 1.3px) 0 0/5px 5px,#1a1618;border:1px solid #625e54;border-radius:5px}
+.ikka #dock #expand{font-weight:800;text-shadow:1px 1px 1px black}
+.ikka #dock #sleeve{border:2px solid #fff9ef;border-radius:1px}
+.ikka #dock .bank{background:#ffac36;color:#271a0c;padding:6px 8px 11px;margin:6px -1px 2px;border-radius:3px;box-shadow:inset 0 0 0 1px #ffe9ae,0 2px 0 #150d09}
+.ikka #dock .bank-preview{color:inherit;font-weight:650}
+.ikka #dock .bank-key{flex-direction:column;gap:2px;background:linear-gradient(#46403d,#252126);box-shadow:0 3px #191719;border:1px solid #14100e;border-radius:4px;font:700 16px Barlow,sans-serif;letter-spacing:.06em;color:#fff6df}
+.ikka #dock .bank-key:before{content:'';width:19px;height:5px;background:#71675c;border-radius:2px;box-shadow:0 0 0 1px black}
+.ikka #dock .bank-key[aria-pressed=true]{box-shadow:inset 0 4px 4px #14100e;translate:0 2px}
+.ikka #dock .bank-key[aria-pressed=true]:before,.ikka #dock .bank-key:hover:before{background:var(--pad-color);box-shadow:0 0 7px var(--pad-color)}
+.ikka #dock .bank-key:focus-visible{outline-color:black}
+.ikka #dock .notes-audio .na-play{border-radius:9px;background:#e2ff42;color:#201d17;box-shadow:0 3px 0 #0b0804}
+.ikka #dock .notes-audio .na-play:after{display:none}
+.ikka #dock .notes-audio .na-play:is(:hover,:focus-visible){background:#fffb8b;color:#211c19}
+/* Five channels from the first digital mini album. */
+.yumemita #dock{--line:#bcb0dd;--accent:#622d9f;--ink:#33195a;--paper:#fffbff;border:2px solid var(--ink);border-radius:15px;background:#fffbff;box-shadow:4px 4px var(--ink),0 14px 48px #30115940}
+.yumemita #dock .dock-top{margin:-10px -14px 3px;padding:9px 14px;background:linear-gradient(120deg,#dcfaff,#ffe9fc);border-bottom:2px solid var(--ink)}
+.yumemita #dock #sleeve{border:1.5px solid var(--ink);border-radius:8px;box-shadow:2px 2px var(--ink)}
+.yumemita #dock .bank{padding-top:5px}
+.yumemita #dock .bank-preview{font-size:11.5px}
+.yumemita #dock .bank-key{border:1.5px solid var(--ink);border-radius:9px;font:700 11px var(--body);flex-direction:column;gap:4px;background:color-mix(in srgb,var(--pad-color) 15%,white);box-shadow:2px 3px var(--ink)}
+.yumemita #dock .bank-key:is(:hover,:focus-visible,[aria-pressed=true]){background:color-mix(in srgb,var(--pad-color) 57%,white)}
+.yumemita #dock .bank-key[aria-pressed=true]{translate:1px 2px;box-shadow:inset 0 0 0 1px var(--ink)}
+.yumemita #dock .bank-key[aria-pressed=true]:before{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;background:#62fff1;border:1px solid #33275b;border-radius:50%;z-index:1}
+.yumemita #dock .bank-face{display:block;position:relative;overflow:hidden;width:31px;height:31px;border-radius:50%;background:var(--pad-color)}
+.yumemita #dock .bank-portrait{position:absolute;width:445%;top:-43%;left:50%;translate:-50% 0;max-width:none}
+@media(max-width:680px){
+ .yumemita #dock .dock-top{margin:-8px -11px 2px;padding:8px 11px}
+ #dock .bank-keys{gap:5px}
+ #dock .bank-heading,#dock .bank-preview{font-size:11.5px}
+ #dock #dock-body>.under :is(.sync,.auto){font-size:12.5px}
+ .mygo #dock{padding-left:16px}
+ .mygo #dock .bank-key{font-size:13px}
+ .ave-mujica #dock .bank-key{gap:3px;font-size:13px}
+ .ave-mujica #dock .bank-key svg{width:20px}
+ .ave-mujica #dock .na-transport{gap:5px}
+}
+@media(max-height:505px){
+ #dock #dock-body{max-height:calc(100svh - 110px)}
+}
+#dock .bank-preview{margin-left:auto}
+#dock .bank-jump{font-size:12px;font-weight:650;color:var(--accent);flex:none;text-underline-offset:3px;padding:5px 0;margin:-5px 0}
+#dock .bank-jump:hover{text-decoration:underline}
+.ikka #dock .bank-jump{color:#201b13}
+#dock .bank-jump:focus-visible{outline:2px solid currentColor;outline-offset:1px}

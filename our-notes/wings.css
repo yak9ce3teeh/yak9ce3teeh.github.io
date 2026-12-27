@@ -1,0 +1,135 @@
+/* Each cover is completely opaque from 290 ms to at least 395 ms.
+   The tour swaps the document under the cover at 325 ms. */
+#wipe[data-wings] .wipe-band{animation:none;background:none;border:none;overflow:hidden}
+#wipe[data-wings] .wipe-name{animation:none;inset:0;gap:0;flex-direction:column;padding:0 5vw}
+#wipe[data-wings] .wipe-name>svg:first-child:not(.w-mask),#wipe[data-wings] .wipe-name>svg:not([class]){display:none}
+#wipe[data-wings] .wipe-name>span{max-width:88%;text-wrap:balance;overflow-wrap:anywhere;line-height:1.21}
+#wipe[data-wings] .wipe-name::before{content:attr(data-cue);font:700 clamp(14px,2vw,30px)/1.5 Barlow,sans-serif;letter-spacing:.17em}
+#wipe[data-wings] .wipe-name.w-long>span{font:700 clamp(19px,3.5vw,67px)/1.45 var(--body)}
+#wipe[data-wings] .wipe-band>*{display:block;position:absolute}
+#wipe:not(.swipe) .wipe-band>*{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#wipe[data-wings].swipe{display:none}}
+
+/* Loose leaves pass over an inked constellation. */
+#wipe[data-wings=mygo]{color:#10547a}
+#wipe[data-wings=mygo] .w-paper{inset:-38% -22%;background:#196798;box-shadow:0 0 3vw #11305766}
+#wipe[data-wings=mygo] .w-blue{background:#90defb}
+#wipe[data-wings=mygo] .w-leaf{
+  background:
+   radial-gradient(circle at 50% 50%,#e2f7f9c9,transparent 40%),
+   repeating-linear-gradient(#ffffff00 0 34px,#4587aa2e 34px 35px),#f4fbff;
+}
+#wipe[data-wings=mygo] .w-leaf::before{content:'';position:absolute;inset:0 0 0 19%;border-left:2px solid #d5868b5c}
+#wipe .w-sky{left:50%;top:50%;width:max(80vw,81vh);max-width:none;translate:-50% -50%;color:#45a1d0}
+#wipe[data-wings=mygo] .wipe-name>span{font-size:clamp(50px,10vw,168px);line-height:1;rotate:-5deg}
+#wipe[data-wings=mygo] .wipe-name::before{background:#b3e8fb9c;padding:.05em 1em;rotate:2deg;font-size:clamp(14px,1.5vw,26px)}
+#wipe .w-scratch{width:min(46vw,60vh);color:#278ebf}
+#wipe .w-ink{stroke-width:2;stroke-dasharray:1}
+#wipe .w-plane{transform-origin:center;transform-box:fill-box}
+#wipe[data-wings=mygo].swipe .w-paper{animation:wing-page .66s ease-in-out both}
+#wipe[data-wings=mygo].swipe .w-blue{animation-delay:34ms}
+#wipe[data-wings=mygo].swipe .w-leaf{animation-delay:64ms}
+#wipe[data-wings=mygo].swipe .w-sky{animation:wing-fade .76s both}
+#wipe[data-wings=mygo].swipe .w-ink{animation:wing-trace .49s .08s both}
+#wipe[data-wings=mygo].swipe .w-plane{animation:wing-flight .75s both}
+#wipe[data-wings=mygo].swipe .wipe-name{animation:wing-ink .76s var(--ease) both}
+@keyframes wing-page{0%{transform:translate3d(-117%,15%,0) rotate(-13deg)}34%,62%{transform:translate3d(0,0,0) rotate(-4deg)}100%{transform:translate3d(116%,-16%,0) rotate(14deg)}}
+@keyframes wing-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes wing-flight{0%,13%{transform:translate(-700px,190px) rotate(13deg)}43%,60%{transform:none}100%{transform:translate(455px,-170px) rotate(15deg)}}
+@keyframes wing-ink{0%,25%{opacity:0;transform:translate(-15%,6%) rotate(-7deg)}41%,60%{opacity:1;transform:none}85%,100%{opacity:0;transform:translate(12%,-6%) rotate(3deg)}}
+@keyframes wing-fade{0%,19%,90%,100%{opacity:0}36%,62%{opacity:1}}
+
+/* Gathering folds meet under an embroidered valance. */
+#wipe[data-wings=ave-mujica]{color:#ffdb9c}
+#wipe .w-curtain{
+  width:51%;top:-4%;bottom:-4%;
+  background:
+   radial-gradient(ellipse at 85% 45%,#fc4b481f,transparent 64%),
+   repeating-linear-gradient(94deg,#300415 0%,#640819 4%,#ab1832 9%,#690c22 13%,#390412 17%,#1b0411 20%);
+}
+#wipe .w-curtain::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#12000bbd,transparent 28%,#22011442 70%,#0e000a94);box-shadow:inset -3vw 0 3vw #17000891}
+#wipe .w-right{right:0;scale:-1 1}
+#wipe .w-left{left:0}
+#wipe .w-curtain .w-rope{position:absolute;inset:0;width:100%;height:100%;color:#efbd73}
+#wipe .w-valance{position:absolute;inset:-2% -2% auto;width:104%;height:28%;color:#edbb77;filter:drop-shadow(0 13px 10px #13010b88)}
+#wipe[data-wings=ave-mujica] .wipe-name{background:radial-gradient(ellipse 46% 35% at center,#1b020ffd 4%,#230414c9 48%,transparent 99%);text-shadow:0 .05em .09em #1d000e}
+#wipe[data-wings=ave-mujica] .wipe-name>span{font-weight:600;letter-spacing:.05em;font-size:clamp(44px,7vw,124px);font-variant:small-caps;order:3}
+#wipe[data-wings=ave-mujica] .wipe-name::before{font:600 clamp(13px,1.65vw,27px) Opera,serif;letter-spacing:.32em;margin:1.2vh 0 .3vh;order:2}
+#wipe .w-mask{order:1;width:clamp(104px,18vw,280px);max-height:24vh;color:#ffda94;filter:drop-shadow(0 3px 7px #240614)}
+#wipe[data-wings=ave-mujica].swipe .w-curtain{animation:wing-curtain .78s cubic-bezier(.52,.04,.25,.96) both}
+#wipe[data-wings=ave-mujica].swipe .w-valance{animation:wing-festoon .75s var(--ease) both}
+#wipe[data-wings=ave-mujica].swipe .wipe-name{animation:wing-fade .75s both}
+#wipe[data-wings=ave-mujica].swipe .w-mask{animation:wing-mask .75s both}
+@keyframes wing-curtain{0%{transform:translateX(-102%) skew(-4deg)}36%,56%{transform:none}100%{transform:translateX(-115%) skew(5deg)}}
+@keyframes wing-festoon{0%,12%{transform:translateY(-115%)}43%,63%{transform:none}100%{transform:translateY(-110%)}}
+@keyframes wing-mask{0%,16%{transform:translateY(-24vh) rotate(-12deg)}41%{transform:translateY(3px) rotate(4deg)}58%{transform:none}92%,100%{transform:translateY(-26vh) rotate(18deg)}}
+
+/* Ink, speed lines and a comic sound-effect sticker. */
+#wipe[data-wings=ikka]{color:#181513;--sun:#ffdd1f}
+#wipe .w-impact{inset:-12%;background:
+ repeating-conic-gradient(from -7deg at 50% 50%,transparent 0 9deg,#ffef68 9.4deg 14deg,#ffdb00 15deg 19deg),
+ repeating-conic-gradient(at 50% 50%,#ffbc20 0 6deg,#ffdd1f 6deg 18deg,#ff8432 19deg 25deg)}
+#wipe .w-impact::before{content:'';position:absolute;inset:0;background:radial-gradient(#63220050 1.25px,transparent 1.6px) 0 0/7px 7px}
+#wipe .w-stripe{left:-20%;width:140%;height:22%;
+  background:repeating-conic-gradient(#141115 0 25%,#fffee9 25% 50%) 0 0/44px 44px;
+  border-block:9px solid;box-shadow:0 7px 0 #fd6f29;rotate:-7deg}
+#wipe .w-upper{top:-6%}
+#wipe .w-lower{bottom:-6%;scale:-1 1}
+#wipe .w-burst{width:min(99vw,145vh);height:73vh;left:50%;top:50%;translate:-50% -50%;rotate:-6deg;filter:drop-shadow(.6vmin 1vmin 0 #1a1314)}
+#wipe .w-bolt{width:clamp(82px,18vw,358px);top:19%;right:10%;rotate:5deg;filter:drop-shadow(.4vw .5vw 0 #201619)}
+#wipe .w-bolt:last-child{top:auto;bottom:18%;right:auto;left:9%;rotate:180deg}
+#wipe[data-wings=ikka] .wipe-name{rotate:-7deg}
+#wipe[data-wings=ikka] .wipe-name>span{
+  font:400 clamp(27px,min(9.7vw,15vh),170px)/1.14 Flyer,var(--body);
+  display:block;text-transform:uppercase;letter-spacing:.01em;text-shadow:.037em .037em #ff7a23;
+}
+#wipe[data-wings=ikka] .wipe-name.w-long>span{max-width:64%;font-size:clamp(20px,3.4vw,60px)}
+#wipe[data-wings=ikka] .wipe-name::before{background:#181418;color:#f2fb56;rotate:5deg;font-size:clamp(15px,2vw,34px);letter-spacing:.1em;padding:0 .55em;line-height:1.55}
+#wipe[data-wings=ikka].swipe .w-impact{animation:wing-slam .73s var(--ease) both}
+#wipe[data-wings=ikka].swipe .w-stripe{animation:wing-stripe .77s ease-in-out both}
+#wipe[data-wings=ikka].swipe :is(.w-burst,.wipe-name){animation:wing-burst .73s ease-out both}
+#wipe[data-wings=ikka].swipe .w-bolt{animation:wing-lightning .72s ease-out both}
+@keyframes wing-slam{0%{transform:translateX(-115%) skew(-6deg)}34%,62%{transform:none}100%{transform:translateX(119%) skew(-6deg)}}
+@keyframes wing-stripe{0%{transform:translateX(-108%)}33%,53%{transform:none}100%{transform:translateX(108%)}}
+@keyframes wing-burst{0%,17%{opacity:0;transform:scale(.1) rotate(24deg)}34%{opacity:1;transform:scale(1.07) rotate(-2deg)}43%,59%{opacity:1;transform:none}84%,100%{transform:scale(.4) rotate(10deg);opacity:0}}
+@keyframes wing-lightning{0%,23%{transform:translate(125%,-175%)}39%,64%{transform:none}95%,100%{transform:translate(165%,-155%)}}
+
+/* Old-school channel switch, assembled in a diagonal sweep of 96 pixels. */
+#wipe[data-wings=yumemita]{color:#30205d}
+#wipe[data-wings=yumemita] .wipe-band{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(8,1fr)}
+#wipe .wipe-band .w-pixel{position:relative;margin:-1px;background:hsl(calc(251 + var(--tint)*9) 84% calc(78% + var(--tint)*2%))}
+#wipe[data-wings=yumemita] .wipe-name{inset:50% auto auto 50%;translate:-50% -50%;width:min(82vw,730px);min-height:min(49vh,320px,66vw);padding:clamp(56px,7vw,88px) 2vw clamp(26px,4vw,50px);
+  background:linear-gradient(#ffb1df 0 37px,#30205d 37px 40px,#fff9ff 40px);
+  border:4px solid;border-radius:13px;box-shadow:8px 8px 0 #33235e,14px 14px #f086cc;
+}
+#wipe[data-wings=yumemita] .wipe-name::before{position:absolute;top:9px;left:16px;font:400 15px/1.25 Screen,monospace;letter-spacing:0}
+#wipe[data-wings=yumemita] .wipe-name>span{font:700 clamp(32px,6vw,94px)/1.25 Bubble,var(--body);text-shadow:3px 3px #ff97c7}
+#wipe[data-wings=yumemita] .wipe-name.w-long>span{font-size:clamp(19px,3vw,42px)}
+#wipe .w-channels{display:flex;position:absolute;right:15px;top:8px;gap:6px}
+#wipe .w-heart{width:23px}
+#wipe .w-load{position:relative;display:block;margin-top:2.5vh;width:69%;height:clamp(15px,2.9vh,27px);border:3px solid;border-radius:4px;overflow:hidden}
+#wipe .w-load::before{content:'';position:absolute;inset:2px;background:repeating-linear-gradient(90deg,#8b62eb 0 11px,transparent 11px 13px)}
+#wipe[data-wings=yumemita].swipe .w-pixel{animation:wing-pixels .65s var(--lag) steps(3,end) both}
+#wipe[data-wings=yumemita].swipe .wipe-name{animation:wing-window .76s steps(6,end) both}
+#wipe[data-wings=yumemita].swipe .w-load::before{animation:wing-progress .38s .14s steps(9,end) both}
+#wipe[data-wings=yumemita].swipe .w-heart{animation:wing-heart .24s steps(3,end) 3}
+#wipe[data-wings=yumemita].swipe .w-heart:nth-child(2){animation-delay:.055s}
+#wipe[data-wings=yumemita].swipe .w-heart:nth-child(3){animation-delay:.11s}
+@keyframes wing-pixels{0%,100%{transform:scale(0)}29%,62%{transform:scale(1)}}
+@keyframes wing-window{0%,16%,90%,100%{transform:scale(.05);opacity:0}34%,64%{transform:none;opacity:1}}
+@keyframes wing-heart{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes wing-progress{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+@media(max-width:680px){
+  #wipe .w-sky{width:119vw}
+  #wipe .w-curtain .w-rope{width:128%;left:-28%}
+  #wipe .w-burst{height:51vh;width:105vw}
+  #wipe .w-stripe{height:25%;background-size:30px 30px}
+  #wipe[data-wings=mygo] .wipe-name.w-long>span{font-size:clamp(21px,5.5vw,32px)}
+  #wipe[data-wings=ave-mujica] .wipe-name{background:radial-gradient(ellipse 93% 32% at center,#21010ffd,#230414d4 39%,transparent 78%)}
+}
+@media(max-height:400px){
+  #wipe .w-mask{max-height:19vh}
+  #wipe[data-wings] .wipe-name.w-long>span{font-size:clamp(16px,4.5vh,23px)}
+  #wipe[data-wings=yumemita] .wipe-name{padding:46px 0 14px}
+}

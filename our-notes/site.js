@@ -270,7 +270,14 @@ const fnum=n=>n.toLocaleString('en-US');
 let sortBy='comments';
 const query=$('#track-query');
 const cloudLink='https://music.163.com/song?id=';
+document.addEventListener('notes:pick',e=>{
+ const i=e.detail;
+ if(!Number.isInteger(i)||!d.tracks[i])return;
+ guide?.manual();
+ player.select(i,player.hasSource(i));
+});
 function drawTrack(){
+ compact.dataset.track=String(selected);
  const t=d.tracks[selected];
  const fallback=d.art[selected%4], duration=Math.round(t.ms/1000);
  const seconds=Math.floor(duration/60)+':'+pad(duration%60);
