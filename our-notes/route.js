@@ -69,7 +69,7 @@ if(dressing){
 }
 function setCostume(daily){
  const changed=daywear!==!!daily;
- daywear=!!daily;
+ daywear=!!daily;if(changed)engine?.wardrobe(daywear);
  
  if(!at||at===3)castButtons.forEach((btn,i)=>{
   const sheet=daywear?outfits[i].daily:outfits[i],im=btn.children[1];
@@ -276,7 +276,7 @@ lens.addEventListener('pointermove',e=>{
  movePhoto(gesture[2],gesture[3],e.clientX-gesture[0],e.clientY-gesture[1],gesture[4],gesture[5]);
 });
 lens.addEventListener('lostpointercapture',()=>gesture=null);
-print.style.backgroundImage='url('+slug+'-frames.webp?v=9)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
+print.style.backgroundImage='url('+slug+'-frames.webp?v=10)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
 new ResizeObserver(postPositions).observe(scope);
 Q('tools').onclick=e=>{
  const f=e.target.dataset.z;if(!f)return;
@@ -413,8 +413,8 @@ stage.addEventListener('pointermove',e=>{
  engine.track(Math.max(-1,Math.min(1,2*(e.clientX-box.left)/box.width-1)),Math.max(-1,Math.min(1,2*(e.clientY-box.top)/box.height-1)));
 },{passive:true});
 stage.addEventListener('pointerleave',()=>engine?.track(0,0));
-import('./lens.js?v=9').then(lib=>{
- const fields=lib.acquire(slug);fields.catch(()=>{});
+import('./lens.js?v=10').then(lib=>{
+ const fields=lib.acquire(conf);fields.catch(()=>{});
  lib.inspect(conf,lens,scope,print,i=>{
   if(i===25){to('story');return}
   if(i>=20){choosePerson(i-20);return}
@@ -422,6 +422,6 @@ import('./lens.js?v=9').then(lib=>{
  },i=>i===25?T('经纪人 · 乐队故事','マネージャー · 物語','經紀人 · 樂團故事'):i>=20?names5[i-20]:i>=7?T(...roomWords[i-7]):T(...views[i].title)+'  ·  '+T(...names[i])+'  ↗',()=>engine,()=>corner);
  return lib.build(lens,scope,conf,project,reduce,false,fields)
 }).then(instance=>{
- engine=instance;engine.select(profile);engine.change(corner||at,!pendingTravel,!hidden);pendingTravel=false;groupCaption();
+ engine=instance;if(daywear)engine.wardrobe(true);engine.select(profile);engine.change(corner||at,!pendingTravel,!hidden);pendingTravel=false;groupCaption();
 }).catch(err=>{console.warn('3D',err);lens.classList.add('posters');postPositions();groupCaption()});
 })();

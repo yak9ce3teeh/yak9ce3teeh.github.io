@@ -31,17 +31,22 @@ main{overflow:hidden;position:relative;isolation:isolate;background:var(--sea);t
 #sea canvas,#frozen img{width:100%;height:100%;display:block}
 #frozen{pointer-events:none}
 #actors{pointer-events:none}
-.beacon{--w:clamp(118px,min(14vw,22vh),213px);position:absolute;z-index:3;width:var(--w);height:calc(var(--w)*.55);left:var(--x);top:var(--y);transform:translate(-50%,-100%);pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;filter:drop-shadow(0 6px 6px #1634542b);isolation:isolate}
-.tack{position:absolute;bottom:-16px;width:3px;height:32px;left:calc(50% - 1.5px);background:var(--key);z-index:-1}
-.badge{display:grid;position:absolute;inset:0;grid-template-rows:1fr auto;place-items:center;background:#fffefa;border:2px solid var(--key);border-radius:clamp(11px,1.2vw,22px);box-shadow:0 3px 0 var(--key),0 0 0 3px #fffaf3,0 3px 0 3px #fffaf3;transition:transform .19s}
-.badge:after{content:'';background:var(--key);clip-path:polygon(0 0,100% 0,100% 100%,83% 100%,83% 29%,15% 97%,3% 85%,71% 17%,0 17%);width:clamp(6px,.72vw,11px);aspect-ratio:1;position:absolute;top:9%;right:6%}
-.beacon img{display:block;position:absolute;width:84%;height:65%;top:5%;object-fit:contain;pointer-events:none}
-.beacon[data-band=millsage] img{width:80%;height:58%;top:10%}
-.badge span{position:absolute;bottom:3%;display:block;width:100%;font:700 clamp(11px,min(1vw,1.55vh),16px)/1.42 system-ui,sans-serif;text-align:center;color:var(--key);letter-spacing:.1em}
-.badge span:before{display:inline-block;content:'';width:.47em;height:.47em;background:currentColor;transform:rotate(45deg);margin-right:.6em;vertical-align:.17em}
+
+.beacon{--w:clamp(117px,min(13.55vw,27.4vh),222px);position:absolute;z-index:3;width:var(--w);height:calc(var(--w)*.48);left:var(--x);top:var(--y);transform:translate(-50%,-100%);pointer-events:auto;display:grid;place-items:center}
 .beacon:hover,.beacon:focus-visible{z-index:9}
-.beacon:hover .badge,.beacon:focus-visible .badge{transform:translateY(-6px) scale(1.05);box-shadow:0 4px 0 var(--key),0 0 0 4px white,0 10px 16px #10173c42}
-.beacon.recent .badge:before{content:'●';color:white;display:block;text-align:center;width:19px;height:19px;background:var(--key);border:2px solid white;line-height:17px;font-size:9px;border-radius:50%;position:absolute;left:-5px;top:-5px}
+.badge{position:absolute;inset:0;display:grid;place-items:center;transition:transform .2s;filter:drop-shadow(0 1px 1px var(--key)) drop-shadow(0 0 5px var(--key)) drop-shadow(0 2px 10px var(--key))}
+.beacon img{display:block;position:absolute;width:97%;height:96%;object-fit:contain;pointer-events:none;filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(0 -2px white)}
+.beacon[data-band=millsage] img{width:96%;height:73%;filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(0 -2px white) drop-shadow(0 0 2px white)}
+.badge span{position:absolute;bottom:-1.42em;display:block;font:700 13px/1.6 system-ui,sans-serif;text-align:center;color:white;letter-spacing:.08em;opacity:0;padding:0 .85em;background:#1a304eeb;border-radius:9px}
+.beacon:hover .badge,.beacon:focus-visible .badge{transform:translateY(-3px) scale(1.09)}
+.beacon:hover span,.beacon:focus-visible span{opacity:1}
+.pin{position:absolute;transform:translate(-50%,-100%);width:clamp(22px,min(3vw,5.8vh),44px);aspect-ratio:.79;pointer-events:auto;color:white;filter:drop-shadow(0 0 2px white) drop-shadow(0 0 5px var(--key));z-index:2;transition:scale .16s}
+.pin:before{position:absolute;content:'';left:6%;top:6%;width:82%;aspect-ratio:1;background:linear-gradient(125deg,color-mix(in srgb, var(--key) 75%, white),var(--key));border:2px solid white;box-shadow:inset 0 0 0 2px #ffffff58;transform:rotate(45deg);border-radius:50% 50% 9% 50%}
+.pin:after{position:absolute;content:'';left:32%;top:25%;width:42%;aspect-ratio:1;background:white;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
+.pin:hover,.pin.recent{scale:1.16;transform-origin:0 0;filter:drop-shadow(0 0 5px white) drop-shadow(0 0 8px var(--key))}
+#leads circle{display:none}
+#leads path{opacity:.64;stroke-width:2}
+#leads path:last-of-type{opacity:.8;stroke-width:1.4}
 #leads{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .area{position:absolute;transform:translate(-50%,-50%);border-radius:4px;padding:3px 8px;color:white;background:#1b3e5dd9;white-space:nowrap;font-size:12px;letter-spacing:.1em;text-align:center;pointer-events:none}
 .area.bay{color:#19567d;background:transparent;font-size:clamp(16px,1.8vw,28px);letter-spacing:.26em}
@@ -52,22 +57,27 @@ main{overflow:hidden;position:relative;isolation:isolate;background:var(--sea);t
 #tools button:hover,#mode:hover{color:#00877d;background:#65bfcd23}
 #mode{width:34px;height:34px}
 #tools svg,#mode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
-#legend{position:absolute;left:clamp(14px,2.6vw,44px);bottom:clamp(17px,3vh,46px);color:var(--ink);background:var(--wash);padding:13px 22px 16px;box-shadow:0 5px 25px #1447751f;border:1px solid var(--rule);border-radius:5px 23px 5px 5px;pointer-events:none;max-width:70%;display:grid;gap:4px;z-index:2}
-#legend small{font:700 13px Barlow,sans-serif;letter-spacing:.2em;color:#228992}
-#legend strong{font-size:clamp(17px,1.5vw,26px);letter-spacing:.03em}
-#legend div{font-size:12px;font-weight:500}
+
+
+
+
 #north{position:absolute;pointer-events:none;top:2.7%;left:2.3%;z-index:2;color:#173858;font:700 16px Barlow,sans-serif;display:grid;place-items:center;filter:drop-shadow(0 0 3px white)}
 #north svg{width:37px;height:39px;overflow:visible}
-@media(min-width:801px){#home{display:none}}@media(max-width:800px){header{gap:11px}header strong{padding-left:12px}header>a{display:none}footer strong{display:none}footer{font-size:11px;gap:10px}#legend{padding:10px 14px}#legend small{font-size:11px}.badge:after{font-size:11px;right:4px;top:4px}.area{font-size:10px}}
-@media(max-width:600px){:root{--head:56px;--foot:44px}header{gap:9px;padding:0 11px}header strong{padding-left:10px;font-size:14px;letter-spacing:.06em;white-space:nowrap}header>b i{display:none}#mode{width:23px}select{font-size:11px;max-width:72px}.beacon{--w:clamp(93px,28vw,135px)}.badge{border-radius:12px}.badge span{font-size:10px;bottom:1%}#tools{padding:3px}#tools button{width:34px;height:34px}#north svg{width:29px;height:32px}#north{left:4%}#legend{left:10px;bottom:16px;padding:9px 14px}#legend strong{font-size:15px}#legend div{font-size:11px}.area{padding:2px 4px;font-size:9px}footer{padding:0 12px;letter-spacing:0}#home{font:700 12px Barlow,sans-serif}}
-@media(max-height:560px){:root{--head:43px;--foot:28px}.beacon{--w:clamp(86px,14vw,112px)}#legend{display:none}#tools{right:8px;bottom:9px}#tools button{width:31px;height:31px}#north{left:1%}h1{font-size:26px}.badge span{font-size:10px}footer{font-size:10px}.area{display:none}}
+@media(min-width:801px){#home{display:none}}@media(max-width:800px){header{gap:11px}header strong{padding-left:12px}header>a{display:none}footer strong{display:none}footer{font-size:11px;gap:10px}.badge:after{font-size:11px;right:4px;top:4px}.area{font-size:10px}}
+@media(max-width:600px){:root{--head:56px;--foot:44px}header{gap:9px;padding:0 11px}header strong{padding-left:10px;font-size:14px;letter-spacing:.06em;white-space:nowrap}header>b i{display:none}#mode{width:23px}select{font-size:11px;max-width:72px}.beacon{--w:clamp(93px,28vw,135px)}.badge{border-radius:12px}.badge span{font-size:10px;bottom:1%}#tools{padding:3px}#tools button{width:34px;height:34px}#north svg{width:29px;height:32px}#north{left:4%}.area{padding:2px 4px;font-size:9px}footer{padding:0 12px;letter-spacing:0}#home{font:700 12px Barlow,sans-serif}}
+@media(max-height:560px){:root{--head:43px;--foot:28px}.beacon{--w:clamp(86px,14vw,112px)}#tools{right:8px;bottom:9px}#tools button{width:31px;height:31px}#north{left:1%}h1{font-size:26px}.badge span{font-size:10px}footer{font-size:10px}.area{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #hide[aria-pressed=false] .slash{display:none}
 #hide[aria-pressed=true]{background:#45c4c841}
-main.clean #actors,main.clean #legend{visibility:hidden}
-#frozen img{mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+main.clean #actors{visibility:hidden}
+
 #leads g.hot circle{r:10px;stroke-width:4;filter:drop-shadow(0px 1px 4px #0007)}
 #leads g.hot path:last-of-type{stroke-width:4px}
+.beacon[data-band=ave-mujica] img{width:100%;height:116%}
+@media(max-width:650px){.pin{width:21px}.badge{filter:drop-shadow(0 1px 1px var(--key)) drop-shadow(0 0 5px var(--key)) drop-shadow(0 1px 6px var(--key))}}
+@media(max-height:476px){.pin{width:19px}}
+@media(min-width:490px) and (min-aspect-ratio:6/5){#tools{flex-direction:row;right:1.6vw;bottom:2.5%;border-radius:25px}#tools button+button{border-top:0;border-left:1px solid var(--rule);border-radius:0}#tools button:last-child{border-radius:0 50% 50% 0}}
+@media(max-height:476px){.beacon{--w:clamp(78px,min(13vw,29vh),120px)}}
 </style></head>
 <body>
 <header><h1>Our Notes</h1><strong>TOKYO MAP</strong><b aria-hidden="true"><i style="background:#48a4cf"></i><i style="background:#a43b60"></i><i style="background:#f3b22c"></i><i style="background:#b56ed5"></i><i style="background:#7178a2"></i></b><button id="mode" aria-label="昼夜"><svg viewBox="0 0 24 24"><path d="M21.5 14A10 10 0 0 1 10 2.5 10 10 0 1 0 21.5 14Z"/></svg></button><select aria-label="Language"><option value="zh-Hans">简体中文</option><option value="ja">日本語</option><option value="zh-Hant">繁體中文</option></select><a href="https://yak9ce3teeh.github.io/#music">YAK9CE3TEEH</a></header>
@@ -75,15 +85,14 @@ main.clean #actors,main.clean #legend{visibility:hidden}
 <div id="sea"><div id="frozen"></div></div>
 <div id="actors">
 <svg id="leads"></svg>
-<a class="beacon" style="--x:34%;--y:27%;--key:#087bad" data-band="mygo" href="https://bang-dream-our-notes.onrender.com/mygo.html"><div class="badge"><img src="logo1.webp" alt="MyGO!!!!!"><span>池袋西口</span></div></a>
-<a class="beacon" style="--x:56%;--y:31%;--key:#a12f4c" data-band="ave-mujica" href="https://bang-dream-our-notes.onrender.com/ave-mujica.html"><div class="badge"><img src="logo2.webp" alt="Ave Mujica"><span>東池袋</span></div></a>
-<a class="beacon" style="--x:18%;--y:55%;--key:#a84812" data-band="ikka" href="https://bang-dream-our-notes.onrender.com/ikka.html"><div class="badge"><img src="logo5.webp" alt="一家Dumb Rock!"><span>杉並</span></div></a>
-<a class="beacon" style="--x:78%;--y:42%;--key:#82409e" data-band="yumemita" href="https://bang-dream-our-notes.onrender.com/yumemita.html"><div class="badge"><img src="logo3.webp" alt="夢限大みゅーたいぷ"><span>秋葉原</span></div></a>
-<a class="beacon" style="--x:68%;--y:75%;--key:#504585" data-band="millsage" href="https://millsage-website.onrender.com/"><div class="badge"><img src="millsage-logo.svg" alt="millsage"><span>お台場</span></div></a>
+<a class="beacon" style="--x:34%;--y:27%;--key:#1285c7" data-band="mygo" href="https://bang-dream-our-notes.onrender.com/mygo.html"><div class="badge"><img src="logo1.webp" alt="MyGO!!!!!"><span>燈的笔记本</span></div></a>
+<a class="beacon" style="--x:56%;--y:31%;--key:#aa073c" data-band="ave-mujica" href="https://bang-dream-our-notes.onrender.com/ave-mujica.html"><div class="badge"><img src="logo2.webp" alt="Ave Mujica"><span>人偶剧场</span></div></a>
+<a class="beacon" style="--x:18%;--y:55%;--key:#e27d15" data-band="ikka" href="https://bang-dream-our-notes.onrender.com/ikka.html"><div class="badge"><img src="logo5.webp" alt="一家Dumb Rock!"><span>合租屋</span></div></a>
+<a class="beacon" style="--x:78%;--y:42%;--key:#ff647e" data-band="yumemita" href="https://bang-dream-our-notes.onrender.com/yumemita.html"><div class="badge"><img src="logo3.webp" alt="夢限大みゅーたいぷ"><span>虚拟空间</span></div></a>
+<a class="beacon" style="--x:68%;--y:75%;--key:#962acb" data-band="millsage" href="https://millsage-website.onrender.com/"><div class="badge"><img src="millsage-logo.svg" alt="millsage"><span>车库排练室</span></div></a>
 </div>
 <div id="north"><span>N</span><svg viewBox="0 0 40 40"><path fill="#ff5151" stroke="#fff" d="M20 0 28 24 20 20 12 24Z"/><path fill="currentColor" stroke="#fff" d="M20 40 28 16 20 20 12 16Z"/></svg></div>
-<div id="legend"><small>01 — 05　/　BAND SELECT</small><strong>选择乐队</strong><div>轻点标志进入 · 拖动旋转地图</div></div>
 <div id="tools"><button id="hide" aria-label="隐藏标志" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3.4"/><path d="M3 3l18 18" class="slash"/></svg></button><button id="plus" aria-label="放大">＋</button><button id="reset" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button><button id="minus" aria-label="缩小">−</button></div>
 </main>
-<footer><strong>35°40′ N　139°45′ E</strong><span>同人导览 · 位置为区域示意</span><a id="home" href="https://yak9ce3teeh.github.io/#music">YAK9CE3TEEH</a></footer>
-<script type="module" src="tokyo.js?v=7"></script></body></html>
+<footer><strong>OUR NOTES　/　TOKYO</strong><span>同人导览 · 位置为区域示意</span><a id="home" href="https://yak9ce3teeh.github.io/#music">YAK9CE3TEEH</a></footer>
+<script type="module" src="tokyo.js?v=10"></script></body></html>
