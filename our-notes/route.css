@@ -544,3 +544,22 @@ html#atlas,#atlas body,#atlas body #top{margin:0!important;padding:0!important;w
 
 #atlas.wide-view #journey .jr-open{z-index:6}
 @media(orientation:landscape) and (max-height:520px){#atlas.wide-view #journey .jr-open{padding:8px 10px;right:12px;bottom:12px;font-size:12px}}
+
+#atlas #journey .is-real.guide-volume+.jr-window .jr-guide img{opacity:0}
+#atlas #journey .is-real.guide-volume+.jr-window .jr-guide button::before,#atlas #journey .is-real.guide-volume+.jr-window .jr-guide button::after{display:none}
+#atlas #journey .is-real.guide-volume+.jr-window .jr-guide{will-change:translate}
+
+#atlas #journey .jr-top .jr-family{display:flex;gap:7px;align-items:center;font:700 14px var(--face);padding:6px 10px;border:1px solid var(--hair);border-radius:var(--rib)}
+#atlas #journey .jr-family:hover,#atlas #journey .jr-labels a.aim b{color:var(--stamp);background:var(--spark)}
+#atlas #journey .jr-labels a.aim svg{color:inherit}
+#atlas #journey .jr-top .jr-family svg{width:19px;height:19px}
+#atlas #journey .jr-pick{position:absolute;z-index:15;pointer-events:none;padding:8px 14px;color:var(--pen);background:var(--board);border:1px solid var(--hair);border-radius:var(--rib);font:700 14px/1.3 var(--face);box-shadow:0 6px 14px #140d2729;white-space:nowrap}
+#atlas #journey .jr-pick[hidden]{display:none}
+#atlas #journey .over-prop :is(.jr-lens,.jr-lens canvas){cursor:pointer}
+#atlas #journey .jr-software{position:absolute;width:auto;max-width:none;max-height:none;z-index:1;pointer-events:none;filter:drop-shadow(2px 4px 3px #1a10253d)}
+#atlas #journey .jr-actor span{z-index:2}
+#atlas #journey .projected{opacity:0}
+#atlas #journey .jr-guide button:has(.projected)::before,#atlas #journey .jr-guide button:has(.projected)::after,#atlas #journey .is-real+.jr-window .jr-software{display:none}
+@media(max-width:680px){#atlas #journey .jr-top .jr-family{font-size:11px;padding:6px;gap:4px}#atlas #journey .jr-top{gap:7px;padding-inline:9px}}
+@media(max-width:525px){#atlas #journey .jr-top .jr-family span{display:none}#atlas #journey .jr-top .jr-family{width:32px;height:32px}}
+@media(max-width:360px){#atlas #journey .jr-top .jr-logo img{width:67px}#atlas #journey .jr-top .jr-lang{max-width:66px}#atlas #journey .jr-top{gap:5px;padding-inline:6px}}

@@ -25,7 +25,7 @@ const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor"
 const set=html('div','journey');set.id='journey';
 doc.dataset.band=slug;doc.dataset.section='cover';
 set.innerHTML='<div class="jr-stage"><div class="jr-lens"></div><div class="jr-window"><div class="jr-prints"><div></div></div><div class="jr-layer"></div><div class="jr-guide"><button><img draggable="false" alt=""><b></b></button></div><div class="jr-labels"></div><div class="jr-cast"></div><div class="jr-tools"><button data-z="0.81">＋</button><button data-z="1.23">−</button><button data-z="0">↺</button></div><div class="jr-legend"><span></span><strong></strong><small></small></div><button class="jr-open"></button></div></div>'+
- '<div class="jr-top"><a class="jr-logo" href="#cover"><img draggable="false" src="'+logo+'" alt="'+(M?'millsage':d.name)+'"></a><a class="jr-family" href="https://bang-dream-our-notes.onrender.com/">Our Notes <i>↗</i></a><span class="jr-divider"></span><a class="jr-archive"></a><select class="jr-lang" aria-label="Language"></select><button class="jr-audio">'+icon(5)+'<span></span></button></div>'+
+ '<div class="jr-top"><a class="jr-logo" href="#cover"><img draggable="false" src="'+logo+'" alt="'+(M?'millsage':d.name)+'"></a><a class="jr-family" href="https://bang-dream-our-notes.onrender.com/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg><span>Tokyo</span></a><span class="jr-divider"></span><a class="jr-archive"></a><select class="jr-lang" aria-label="Language"></select><button class="jr-audio">'+icon(5)+'<span></span></button></div>'+
  '<div class="jr-strip"><button class="jr-prev">‹</button><div class="jr-menu"></div><button class="jr-next">›</button></div>'+
  '<div class="jr-heading"><button class="jr-home">'+icon(0)+'</button><div><span></span><strong></strong></div><button class="jr-hide">⤢</button><button class="jr-exit">×</button></div>';
 document.body.append(set);
@@ -97,7 +97,7 @@ if(M)new MutationObserver(()=>personFocus(Math.max(0,memberTabs.findIndex(b=>b.g
 else document.addEventListener('notes:member',e=>{personFocus(e.detail.index);setCostume(e.detail.daily)});
 guide.querySelector('img').src=hero;guide.style.setProperty('--portrait','url("'+hero+'")');
 guide.style.setProperty('--hue',outfits[lead].clr);guide.querySelector('b').textContent=names5[lead]+'  ↗';guide.firstChild.onclick=()=>choosePerson(lead);
-Q('lang').innerHTML=langSel.innerHTML;Q('lang').value=langSel.value;
+Q('family').href='https://bang-dream-our-notes.onrender.com/?from='+slug;Q('lang').innerHTML=langSel.innerHTML;Q('lang').value=langSel.value;
 Q('lang').onchange=e=>{langSel.value=e.target.value;langSel.dispatchEvent(new Event('change',{bubbles:true}));translate()};
 Q('audio').onclick=()=>get(M?'sound-toggle':'__unused')?.click()||(!M&&$('.open-player').click());
 Q('archive').href=location.pathname+'?archive=1';
@@ -116,7 +116,7 @@ const groupCaption=()=>{
  let t=views[at].title;
  $('.jr-legend span').textContent=at?pad(at)+'  /  '+fullLabels[at]:routeNames[slug];
  $('.jr-legend strong').textContent=T(...t);
- $('.jr-legend small').textContent=at?T('拖动环顾 · 点右侧按钮收起内容','ドラッグで見回す','拖動環顧 · 點右側按鈕收起內容'):T('点场景标记，或选择下方栏目','舞台の印か下のメニューを選んでください','點場景標記，或選擇下方欄目');
+ $('.jr-legend small').textContent=at?T('拖动环顾 · 点右侧按钮收起内容','ドラッグで見回す','拖動環顧 · 點右側按鈕收起內容'):T('直接点场景内的物件 · 拖动环顾','小物をタップ · ドラッグで見回す','直接點場景內的物件 · 拖動環顧');
  if(!lens.classList.contains('is-real')&&at)$('.jr-legend small').textContent=T('拖动查看 · 可放大细节','ドラッグ・拡大で見る','拖動查看 · 可放大細節');
  $('span',heading).textContent=pad(at)+'   /   '+T(...t);
  $('strong',heading).textContent=titles[at]+'  '+T(...names[at]);
@@ -125,6 +125,8 @@ function translate(){
  const labels=names.map(v=>T(...v));
  buttons.forEach((b,i)=>{b.lastElementChild.textContent=labels[i];ctl(b,titles[i]+' · '+labels[i])});
  markers.forEach((a,i)=>{a.querySelector('span').textContent=labels[i+1];ctl(a,T(...views[i+1].title)+' · '+titles[i+1])});
+ Q('family').querySelector('span').textContent=T('东京地图','東京マップ','東京地圖');
+ ctl(Q('family'),T('返回东京地图','東京マップに戻る','返回東京地圖'));
  Q('archive').textContent=T('图文版','記事版','圖文版')+' ↗';
  Q('audio').lastElementChild.textContent=T('播放器','プレーヤー','播放器');
  Q('lang').value=langSel.value;
@@ -171,7 +173,7 @@ function project(pointList,actors,azimuth=0,spot=null){
   let best=null;
   for(let dy=0;dy<h;dy+=minSpace*.5)for(let sign of [-1,1])for(let dx of [0,-1,1,-2,2]){
    const cx=clamp(x+dx*rad,bw/2+9,w-bw/2-9),cy=clamp(py+dy*sign,a,high);
-   const cost=Math.hypot(cx-px,cy-py)+boxes.filter(p=>Math.abs(cx-p.x)<bw+12&&Math.abs(cy-p.y)<minSpace*.85).length*2200+(theatre?(Math.abs(cx-sx)<sh*.32+bw/2&&cy>sy-sh-20&&cy<sy+45?900:0):((cx+bw/2>w*(mobile?.59:.751)&&cy>h*(mobile?.50:.2))?350:0))+((cx+bw/2>w-145&&cy<80)?950:0)+((cx-bw/2<w*.44&&cy>h-100)?330:0);
+   const cost=(Math.hypot(cx-px,cy-py)<(mobile?32:39)?95:0)+Math.hypot(cx-px,cy-py)+(cy>py?7:0)+boxes.filter(p=>Math.abs(cx-p.x)<bw+12&&Math.abs(cy-p.y)<minSpace*.85).length*2200+(theatre?(Math.abs(cx-sx)<sh*.32+bw/2&&cy>sy-sh-20&&cy<sy+45?900:0):((cx+bw/2>w*(mobile?.59:.751)&&cy>h*(mobile?.50:.2))?350:0))+((cx+bw/2>w-145&&cy<80)?950:0)+((cx-bw/2<w*.44&&cy>h-100)?330:0);
    if(!best||cost<best.cost)best={x:cx,y:cy,cost};
   }
   boxes.push(best);b.style.left=best.x+'px';b.style.top=best.y+'px';
@@ -189,6 +191,13 @@ function project(pointList,actors,azimuth=0,spot=null){
   b.querySelector('i').hidden=!draw;b.style.setProperty('--distance',dist+'px');
  }
 }
+let relief2d=null,flatX=0,flatY=0;
+function movePhoto(x,y,dx,dy,turn,pitch){
+ dxPrint=x+dx;dyPrint=y+dy;
+ flatX=Math.min(.29,Math.max(-.29,turn-dx/Math.max(280,scope.clientWidth)*1.82));
+ flatY=Math.min(.154,Math.max(-.154,pitch-dy/Math.max(300,scope.clientHeight)*.94));
+ postPositions();
+}
 let dxPrint=0,dyPrint=0,gesture=null;
 function postPositions(){
  const w=scope.clientWidth,h=scope.clientHeight,pts=conf['pin'+at]||[];
@@ -200,8 +209,14 @@ function postPositions(){
  print.style.left=(w/2+dxPrint)+'px';print.style.top=(h/2+dyPrint)+'px';
  print.style.width=(1376*k)+'px';print.style.height=(850*k)+'px';
  if([0,3].includes(at)&&!lens.classList.contains('is-real')){
-  if(pts.length)project(pts.map(([x,y,height])=>[(x-.5)*1376*k+w/2+dxPrint*(height?Math.max(.84,1+(height-.63)*.93):1),(y-.5)*850*k+h/2+dyPrint,1,height*850*k]),at===3);
-  if(!at)scope.style.setProperty('--pan',(-.13*dxPrint)+'px');
+  if(pts.length)project(pts.map(([x,y,height],j)=>{
+   const depth=height?(outfits[j].pose[2]-conf.actors[2])/conf.actors[3]:0;
+   const stretch=height?1+flatX*(x-.5)*.84:1;
+   const offX=height?flatX*(depth+.14)*850*k*-.81:0;
+   return [(x-.5)*1376*k+w/2+dxPrint+offX,(y-.5)*850*k*stretch+h/2+dyPrint-flatY*depth*520*k,1,height*850*k*stretch];
+  }),at===3);
+  relief2d?.(flatX,flatY);
+  if(!at)scope.style.setProperty('--pan',(-.13*dxPrint-flatX*w*.146)+'px');
  }
 }
 // A short tap selects a profile. A longer motion pans, even when it starts over the drawing.
@@ -210,8 +225,8 @@ for(const b of [...castButtons,guide.firstChild]){
  b.addEventListener('pointerdown',e=>{
   if(e.button||!e.isPrimary)return;
   moved=false;b.setPointerCapture(e.pointerId);
-  const x=dxPrint,y=dyPrint;
-  touch={x:e.clientX,y:e.clientY,pan:engine&&lens.classList.contains('is-real')?engine.hold():(a,c)=>{dxPrint=x+a;dyPrint=y+c;postPositions()}};
+  const x=dxPrint,y=dyPrint,start=flatX,top=flatY;
+  touch={x:e.clientX,y:e.clientY,pan:engine&&lens.classList.contains('is-real')?engine.hold():(a,c)=>movePhoto(x,y,a,c,start,top)};
  });
  b.addEventListener('pointermove',e=>{
   if(!touch||!b.hasPointerCapture(e.pointerId))return;
@@ -227,20 +242,20 @@ for(const b of [...castButtons,guide.firstChild]){
 }
 lens.addEventListener('pointerdown',e=>{
  if(e.button||lens.classList.contains('is-real'))return;
- gesture=[e.clientX,e.clientY,dxPrint,dyPrint];
+ gesture=[e.clientX,e.clientY,dxPrint,dyPrint,flatX,flatY];
  lens.setPointerCapture(e.pointerId);
 });
 lens.addEventListener('pointermove',e=>{
  if(lens.classList.contains('is-real')||!gesture||!lens.hasPointerCapture(e.pointerId))return;
- dxPrint=gesture[2]+e.clientX-gesture[0];dyPrint=gesture[3]+e.clientY-gesture[1];postPositions();
+ movePhoto(gesture[2],gesture[3],e.clientX-gesture[0],e.clientY-gesture[1],gesture[4],gesture[5]);
 });
 lens.addEventListener('lostpointercapture',()=>gesture=null);
-print.style.backgroundImage='url('+slug+'-frames.webp?v=6)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
+print.style.backgroundImage='url('+slug+'-frames.webp?v=7)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
 new ResizeObserver(postPositions).observe(scope);
 Q('tools').onclick=e=>{
  const f=e.target.dataset.z;if(!f)return;
  if(engine&&lens.classList.contains('is-real')){if(+f)engine.magnify(+f);else engine.reset()}
- else{if(!+f)dxPrint=dyPrint=0;zoom=+f?Math.max(.73,Math.min(1.85,zoom/Number(f))):1;postPositions()}
+ else{if(!+f)flatX=flatY=dxPrint=dyPrint=0;zoom=+f?Math.max(.73,Math.min(1.85,zoom/Number(f))):1;postPositions()}
 };
 function sectionOf(id){
  if(['cover','home','top',''].includes(id))return 0;
@@ -252,7 +267,7 @@ function sectionOf(id){
  return -1;
 }
 function fly(n,snap=false){
- zoom=1;dxPrint=dyPrint=0;scope.style.removeProperty('--pan');print.style.backgroundPosition=n*100/6+'% center';print.parentElement.style.setProperty('--loc',print.style.backgroundPosition);postPositions();
+ zoom=1;flatX=flatY=dxPrint=dyPrint=0;scope.style.removeProperty('--pan');print.style.backgroundPosition=n*100/6+'% center';print.parentElement.style.setProperty('--loc',print.style.backgroundPosition);postPositions();
  engine?.change(n,snap,!hidden);
  if(snap||reduce.matches)return;
  if(!engine){
@@ -362,7 +377,23 @@ Q('strip').addEventListener('touchend',e=>{if(!sw)return;const end=e.changedTouc
 const refreshAudio=()=>Q('audio').classList.toggle('on',all('audio').some(n=>!n.paused));
 for(const event of ['play','pause','ended'])document.addEventListener(event,refreshAudio,true);
 to(sectionOf(location.hash.slice(1))<0?'cover':location.hash.slice(1),false,false,true);
-import('./lens.js?v=6').then(lib=>lib.build(lens,scope,conf,project,reduce)).then(instance=>{
+stage.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||e.buttons||!engine||reduce.matches||!lens.classList.contains('is-real'))return;
+ const box=scope.getBoundingClientRect();
+ if(e.target.closest('.jr-tools,.jr-dressing,.jr-labels,.jr-open'))return;
+ engine.track(Math.max(-1,Math.min(1,2*(e.clientX-box.left)/box.width-1)),Math.max(-1,Math.min(1,2*(e.clientY-box.top)/box.height-1)));
+},{passive:true});
+stage.addEventListener('pointerleave',()=>engine?.track(0,0));
+import('./lens.js?v=7').then(lib=>{
+ const fields=lib.relief(slug).catch(()=>null);
+ lib.inspect(conf,lens,scope,print,i=>to(ids[i]),i=>T(...views[i].title)+'  ·  '+T(...names[i])+'  ↗',()=>engine?.camera);
+ function backup(){
+  fields.then(data=>{if(data&&!relief2d){relief2d=lib.software(scope,conf,data,()=>at);postPositions()}});
+ }
+ lens.addEventListener('webglcontextlost',backup,true);
+ 
+ return lib.build(lens,scope,conf,project,reduce,false,fields).catch(e=>{backup();throw e})
+}).then(instance=>{
  engine=instance;engine.wardrobe(daywear);engine.change(at,true,!hidden);groupCaption();
 }).catch(()=>{lens.classList.add('posters');postPositions();groupCaption()});
 })();

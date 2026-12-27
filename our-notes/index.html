@@ -1,60 +1,89 @@
 <!doctype html>
-<html lang="ja"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Our Notes — Band Select</title>
-<meta name="description" content="MyGO!!!!!・Ave Mujica・一家Dumb Rock!・夢限大みゅーたいぷの非公式ファンサイト。">
-<link rel="stylesheet" href="marks.css">
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:0 3.25vw;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh;color:#17171f;background:#f8f6f1;font:700 15px Barlow,sans-serif}
-a{color:inherit;text-decoration:none}
-header,footer,.label{display:flex;align-items:center;justify-content:space-between}
-header{padding:3vh 0 2.5vh}
-h1{font:700 clamp(34px,3.6vw,64px)/1 Notebook,cursive;margin:0;transform:rotate(-3deg)}
-header span,footer,.label{letter-spacing:.12em}
-footer{padding:2.25vh 0;font-size:14px}
-footer a:hover,header a:hover{text-decoration:underline;text-underline-offset:4px}
-main{display:flex;gap:clamp(6px,1vw,20px);min-height:500px}
-main a{display:flex;flex-direction:column;position:relative;isolation:isolate;flex:1;overflow:hidden;min-width:0;justify-content:space-between;background:var(--bg);color:var(--ink);border-radius:3px}
-main a:focus-visible{outline:3px solid;outline-offset:3px}
-.label{padding:20px;gap:8px;font-size:clamp(14px,1.35vw,25px);position:relative;z-index:2}
-.label:after{content:'';border-top:1px solid;flex:1;opacity:.55}
-main a:before{content:'';position:absolute;inset:0;background:var(--texture);z-index:-2}
-main a:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,var(--base) 81%);z-index:-1}
-.one{--base:#d4efff;--ink:#006394;--bg:linear-gradient(30deg,#5fb7ee,#e8faff);--texture:repeating-radial-gradient(circle at 50% 53%,transparent 0 8%,#fffa 8.1%,transparent 8.3%);--mark:url(mark1.svg)}
-.two{--base:#250d17;--ink:#f8d0ae;--bg:radial-gradient(ellipse at center,#c67a62,#70192e 42%,#250d17 81%);--texture:repeating-conic-gradient(from 9deg,#ffd88f40 0 .14deg,transparent .16deg 18deg);--mark:url(mark2.svg)}
-.three{--base:#ffdb21;--ink:#211505;--bg:repeating-conic-gradient(#ffeb56 0deg 10deg,#ffbb27 10deg 20deg);--texture:radial-gradient(#9b4a2066 1px,transparent 1.5px) 0 0/6px 6px;--mark:url(mark5.svg)}
-.four{--base:#fee2fb;--ink:#842dbe;--bg:linear-gradient(140deg,#e6c3ff,#8edfff 44%,#ffc2ef);--texture:linear-gradient(#fffa 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#fffa 1px,transparent 1px) 0 0/24px 24px;--mark:url(mark3.svg)}
-img{position:absolute;left:50%;top:-3%;height:139%;translate:-50% 0;z-index:-2;filter:drop-shadow(4px 3px #ffffff66)}
-.two img{left:56%;filter:drop-shadow(1px 1px 10px #31051d88)}
-.four img{left:46%}
-strong{display:block;position:relative;margin:0 auto 4.5vh;width:82%;height:19%;mask:var(--mark) center/contain no-repeat;background:var(--ink)}
-.four strong{background:linear-gradient(145deg,#473bcc,#ed227c 57%,#8137b4)}
-i{font-style:normal;order:2}
-@media(hover:hover){main a:is(:hover,:focus-visible){flex:1.48}}
-@media(prefers-reduced-motion:no-preference){main a{transition:flex .6s cubic-bezier(.16,.65,.15,1);animation:enter .7s backwards}main a:nth-child(2){animation-delay:.07s}main a:nth-child(3){animation-delay:.14s}main a:nth-child(4){animation-delay:.21s}@keyframes enter{from{opacity:0;transform:translateY(28px)}}}
-@media(max-width:800px),(max-aspect-ratio:1/1){
- main{flex-direction:column;min-height:490px}
- main a{justify-content:center;overflow:hidden}
- header a,footer{font-size:12px;letter-spacing:.02em}
- header span{display:none}
- .label{position:absolute;padding:10px 13px;inset:0 0 auto;font-size:13px}
- .label:after{display:none}
- main a:after{background:linear-gradient(90deg,var(--base) 24%,transparent 68%)}
- strong{margin:12px 0 0 5%;width:38%;height:58%}
- img,.two img,.four img{height:292%;left:74%;top:-20%}
- .three img,.four img{top:-13%}
-}
-</style>
-</head>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#def3ef">
+<title>Our Notes · Tokyo Band Map</title>
+<meta name="description" content="MyGO!!!!! · Ave Mujica · 一家Dumb Rock! · 夢限大みゅーたいぷ · millsage / Tokyo fan map">
+<link rel="stylesheet" href="marks.css"><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#173858;--edge:#184262;--wash:#fafffa;--sea:#6ec8ce;--rule:#acc9c8;--head:clamp(56px,8vh,82px);--foot:45px}
+:root.dusk{--ink:#e9f9fb;--edge:#a8c6da;--wash:#162749;--rule:#41577b;--sea:#153964}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;color:var(--ink);background:var(--wash);font:600 14px system-ui,"Noto Sans CJK SC",sans-serif}
+body{display:grid;grid-template-rows:var(--head) 1fr var(--foot)}
+a,button,select{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button,select{border:none;background:none;margin:0;padding:0}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #ff653b;outline-offset:4px}
+header,footer{display:flex;align-items:center;padding:0 clamp(16px,3.3vw,72px);gap:20px;position:relative;z-index:5}
+header{border-bottom:1px solid var(--rule)}
+h1{font:700 clamp(31px,3.25vw,53px)/.9 Notebook,cursive;letter-spacing:-.055em;margin:0;white-space:nowrap;transform:rotate(-3deg);color:var(--ink)}
+h1:after{position:absolute;bottom:-5px;left:1%;width:98%;height:10%;content:'';border-radius:100%;border-top:3px solid #40b9c9;rotate:-1deg}
+header strong{font:700 clamp(16px,1.5vw,26px) Barlow,sans-serif;letter-spacing:.14em;padding-left:21px;line-height:1.1;border-left:1px solid var(--rule)}
+header>b{margin-right:auto;display:flex;gap:4px}header>b i{width:7px;height:7px;rotate:45deg;display:block}
+header a,#home{white-space:nowrap;display:flex;align-items:center;gap:7px}
+header a{font:700 14px Barlow,sans-serif;letter-spacing:.095em}
+select{font-size:13px;max-width:110px}select option{background:var(--wash)}
+footer{justify-content:space-between;font-size:12px;letter-spacing:.035em;border-top:1px solid var(--rule)}
+footer strong,.area{font:700 14px Barlow,sans-serif;letter-spacing:.12em}
+main{overflow:hidden;position:relative;isolation:isolate;background:var(--sea);touch-action:none;user-select:none}
+#sea,#actors,#frozen{position:absolute;inset:0}
+#sea{cursor:grab}#sea.drag{cursor:grabbing}
+#sea canvas,#frozen img{width:100%;height:100%;display:block}
+#frozen{pointer-events:none}
+#actors{pointer-events:none}
+.beacon{--w:clamp(118px,min(14vw,22vh),213px);position:absolute;z-index:3;width:var(--w);height:calc(var(--w)*.55);left:var(--x);top:var(--y);transform:translate(-50%,-100%);pointer-events:auto;display:flex;align-items:center;justify-content:center;flex-direction:column;filter:drop-shadow(0 6px 6px #1634542b);isolation:isolate}
+.tack{position:absolute;bottom:-16px;width:3px;height:32px;left:calc(50% - 1.5px);background:var(--key);z-index:-1}
+.badge{display:grid;position:absolute;inset:0;grid-template-rows:1fr auto;place-items:center;background:#fffefa;border:2px solid var(--key);border-radius:clamp(11px,1.2vw,22px);box-shadow:0 3px 0 var(--key),0 0 0 3px #fffaf3,0 3px 0 3px #fffaf3;transition:transform .19s}
+.badge:after{content:'';background:var(--key);clip-path:polygon(0 0,100% 0,100% 100%,83% 100%,83% 29%,15% 97%,3% 85%,71% 17%,0 17%);width:clamp(6px,.72vw,11px);aspect-ratio:1;position:absolute;top:9%;right:6%}
+.beacon img{display:block;position:absolute;width:84%;height:65%;top:5%;object-fit:contain;pointer-events:none}
+.beacon[data-band=millsage] img{width:80%;height:58%;top:10%}
+.badge span{position:absolute;bottom:3%;display:block;width:100%;font:700 clamp(11px,min(1vw,1.55vh),16px)/1.42 system-ui,sans-serif;text-align:center;color:var(--key);letter-spacing:.1em}
+.badge span:before{display:inline-block;content:'';width:.47em;height:.47em;background:currentColor;transform:rotate(45deg);margin-right:.6em;vertical-align:.17em}
+.beacon:hover,.beacon:focus-visible{z-index:9}
+.beacon:hover .badge,.beacon:focus-visible .badge{transform:translateY(-6px) scale(1.05);box-shadow:0 4px 0 var(--key),0 0 0 4px white,0 10px 16px #10173c42}
+.beacon.recent .badge:before{content:'●';color:white;display:block;text-align:center;width:19px;height:19px;background:var(--key);border:2px solid white;line-height:17px;font-size:9px;border-radius:50%;position:absolute;left:-5px;top:-5px}
+#leads{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.area{position:absolute;transform:translate(-50%,-50%);border-radius:4px;padding:3px 8px;color:white;background:#1b3e5dd9;white-space:nowrap;font-size:12px;letter-spacing:.1em;text-align:center;pointer-events:none}
+.area.bay{color:#19567d;background:transparent;font-size:clamp(16px,1.8vw,28px);letter-spacing:.26em}
+.dusk .area.bay{color:#8dd6df}
+#tools{position:absolute;display:flex;right:clamp(10px,2vw,34px);bottom:clamp(18px,3vh,38px);flex-direction:column;gap:3px;padding:5px;z-index:10;border-radius:24px;background:var(--wash);border:1px solid var(--rule);box-shadow:0 5px 15px #193c5530}
+#tools button,#mode{width:39px;height:39px;display:grid;place-items:center;font-size:25px;border-radius:50%;line-height:1}
+#tools button+button{border-top:1px solid var(--rule);border-radius:0 0 32% 32%}
+#tools button:hover,#mode:hover{color:#00877d;background:#65bfcd23}
+#mode{width:34px;height:34px}
+#tools svg,#mode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+#legend{position:absolute;left:clamp(14px,2.6vw,44px);bottom:clamp(17px,3vh,46px);color:var(--ink);background:var(--wash);padding:13px 22px 16px;box-shadow:0 5px 25px #1447751f;border:1px solid var(--rule);border-radius:5px 23px 5px 5px;pointer-events:none;max-width:70%;display:grid;gap:4px;z-index:2}
+#legend small{font:700 13px Barlow,sans-serif;letter-spacing:.2em;color:#228992}
+#legend strong{font-size:clamp(17px,1.5vw,26px);letter-spacing:.03em}
+#legend div{font-size:12px;font-weight:500}
+#north{position:absolute;pointer-events:none;top:2.7%;left:2.3%;z-index:2;color:#173858;font:700 16px Barlow,sans-serif;display:grid;place-items:center;filter:drop-shadow(0 0 3px white)}
+#north svg{width:37px;height:39px;overflow:visible}
+@media(min-width:801px){#home{display:none}}@media(max-width:800px){header{gap:11px}header strong{padding-left:12px}header>a{display:none}footer strong{display:none}footer{font-size:11px;gap:10px}#legend{padding:10px 14px}#legend small{font-size:11px}.badge:after{font-size:11px;right:4px;top:4px}.area{font-size:10px}}
+@media(max-width:600px){:root{--head:56px;--foot:44px}header{gap:9px;padding:0 11px}header strong{padding-left:10px;font-size:14px;letter-spacing:.06em;white-space:nowrap}header>b i{display:none}#mode{width:23px}select{font-size:11px;max-width:72px}.beacon{--w:clamp(93px,28vw,135px)}.badge{border-radius:12px}.badge span{font-size:10px;bottom:1%}#tools{padding:3px}#tools button{width:34px;height:34px}#north svg{width:29px;height:32px}#north{left:4%}#legend{left:10px;bottom:16px;padding:9px 14px}#legend strong{font-size:15px}#legend div{font-size:11px}.area{padding:2px 4px;font-size:9px}footer{padding:0 12px;letter-spacing:0}#home{font:700 12px Barlow,sans-serif}}
+@media(max-height:560px){:root{--head:43px;--foot:28px}.beacon{--w:clamp(86px,14vw,112px)}#legend{display:none}#tools{right:8px;bottom:9px}#tools button{width:31px;height:31px}#north{left:1%}h1{font-size:26px}.badge span{font-size:10px}footer{font-size:10px}.area{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#hide[aria-pressed=false] .slash{display:none}
+#hide[aria-pressed=true]{background:#45c4c841}
+main.clean #actors,main.clean #legend{visibility:hidden}
+#frozen img{mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 95%,transparent),linear-gradient(to right,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+#leads g.hot circle{r:10px;stroke-width:4;filter:drop-shadow(0px 1px 4px #0007)}
+#leads g.hot path:last-of-type{stroke-width:4px}
+</style></head>
 <body>
-<header><h1>Our Notes</h1><span>BAND SELECT</span><a href="https://yak9ce3teeh.github.io/#music">YAK9CE3TEEH ↗</a></header>
-<main aria-label="Band Select">
-<a class="one" href="mygo.html" aria-label="MyGO!!!!!"><div class="label">01 <i>↗</i></div><img alt="" src="takamatsu-tomori.webp"><strong></strong></a>
-<a class="two" href="ave-mujica.html" aria-label="Ave Mujica"><div class="label">02 <i>↗</i></div><img alt="" src="misumi-uika.webp"><strong></strong></a>
-<a class="three" href="ikka.html" aria-label="一家Dumb Rock!"><div class="label">03 <i>↗</i></div><img alt="" src="suga-raika.webp"><strong></strong></a>
-<a class="four" href="yumemita.html" aria-label="夢限大みゅーたいぷ"><div class="label">04 <i>↗</i></div><img alt="" src="nakamachi-arale.webp"><strong></strong></a>
+<header><h1>Our Notes</h1><strong>TOKYO MAP</strong><b aria-hidden="true"><i style="background:#48a4cf"></i><i style="background:#a43b60"></i><i style="background:#f3b22c"></i><i style="background:#b56ed5"></i><i style="background:#7178a2"></i></b><button id="mode" aria-label="昼夜"><svg viewBox="0 0 24 24"><path d="M21.5 14A10 10 0 0 1 10 2.5 10 10 0 1 0 21.5 14Z"/></svg></button><select aria-label="Language"><option value="zh-Hans">简体中文</option><option value="ja">日本語</option><option value="zh-Hant">繁體中文</option></select><a href="https://yak9ce3teeh.github.io/#music">YAK9CE3TEEH</a></header>
+<main>
+<div id="sea"><div id="frozen"></div></div>
+<div id="actors">
+<svg id="leads"></svg>
+<a class="beacon" style="--x:34%;--y:27%;--key:#087bad" data-band="mygo" href="https://bang-dream-our-notes.onrender.com/mygo.html"><div class="badge"><img src="logo1.webp" alt="MyGO!!!!!"><span>池袋西口</span></div></a>
+<a class="beacon" style="--x:56%;--y:31%;--key:#a12f4c" data-band="ave-mujica" href="https://bang-dream-our-notes.onrender.com/ave-mujica.html"><div class="badge"><img src="logo2.webp" alt="Ave Mujica"><span>東池袋</span></div></a>
+<a class="beacon" style="--x:18%;--y:55%;--key:#a84812" data-band="ikka" href="https://bang-dream-our-notes.onrender.com/ikka.html"><div class="badge"><img src="logo5.webp" alt="一家Dumb Rock!"><span>杉並</span></div></a>
+<a class="beacon" style="--x:78%;--y:42%;--key:#82409e" data-band="yumemita" href="https://bang-dream-our-notes.onrender.com/yumemita.html"><div class="badge"><img src="logo3.webp" alt="夢限大みゅーたいぷ"><span>秋葉原</span></div></a>
+<a class="beacon" style="--x:68%;--y:75%;--key:#504585" data-band="millsage" href="https://millsage-website.onrender.com/"><div class="badge"><img src="millsage-logo.svg" alt="millsage"><span>お台場</span></div></a>
+</div>
+<div id="north"><span>N</span><svg viewBox="0 0 40 40"><path fill="#ff5151" stroke="#fff" d="M20 0 28 24 20 20 12 24Z"/><path fill="currentColor" stroke="#fff" d="M20 40 28 16 20 20 12 16Z"/></svg></div>
+<div id="legend"><small>01 — 05　/　BAND SELECT</small><strong>选择乐队</strong><div>轻点标志进入 · 拖动旋转地图</div></div>
+<div id="tools"><button id="hide" aria-label="隐藏标志" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3.4"/><path d="M3 3l18 18" class="slash"/></svg></button><button id="plus" aria-label="放大">＋</button><button id="reset" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button><button id="minus" aria-label="缩小">−</button></div>
 </main>
-<footer><span>BanG Dream! &nbsp; / &nbsp; UNOFFICIAL FAN SITE</span><a href="https://millsage-website.onrender.com/">millsage ↗</a></footer>
-</body></html>
+<footer><strong>35°40′ N　139°45′ E</strong><span>同人导览 · 位置为区域示意</span><a id="home" href="https://yak9ce3teeh.github.io/#music">YAK9CE3TEEH</a></footer>
+<script type="module" src="tokyo.js?v=7"></script></body></html>
