@@ -563,3 +563,49 @@ html#atlas,#atlas body,#atlas body #top{margin:0!important;padding:0!important;w
 @media(max-width:680px){#atlas #journey .jr-top .jr-family{font-size:11px;padding:6px;gap:4px}#atlas #journey .jr-top{gap:7px;padding-inline:9px}}
 @media(max-width:525px){#atlas #journey .jr-top .jr-family span{display:none}#atlas #journey .jr-top .jr-family{width:32px;height:32px}}
 @media(max-width:360px){#atlas #journey .jr-top .jr-logo img{width:67px}#atlas #journey .jr-top .jr-lang{max-width:66px}#atlas #journey .jr-top{gap:5px;padding-inline:6px}}
+
+#atlas[data-section=cover]:not([data-room]) #journey .jr-cast{display:block!important}
+#atlas[data-section=cover] #journey .jr-cast .jr-actor:not(:hover,:focus-visible) span{opacity:0}
+#atlas #journey .jr-labels{z-index:4}
+#atlas #journey .jr-actor{touch-action:none}
+#atlas #journey .jr-guide{display:none!important}
+#atlas #journey .jr-lens:not(.is-real)~.jr-window .jr-cast{transition:opacity .23s ease}
+#atlas #journey .jr-legend{pointer-events:none}
+#atlas #journey .jr-prints{transition:opacity .26s}
+#atlas #journey .jr-prints>div{transition:none}
+#atlas #journey .jr-room-toggle,#atlas #journey .jr-room-points{position:absolute;left:clamp(11px,1.75vw,30px);top:18px;z-index:8}
+#atlas #journey .jr-room-toggle{background:var(--board);color:#145779;border:1px solid #5092ae;gap:8px;border-radius:6px;font:700 14px var(--face);padding:8px 15px;box-shadow:0 3px 12px #122c402b}
+#atlas #journey .jr-room-toggle:hover{background:#156988;color:white}
+#atlas #journey .jr-room-toggle svg{width:20px;height:20px}
+#atlas #journey .jr-room-points{display:flex;gap:7px;left:50%;top:auto;bottom:19px;translate:-50%;background:#fffef5ec;border-radius:8px;box-shadow:0 4px 18px #1a1a3133;padding:5px;pointer-events:auto}
+#atlas #journey .jr-room-points a{white-space:nowrap;padding:9px 16px;border-radius:5px;font:700 14px var(--face);color:#154a62}
+#atlas #journey .jr-room-points a[aria-current],#atlas #journey .jr-room-points a:hover{background:#146589;color:#fff}
+#atlas:not([data-room]) #journey .jr-room-points,#atlas[data-room] #journey :is(.jr-labels,.jr-cast),#atlas.has-scene #journey .jr-room-toggle,#atlas.view-only #journey :is(.jr-room-toggle,.jr-room-points){display:none!important}
+#atlas[data-room] #journey .jr-legend{bottom:87px}
+#atlas #journey .jr-lens.finding-room~.jr-window .jr-room-toggle:after{content:'';width:13px;height:13px;border:2px solid #1691ac;border-right-color:transparent;animation:room-load .78s linear infinite;border-radius:100%}
+@keyframes room-load{to{transform:rotate(360deg)}}
+#atlas #journey .jr-stage .jr-lens.flying+.jr-window .jr-labels{visibility:hidden}
+#atlas #journey .jr-actor{pointer-events:none}
+#atlas #journey .jr-lens:not(.has-ink)~.jr-window .jr-actor{pointer-events:auto}
+#atlas #journey .jr-actor.hot span{opacity:1!important}
+#atlas #journey .jr-actor span{white-space:nowrap;pointer-events:none}
+#atlas #journey .jr-pick{max-width:calc(100% - 12px);text-overflow:ellipsis;overflow:hidden}
+#atlas #journey .jr-lens:not(.is-real)~.jr-window .jr-labels{transition:opacity .2s}
+@media(max-width:700px){
+ #atlas #journey .jr-room-points{display:grid;grid-template-columns:repeat(3,1fr);bottom:12px;gap:3px;width:calc(100% - 26px);max-width:420px}
+ #atlas #journey .jr-room-points a{padding:9px 4px;font-size:13px}
+ #atlas #journey .jr-room-toggle{padding:6px 11px;top:12px;font-size:12px}
+ #atlas[data-room] #journey .jr-legend{bottom:108px}
+ #atlas #journey .jr-labels b{font-size:11px;padding:7px 10px}
+}
+@media(max-height:560px){
+ #atlas #journey .jr-room-points{display:flex;width:max-content;bottom:8px}
+ #atlas #journey .jr-room-points a{padding:5px 9px;font-size:12px}
+ #atlas[data-room] #journey .jr-legend{display:none}
+ #atlas #journey .jr-room-toggle{top:6px;font-size:11px;padding:5px 8px}
+}
+#atlas #journey .jr-glide[aria-pressed="true"] .jr-off{display:none}
+#atlas #journey .jr-tools .jr-glide svg{vertical-align:middle}
+#atlas #journey .jr-lens:not(.is-real):not(.posters)~.jr-window .jr-cast{visibility:hidden}
+#atlas #journey .jr-lens.is-real:not(.has-ink):not(.no-actors)~.jr-window .jr-cast{visibility:hidden}
+@media (max-width:355px){#atlas #journey .jr-tools button{width:28px;height:30px}#atlas #journey .jr-room-toggle{padding:5px 6px;gap:3px}}

@@ -5,13 +5,15 @@
 const get=id=>document.getElementById(id), $=(s,e=document)=>e.querySelector(s), all=(s,e=document)=>Array.from(e.querySelectorAll(s));
 if(!window.onSet){const a=document.createElement('a');a.className='jr-return';a.href=location.pathname+location.hash;a.textContent='↩  3D';document.body.append(a);return}
 const doc=document.documentElement,conf=JSON.parse(get('set-data').textContent),{slug,views}=conf,mill=slug==='millsage',M=mill;
-const d=M?null:JSON.parse(get('data').textContent),main=$('main'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const d=M?null:JSON.parse(get('data').textContent),main=$('main'),osMotion=matchMedia('(prefers-reduced-motion:reduce)');
+let manualMotion=null;
+try{manualMotion=localStorage.getItem('on-camera')}catch{}
+const reduce={get matches(){return manualMotion?manualMotion==='off':osMotion.matches}};
 const ids=['cover','news','story','members','events','music','live'],titles=['Home','News','Story','Members','Events','Music','Live'];
 const names=[['全景','全景','全景'],['动态','お知らせ','動態'],['故事','物語','故事'],['成员','メンバー','成員'],['活动','イベント','活動'],['音乐','楽曲','音樂'],['演出','ライブ','演出']];
 const langSel=$(M?'#language-select':'.tools select'),lang=()=>/Hant|TW|HK/i.test(doc.lang)?2:/^zh/i.test(doc.lang)?0:1;
 const T=(...a)=>a[lang()]||a[0],pad=n=>String(n).padStart(2,'0'),logo=M?'assets/millsage-logo.svg':'logo'+d.num+'.webp';
 const names5=M?members.map(x=>x.name):d.members.map(x=>x.name);
-const lead=slug==='ave-mujica'?4:0,hero=M?members[lead].image:d.members[lead].key+'.webp';
 const html=(tag,cls,inner='')=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=inner;return el};
 const glyphs=[
 'M12 3 2 11h3v10h5v-6h4v6h5V11h3Z',
@@ -24,12 +26,12 @@ const glyphs=[
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[i]+'"/></svg>';
 const set=html('div','journey');set.id='journey';
 doc.dataset.band=slug;doc.dataset.section='cover';
-set.innerHTML='<div class="jr-stage"><div class="jr-lens"></div><div class="jr-window"><div class="jr-prints"><div></div></div><div class="jr-layer"></div><div class="jr-guide"><button><img draggable="false" alt=""><b></b></button></div><div class="jr-labels"></div><div class="jr-cast"></div><div class="jr-tools"><button data-z="0.81">＋</button><button data-z="1.23">−</button><button data-z="0">↺</button></div><div class="jr-legend"><span></span><strong></strong><small></small></div><button class="jr-open"></button></div></div>'+
+set.innerHTML='<div class="jr-stage"><div class="jr-lens"></div><div class="jr-window"><div class="jr-prints"><div></div></div><div class="jr-layer"></div><div class="jr-labels"></div><div class="jr-cast"></div><div class="jr-tools"><button data-z="0.81">＋</button><button data-z="1.23">−</button><button data-z="0">↺</button></div><div class="jr-legend"><span></span><strong></strong><small></small></div><button class="jr-open"></button></div></div>'+
  '<div class="jr-top"><a class="jr-logo" href="#cover"><img draggable="false" src="'+logo+'" alt="'+(M?'millsage':d.name)+'"></a><a class="jr-family" href="https://bang-dream-our-notes.onrender.com/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg><span>Tokyo</span></a><span class="jr-divider"></span><a class="jr-archive"></a><select class="jr-lang" aria-label="Language"></select><button class="jr-audio">'+icon(5)+'<span></span></button></div>'+
  '<div class="jr-strip"><button class="jr-prev">‹</button><div class="jr-menu"></div><button class="jr-next">›</button></div>'+
  '<div class="jr-heading"><button class="jr-home">'+icon(0)+'</button><div><span></span><strong></strong></div><button class="jr-hide">⤢</button><button class="jr-exit">×</button></div>';
 document.body.append(set);
-const Q=s=>$('.jr-'+s,set),stage=Q('stage'),lens=Q('lens'),scope=Q('window'),print=Q('prints').firstChild,menu=Q('menu'),pins=Q('labels'),cast=Q('cast'),guide=Q('guide'),heading=Q('heading');
+const Q=s=>$('.jr-'+s,set),stage=Q('stage'),lens=Q('lens'),scope=Q('window'),print=Q('prints').firstChild,menu=Q('menu'),pins=Q('labels'),cast=Q('cast'),heading=Q('heading');
 let at=0,current=get(M?'home':'cover'),book=0,episode=0,profile=0,hidden=false,engine=null,keyPage='',zoom=1;
 const chapter=M?all('#story .story-step').concat(get('kanata')):all('#story .chapters article');
 const evs=M?[get('events'),get('light')]:all('#events .event');
@@ -47,7 +49,19 @@ const castButtons=names5.map((name,i)=>{
  ctl(btn,name);btn.onclick=()=>choosePerson(i);cast.append(btn);return btn;
 });
 const clean=html('button','jr-clean','<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.5"><path d="M1.5 12Q12-3 22.5 12Q12 27 1.5 12Z"/><circle cx="12" cy="12" r="3.25"/><path class="jr-slash" d="M3 3L21 21"/></svg>');
-Q('tools').append(clean);
+const glide=html('button','jr-glide','<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-4v12l-6-4z"/><path class="jr-off" d="M3 3l18 18"/></svg>');
+Q('tools').append(glide,clean);
+function cameraButton(){
+ glide.setAttribute('aria-pressed',String(!reduce.matches));
+ ctl(glide,reduce.matches?T('开启镜头移动','カメラ移動をオン','開啟運鏡'):T('关闭镜头移动','カメラ移動をオフ','關閉運鏡'));
+}
+glide.onclick=()=>{
+ manualMotion=reduce.matches?'on':'off';
+ try{localStorage.setItem('on-camera',manualMotion)}catch{}
+ cameraButton();
+ if(engine){engine.change(corner||at,true,!hidden)}
+};
+osMotion.addEventListener?.('change',cameraButton);
 const dressing=!M&&html('button','jr-dressing');
 if(dressing){
  scope.append(dressing);
@@ -57,7 +71,7 @@ function setCostume(daily){
  const changed=daywear!==!!daily;
  daywear=!!daily;
  if(changed)engine?.wardrobe(daywear);
- if(at===3)castButtons.forEach((btn,i)=>{
+ if(!at||at===3)castButtons.forEach((btn,i)=>{
   const sheet=daywear?outfits[i].daily:outfits[i],im=btn.children[1];
   if(sheet.src!==im.getAttribute('src'))im.src=sheet.src;
   const [x,y,r,b]=sheet.rect,[w,h]=sheet.size,origin=sheet.head*.62+sheet.foot*.38;
@@ -85,8 +99,8 @@ if(!M){
  memberTabs.forEach((btn,i)=>{btn.style.setProperty('--mug-x',-faceUV[i][0]+'%');btn.style.setProperty('--mug-y',-faceUV[i][1]+'%')});
 }
 function personFocus(i){
- profile=i;
- castButtons.forEach((a,j)=>{a.setAttribute('aria-pressed',String(i===j));a.tabIndex=at===3?0:-1});
+ profile=i;engine?.select(i);
+ castButtons.forEach((a,j)=>{a.setAttribute('aria-pressed',String(i===j));a.tabIndex=at===3||(!at&&!corner)?0:-1});
 }
 function choosePerson(i){
  if(at!==3||hidden)to('members');
@@ -95,8 +109,17 @@ function choosePerson(i){
 }
 if(M)new MutationObserver(()=>personFocus(Math.max(0,memberTabs.findIndex(b=>b.getAttribute('aria-selected')==='true')))).observe(get('members'),{subtree:true,attributes:true,attributeFilter:['aria-selected']});
 else document.addEventListener('notes:member',e=>{personFocus(e.detail.index);setCostume(e.detail.daily)});
-guide.querySelector('img').src=hero;guide.style.setProperty('--portrait','url("'+hero+'")');
-guide.style.setProperty('--hue',outfits[lead].clr);guide.querySelector('b').textContent=names5[lead]+'  ↗';guide.firstChild.onclick=()=>choosePerson(lead);
+let corner=0,pendingTravel=false;
+const roomKeys=['room','desk','collection','scope','loft','window'];
+const roomWords=[['燈的房间','燈の部屋','燈的房間'],['书桌','勉強机','書桌'],['收藏墙','コレクション','收藏牆'],['天文望远镜','天体望遠鏡','天文望遠鏡'],['高架床','ロフトベッド','高架床'],['窗边','窓際','窗邊']];
+const roomToggle=html('button','jr-room-toggle','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M3 21V4l11-2v19H3ZM14 4h6v17h-6M10 12v2"/></svg><span></span>');
+const spots=html('div','jr-room-points');
+if(conf.room){
+ scope.append(roomToggle,spots);roomToggle.onclick=()=>to(corner?'cover':'room');
+ for(const [i,v] of roomKeys.entries()){
+   const a=html('a','');a.href=i===1?'#cover':'#'+v;spots.append(a);
+ }
+}
 Q('family').href='https://bang-dream-our-notes.onrender.com/?from='+slug;Q('lang').innerHTML=langSel.innerHTML;Q('lang').value=langSel.value;
 Q('lang').onchange=e=>{langSel.value=e.target.value;langSel.dispatchEvent(new Event('change',{bubbles:true}));translate()};
 Q('audio').onclick=()=>get(M?'sound-toggle':'__unused')?.click()||(!M&&$('.open-player').click());
@@ -113,15 +136,22 @@ const navpages=(group,idx)=>{
  });
 };
 const groupCaption=()=>{
- let t=views[at].title;
- $('.jr-legend span').textContent=at?pad(at)+'  /  '+fullLabels[at]:routeNames[slug];
+ let t=corner?roomWords[corner-7]:views[at].title;
+ if(conf.room){
+  const back=corner?T('回到书桌','机に戻る','回到書桌'):T(...roomWords[0]);
+  roomToggle.querySelector('span').textContent=lens.classList.contains('room-fail')?T('重试加载卧室','再読み込み','重試載入臥室'):back;
+  Array.from(spots.children).forEach((a,i)=>{a.textContent=T(...roomWords[i]);if(i+7===corner)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})
+ }
+ $('.jr-legend span').textContent=at?pad(at)+'  /  '+fullLabels[at]:corner?'01 / ROOM':routeNames[slug];
  $('.jr-legend strong').textContent=T(...t);
  $('.jr-legend small').textContent=at?T('拖动环顾 · 点右侧按钮收起内容','ドラッグで見回す','拖動環顧 · 點右側按鈕收起內容'):T('直接点场景内的物件 · 拖动环顾','小物をタップ · ドラッグで見回す','直接點場景內的物件 · 拖動環顧');
+ if(corner)$('.jr-legend small').textContent=lens.classList.contains('finding-room')?T('正在展开房间…','読み込み中…','正在展開房間…'):T('点选房间内的物件 · 拖动环顾','部屋の小物をタップ · ドラッグで見回す','點選房間裡的物件 · 拖動環顧');
  if(!lens.classList.contains('is-real')&&at)$('.jr-legend small').textContent=T('拖动查看 · 可放大细节','ドラッグ・拡大で見る','拖動查看 · 可放大細節');
  $('span',heading).textContent=pad(at)+'   /   '+T(...t);
  $('strong',heading).textContent=titles[at]+'  '+T(...names[at]);
 };
 function translate(){
+ cameraButton();
  const labels=names.map(v=>T(...v));
  buttons.forEach((b,i)=>{b.lastElementChild.textContent=labels[i];ctl(b,titles[i]+' · '+labels[i])});
  markers.forEach((a,i)=>{a.querySelector('span').textContent=labels[i+1];ctl(a,T(...views[i+1].title)+' · '+titles[i+1])});
@@ -151,20 +181,14 @@ function project(pointList,actors,azimuth=0,spot=null){
    b.style.left=p[0]+'px';b.style.top=p[1]+'px';
   });return;
  }
- // Keep the theatre lead on the centre of the painted pool of light.
- const theatre=slug==='ave-mujica'&&w>640&&h>290;
- let sx,sy,sh;
- if(slug==='ave-mujica'){
-  guide.classList.toggle('on-stage',theatre);
-  if(theatre){
-   const scale=parseFloat(print.style.width)/1376;
-   sx=spot?spot[0][0]:w/2+dxPrint+239*scale;
-   sy=spot?spot[0][1]:h/2+dyPrint+265*scale;
-   sh=spot?Math.max(1,sy-spot[1][1]):319*scale;
-   const style=guide.style;
-   for(const [name,n] of Object.entries({x:sx,y:sy,h:sh}))style.setProperty('--spot-'+name,n+'px');
-  }
- }
+ const figures=spot||[];
+ const inCast=(x,y,dx=0,dy=0)=>figures.some(p=>{
+  const [cx,fy,,height,hx,hy]=p;
+  if(!(height>0))return false;
+  const faceX=Number.isFinite(hx)?hx:cx,faceY=Number.isFinite(hy)?hy:fy-height;
+  return (Math.abs(x-faceX)<dx+.09*height&&y>faceY-dy-4&&y<faceY+.31*height+dy)||
+   (Math.abs(x-cx)<dx+.11*height&&y>faceY+.18*height-dy&&y<fy+dy);
+ });
  const leaders=[],boxes=[],mobile=w<690,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),minSpace=mobile?51:61;
  markers.forEach((b,i)=>{
   const [px,py]=pointList[i],bw=Math.max(mobile?67:83,b.offsetWidth||88),x=clamp(px,bw/2+12,w-bw/2-12);
@@ -173,7 +197,7 @@ function project(pointList,actors,azimuth=0,spot=null){
   let best=null;
   for(let dy=0;dy<h;dy+=minSpace*.5)for(let sign of [-1,1])for(let dx of [0,-1,1,-2,2]){
    const cx=clamp(x+dx*rad,bw/2+9,w-bw/2-9),cy=clamp(py+dy*sign,a,high);
-   const cost=(Math.hypot(cx-px,cy-py)<(mobile?32:39)?95:0)+Math.hypot(cx-px,cy-py)+(cy>py?7:0)+boxes.filter(p=>Math.abs(cx-p.x)<bw+12&&Math.abs(cy-p.y)<minSpace*.85).length*2200+(theatre?(Math.abs(cx-sx)<sh*.32+bw/2&&cy>sy-sh-20&&cy<sy+45?900:0):((cx+bw/2>w*(mobile?.59:.751)&&cy>h*(mobile?.50:.2))?350:0))+((cx+bw/2>w-145&&cy<80)?950:0)+((cx-bw/2<w*.44&&cy>h-100)?330:0);
+   const cost=(Math.hypot(cx-px,cy-py)<(mobile?32:39)?95:0)+Math.hypot(cx-px,cy-py)+(cy>py?7:0)+boxes.filter(p=>Math.abs(cx-p.x)<bw+12&&Math.abs(cy-p.y)<minSpace*.85).length*2200+(inCast(cx,cy,bw*.53,18)?1480:0)+(slug==='mygo'&&cy<76&&cx<175?1020:0)+((cx+bw/2>w-145&&cy<80)?950:0)+((cx-bw/2<w*.44&&cy>h-100)?330:0);
    if(!best||cost<best.cost)best={x:cx,y:cy,cost};
   }
   boxes.push(best);b.style.left=best.x+'px';b.style.top=best.y+'px';
@@ -185,7 +209,7 @@ function project(pointList,actors,azimuth=0,spot=null){
   let draw=dist>18&&dist<=145&&px>2&&py>2&&px<w-2&&py<h-2;
   for(let i=1;i<=12&&draw;i++){
    const tx=best.x+(px-best.x)*i/12,ty=best.y+(py-best.y)*i/12;
-   if(theatre&&Math.abs(tx-sx)<sh*.252&&ty>sy-sh-10&&ty<sy+35)draw=false;
+   if(inCast(tx,ty))draw=false;
    if(boxes.some(box=>box!==best&&Math.abs(tx-box.x)<bw*.56&&Math.abs(ty-box.y)<minSpace*.41))draw=false;
   }
   b.querySelector('i').hidden=!draw;b.style.setProperty('--distance',dist+'px');
@@ -209,18 +233,20 @@ function postPositions(){
  print.style.left=(w/2+dxPrint)+'px';print.style.top=(h/2+dyPrint)+'px';
  print.style.width=(1376*k)+'px';print.style.height=(850*k)+'px';
  if([0,3].includes(at)&&!lens.classList.contains('is-real')){
+  const feet=conf.homefeet.map(([x,y,height])=>[(x-.5)*1376*k+w/2+dxPrint,(y-.5)*850*k+h/2+dyPrint,1,height*850*k]);
+  if(!at)project(feet,true);
   if(pts.length)project(pts.map(([x,y,height],j)=>{
    const depth=height?(outfits[j].pose[2]-conf.actors[2])/conf.actors[3]:0;
    const stretch=height?1+flatX*(x-.5)*.84:1;
    const offX=height?flatX*(depth+.14)*850*k*-.81:0;
    return [(x-.5)*1376*k+w/2+dxPrint+offX,(y-.5)*850*k*stretch+h/2+dyPrint-flatY*depth*520*k,1,height*850*k*stretch];
-  }),at===3);
+  }),at===3,0,feet);
   relief2d?.(flatX,flatY);
   if(!at)scope.style.setProperty('--pan',(-.13*dxPrint-flatX*w*.146)+'px');
  }
 }
 // A short tap selects a profile. A longer motion pans, even when it starts over the drawing.
-for(const b of [...castButtons,guide.firstChild]){
+for(const b of castButtons){
  let touch=null,moved=false;
  b.addEventListener('pointerdown',e=>{
   if(e.button||!e.isPrimary)return;
@@ -250,7 +276,7 @@ lens.addEventListener('pointermove',e=>{
  movePhoto(gesture[2],gesture[3],e.clientX-gesture[0],e.clientY-gesture[1],gesture[4],gesture[5]);
 });
 lens.addEventListener('lostpointercapture',()=>gesture=null);
-print.style.backgroundImage='url('+slug+'-frames.webp?v=7)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
+print.style.backgroundImage='url('+slug+'-frames.webp?v=8)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
 new ResizeObserver(postPositions).observe(scope);
 Q('tools').onclick=e=>{
  const f=e.target.dataset.z;if(!f)return;
@@ -258,7 +284,7 @@ Q('tools').onclick=e=>{
  else{if(!+f)flatX=flatY=dxPrint=dyPrint=0;zoom=+f?Math.max(.73,Math.min(1.85,zoom/Number(f))):1;postPositions()}
 };
 function sectionOf(id){
- if(['cover','home','top',''].includes(id))return 0;
+ if((conf.room&&roomKeys.includes(id))||['cover','home','top',''].includes(id))return 0;
  const direct=ids.indexOf(id);if(direct>0)return direct;
  const el=get(id),region=el?.closest('main>section, main>figure')?.id;
  if(region==='kanata')return 2;
@@ -268,7 +294,8 @@ function sectionOf(id){
 }
 function fly(n,snap=false){
  zoom=1;flatX=flatY=dxPrint=dyPrint=0;scope.style.removeProperty('--pan');print.style.backgroundPosition=n*100/6+'% center';print.parentElement.style.setProperty('--loc',print.style.backgroundPosition);postPositions();
- engine?.change(n,snap,!hidden);
+ if(!engine&&!snap)pendingTravel=true;
+ engine?.change(corner||n,snap,!hidden);
  if(snap||reduce.matches)return;
  if(!engine){
   const move=slug==='ave-mujica'?'scale(1.35)':slug==='mygo'?'rotate(-6deg) scale(1.27)':slug==='ikka'?'translateX(9%) scale(1.21)':slug==='yumemita'?'scale(1.42)':'translateX(-10%) scale(1.32)';
@@ -288,7 +315,9 @@ function to(id,push=true,auto=false,snap=false){
  id=String(id||'').replace(/^#/,'');
  const n=sectionOf(id);if(n<0)return;
  let el=get(id);
- const prior=at,priorEl=current,prevHidden=hidden;
+ const prior=at,priorEl=current,prevHidden=hidden,oldCorner=corner;
+ corner=conf.room&&roomKeys.includes(id)?roomKeys.indexOf(id)+7:0;
+ if(corner)doc.dataset.room=id;else delete doc.dataset.room;
  if(!auto&&!snap){if(M){if(autoRead)stopGuidedRead()}else if(!$('.readbar').hidden)get('guide-exit').click()}
  if(at!==n)unmask(false);at=n;hidden=false;doc.classList.remove('wide-view');doc.dataset.section=ids[at];
  doc.classList.toggle('has-scene',!!at);main.inert=!at;
@@ -320,13 +349,13 @@ function to(id,push=true,auto=false,snap=false){
  setpage.hidden=!setpage.children.length;
  if(el?.closest('details'))el.closest('details').open=true;
  if(!auto||priorEl!==current||prior!==at)main.scrollTop=0;
- const effective=at?('#'+(id||ids[at])):'#cover';
+ const effective=corner?'#'+id:at?('#'+(id||ids[at])):'#cover';
  if(push&&location.hash!==effective)history.pushState(null,'',effective);
  buttons.forEach((b,i)=>{if(at===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  personFocus(profile);
  Q('archive').href=location.pathname+'?archive=1'+(at?effective:'');
  translate();
- if(prior!==at||snap||prevHidden)fly(n,snap);
+ if(prior!==at||snap||prevHidden||oldCorner!==corner||lens.classList.contains("room-fail"))fly(n,snap);
  else if(priorEl!==current&&!reduce.matches&&current)current.animate([{opacity:.28,transform:'translateX(16px)'},{opacity:1,transform:'none'}],{duration:380});
  if(!auto&&el&&section&&section!==el&&el!==current&&!chapter.includes(el)&&main.contains(el))requestAnimationFrame(()=>{if(main.contains(el)&&el.offsetHeight)main.scrollTop+=el.getBoundingClientRect().top-main.getBoundingClientRect().top-25});
  document.dispatchEvent(new Event('route:focus'));keyPage='';
@@ -366,7 +395,7 @@ window.addEventListener('hashchange',()=>{if(location.hash!==('#'+keyPage))to(lo
 window.addEventListener('keydown',e=>{
  if(e.target.closest('dialog,input,textarea,select,[role="tablist"],.readbar,#player-dock,#dock,main button')||e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='Escape'&&doc.classList.contains('view-only')){unmask(false);return}
- if(e.key==='Escape'&&at&&!$('dialog[open]')&&!$('#dock:not([hidden]),#player-dock:not([hidden])')){e.preventDefault();to('cover');return}
+ if(e.key==='Escape'&&(corner||at)&&!$('dialog[open]')&&!$('#dock:not([hidden]),#player-dock:not([hidden])')){e.preventDefault();to('cover');return}
  const step=(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0);
  if(step){e.preventDefault();e.stopImmediatePropagation();advance(step)}
  if(e.key==='Home')to('cover');
@@ -384,9 +413,12 @@ stage.addEventListener('pointermove',e=>{
  engine.track(Math.max(-1,Math.min(1,2*(e.clientX-box.left)/box.width-1)),Math.max(-1,Math.min(1,2*(e.clientY-box.top)/box.height-1)));
 },{passive:true});
 stage.addEventListener('pointerleave',()=>engine?.track(0,0));
-import('./lens.js?v=7').then(lib=>{
+import('./lens.js?v=8').then(lib=>{
  const fields=lib.relief(slug).catch(()=>null);
- lib.inspect(conf,lens,scope,print,i=>to(ids[i]),i=>T(...views[i].title)+'  ·  '+T(...names[i])+'  ↗',()=>engine?.camera);
+ lib.inspect(conf,lens,scope,print,i=>{
+  if(i>=20){choosePerson(i-20);return}
+  if(i>=7)to(i===8?'cover':roomKeys[i-7]);else to(ids[i])
+ },i=>i>=20?names5[i-20]:i>=7?T(...roomWords[i-7]):T(...views[i].title)+'  ·  '+T(...names[i])+'  ↗',()=>engine,()=>corner);
  function backup(){
   fields.then(data=>{if(data&&!relief2d){relief2d=lib.software(scope,conf,data,()=>at);postPositions()}});
  }
@@ -394,6 +426,6 @@ import('./lens.js?v=7').then(lib=>{
  
  return lib.build(lens,scope,conf,project,reduce,false,fields).catch(e=>{backup();throw e})
 }).then(instance=>{
- engine=instance;engine.wardrobe(daywear);engine.change(at,true,!hidden);groupCaption();
-}).catch(()=>{lens.classList.add('posters');postPositions();groupCaption()});
+ engine=instance;engine.wardrobe(daywear);engine.select(profile);engine.change(corner||at,!pendingTravel,!hidden);pendingTravel=false;groupCaption();
+}).catch(err=>{console.warn('3D',err);lens.classList.add('posters');postPositions();groupCaption()});
 })();
