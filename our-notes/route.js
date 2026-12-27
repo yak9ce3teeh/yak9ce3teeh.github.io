@@ -39,11 +39,51 @@ const count=(a,b)=>Math.max(a,Math.min(b,1));
 const portal=(i,word)=>{const a=html('a','jr-portal',word);a.href='#'+ids[i];a.dataset.page=i;return a};
 const buttons=ids.map((v,i)=>{const a=portal(i,icon(i)+'<b>'+titles[i]+'</b><small></small>');menu.append(a);return a});
 const markers=ids.slice(1).map((v,i)=>{const a=portal(i+1,'<i></i><b>'+icon(i+1)+'<span></span></b>');pins.append(a);return a});
+const outfits=conf.portraits;
+let daywear=false;
 const castButtons=names5.map((name,i)=>{
- const btn=html('button','jr-actor','<span>'+name+'</span>');ctl(btn,name);btn.onclick=()=>choosePerson(i);cast.append(btn);return btn;
+ const btn=html('button','jr-actor','<i class="jr-foot"></i><img draggable="false" alt=""><span>'+name+'</span>');
+ btn.classList.add('spot'+outfits[i].slot);btn.style.setProperty('--place-color',outfits[i].clr);
+ ctl(btn,name);btn.onclick=()=>choosePerson(i);cast.append(btn);return btn;
 });
+const clean=html('button','jr-clean','<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.5"><path d="M1.5 12Q12-3 22.5 12Q12 27 1.5 12Z"/><circle cx="12" cy="12" r="3.25"/><path class="jr-slash" d="M3 3L21 21"/></svg>');
+Q('tools').append(clean);
+const dressing=!M&&html('button','jr-dressing');
+if(dressing){
+ scope.append(dressing);
+ dressing.onclick=()=>get('pose').click();
+}
+function setCostume(daily){
+ const changed=daywear!==!!daily;
+ daywear=!!daily;
+ if(changed)engine?.wardrobe(daywear);
+ if(at===3)castButtons.forEach((btn,i)=>{
+  const sheet=daywear?outfits[i].daily:outfits[i],im=btn.children[1];
+  if(sheet.src!==im.getAttribute('src'))im.src=sheet.src;
+  const [x,y,r,b]=sheet.rect,[w,h]=sheet.size,origin=sheet.head*.62+sheet.foot*.38;
+  im.style.height=(h/(b-y)*100)+'%';im.style.bottom=(-(h-b)/(b-y)*100)+'%';im.style.translate=(-origin/w*100)+'% 0';
+  btn.children[0].style.setProperty('--step',(sheet.foot-origin)/(b-y));
+  btn.style.zIndex=String(Math.round(120+outfits[i].pose[2]*80));
+ });
+ if(dressing)dressing.textContent='↻  '+(daywear?T('全员舞台装','全員をステージ衣装に','全員舞台裝'):T('全员日常装','全員を私服に','全員日常裝'));
+}
+function unmask(mute){
+ doc.classList.toggle('view-only',!!mute);
+ clean.setAttribute('aria-pressed',String(!!mute));
+ ctl(clean,mute?T('显示标记','案内を表示','顯示標記'):T('隐藏标记','案内を隠す','隱藏標記'));
+}
+clean.onclick=()=>unmask(!doc.classList.contains('view-only'));
 const routeNames={'mygo':'01 / NOTEBOOK','ave-mujica':'02 / THEATRUM','ikka':'05 / PEACE MICA','yumemita':'03 / VR FLOOR','millsage':'04 / GARAGE'};
 const memberTabs=all(M?'#members .member-tab':'#portraits button');
+if(!M){
+ const faceUV={
+  'mygo':[[50,17.9],[48.2,17.7],[49.6,17.9],[51.3,18.1],[48.7,17.9]],
+  'ave-mujica':[[49.3,16.6],[51.1,17.8],[52.2,16.7],[48.8,16.8],[50.1,16.1]],
+  'ikka':[[49.7,16.9],[51.8,17.3],[49.7,16.3],[51.2,19.7],[49.7,18.5]],
+  'yumemita':[[48,17.1],[50,17.2],[50.4,18.2],[50.3,16.9],[49.5,16.8]]
+ }[slug];
+ memberTabs.forEach((btn,i)=>{btn.style.setProperty('--mug-x',-faceUV[i][0]+'%');btn.style.setProperty('--mug-y',-faceUV[i][1]+'%')});
+}
 function personFocus(i){
  profile=i;
  castButtons.forEach((a,j)=>{a.setAttribute('aria-pressed',String(i===j));a.tabIndex=at===3?0:-1});
@@ -54,8 +94,9 @@ function choosePerson(i){
  if(!M)main.scrollTop=0;
 }
 if(M)new MutationObserver(()=>personFocus(Math.max(0,memberTabs.findIndex(b=>b.getAttribute('aria-selected')==='true')))).observe(get('members'),{subtree:true,attributes:true,attributeFilter:['aria-selected']});
-else document.addEventListener('notes:member',e=>personFocus(e.detail.index));
-guide.querySelector('img').src=hero;guide.querySelector('b').textContent=names5[lead]+'  ↗';guide.firstChild.onclick=()=>choosePerson(lead);
+else document.addEventListener('notes:member',e=>{personFocus(e.detail.index);setCostume(e.detail.daily)});
+guide.querySelector('img').src=hero;guide.style.setProperty('--portrait','url("'+hero+'")');
+guide.style.setProperty('--hue',outfits[lead].clr);guide.querySelector('b').textContent=names5[lead]+'  ↗';guide.firstChild.onclick=()=>choosePerson(lead);
 Q('lang').innerHTML=langSel.innerHTML;Q('lang').value=langSel.value;
 Q('lang').onchange=e=>{langSel.value=e.target.value;langSel.dispatchEvent(new Event('change',{bubbles:true}));translate()};
 Q('audio').onclick=()=>get(M?'sound-toggle':'__unused')?.click()||(!M&&$('.open-player').click());
@@ -87,25 +128,42 @@ function translate(){
  Q('archive').textContent=T('图文版','記事版','圖文版')+' ↗';
  Q('audio').lastElementChild.textContent=T('播放器','プレーヤー','播放器');
  Q('lang').value=langSel.value;
- Q('open').textContent=T('展开','開く','展開')+' · '+titles[at]+' ↗';
+ Q('open').textContent=T('展开','開く','展開')+' · '+titles[at];
  for(const [s,label]of Object.entries({next:T('下一站','次へ','下一站'),prev:T('上一站','前へ','上一站'),exit:labels[0],home:labels[0],hide:T('只看场景','全画面','只看場景')}))ctl(Q(s),label);
  const tools=[T('放大','拡大','放大'),T('缩小','縮小','縮小'),T('复位','リセット','重設')];
- all('button',Q('tools')).forEach((b,i)=>ctl(b,tools[i]));groupCaption();
+ all('[data-z]',Q('tools')).forEach((b,i)=>ctl(b,tools[i]));groupCaption();
+ unmask(doc.classList.contains('view-only'));setCostume(daywear);
 }
 new MutationObserver(()=>{translate();postPositions();engine?.resize?.()}).observe(doc,{attributeFilter:['lang']});
 new MutationObserver(()=>{groupCaption();if(!lens.classList.contains('is-real'))postPositions()}).observe(lens,{attributeFilter:['class']});
-function project(pointList,actors){
+function project(pointList,actors,azimuth=0,spot=null){
+ if(!actors&&lens.classList.contains('is-real'))scope.style.setProperty('--pan',(-azimuth*scope.clientWidth*.112)+'px');
  const w=scope.clientWidth,h=scope.clientHeight;
  if(!w||!h)return;
  if(actors){
   castButtons.forEach((b,i)=>{
    const p=pointList[i];if(!p)return;
-   const size=pointList.length>1?Math.abs(pointList[Math.min(i+1,4)][0]-pointList[Math.max(i-1,0)][0])/(i===0||i===4?1:2):50;
-   b.style.width=Math.max(28,Math.min(148,size*.95))+'px';b.style.height=Math.max(65,Math.min(h*.71,size*1.84))+'px';
+   const size=Math.min(...pointList.filter((q,j)=>i!==j).map(q=>Math.abs(q[0]-p[0])));
+   b.style.width=Math.max(27,Math.min(220,size*.926))+'px';b.style.height=Math.max(52,p[3]||size*2.5)+'px';
+   b.style.setProperty('--drop',Math.min(8,h-p[1]-37)+'px');
    b.style.left=p[0]+'px';b.style.top=p[1]+'px';
   });return;
  }
- const boxes=[],mobile=w<690,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),minSpace=mobile?51:61;
+ // Keep the theatre lead on the centre of the painted pool of light.
+ const theatre=slug==='ave-mujica'&&w>640&&h>290;
+ let sx,sy,sh;
+ if(slug==='ave-mujica'){
+  guide.classList.toggle('on-stage',theatre);
+  if(theatre){
+   const scale=parseFloat(print.style.width)/1376;
+   sx=spot?spot[0][0]:w/2+dxPrint+239*scale;
+   sy=spot?spot[0][1]:h/2+dyPrint+265*scale;
+   sh=spot?Math.max(1,sy-spot[1][1]):319*scale;
+   const style=guide.style;
+   for(const [name,n] of Object.entries({x:sx,y:sy,h:sh}))style.setProperty('--spot-'+name,n+'px');
+  }
+ }
+ const leaders=[],boxes=[],mobile=w<690,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),minSpace=mobile?51:61;
  markers.forEach((b,i)=>{
   const [px,py]=pointList[i],bw=Math.max(mobile?67:83,b.offsetWidth||88),x=clamp(px,bw/2+12,w-bw/2-12);
   const low=h-(x<w*.42?mobile?106:112:x>w*.77?66:44);
@@ -113,27 +171,59 @@ function project(pointList,actors){
   let best=null;
   for(let dy=0;dy<h;dy+=minSpace*.5)for(let sign of [-1,1])for(let dx of [0,-1,1,-2,2]){
    const cx=clamp(x+dx*rad,bw/2+9,w-bw/2-9),cy=clamp(py+dy*sign,a,high);
-   const cost=Math.hypot(cx-px,cy-py)+boxes.filter(p=>Math.abs(cx-p.x)<bw+12&&Math.abs(cy-p.y)<minSpace*.85).length*2200+((cx+bw/2>w*(mobile?.59:.751)&&cy>h*(mobile?.50:.2))?350:0)+((cx+bw/2>w-145&&cy<80)?950:0)+((cx-bw/2<w*.44&&cy>h-100)?330:0);
+   const cost=Math.hypot(cx-px,cy-py)+boxes.filter(p=>Math.abs(cx-p.x)<bw+12&&Math.abs(cy-p.y)<minSpace*.85).length*2200+(theatre?(Math.abs(cx-sx)<sh*.32+bw/2&&cy>sy-sh-20&&cy<sy+45?900:0):((cx+bw/2>w*(mobile?.59:.751)&&cy>h*(mobile?.50:.2))?350:0))+((cx+bw/2>w-145&&cy<80)?950:0)+((cx-bw/2<w*.44&&cy>h-100)?330:0);
    if(!best||cost<best.cost)best={x:cx,y:cy,cost};
   }
   boxes.push(best);b.style.left=best.x+'px';b.style.top=best.y+'px';
   const dx=px-best.x,dy=py-best.y,dist=Math.hypot(dx,dy);
-  b.style.setProperty('--distance',Math.min(145,dist)+'px');b.style.setProperty('--direction',Math.atan2(dy,dx)+'rad');
+  leaders.push({b,px,py,dist,best,bw});b.style.setProperty('--direction',Math.atan2(dy,dx)+'rad');
  });
+ // Omit a leader if it would cross a label, the guide's face or a different anchor.
+ for(const {b,px,py,dist,best,bw} of leaders){
+  let draw=dist>18&&dist<=145&&px>2&&py>2&&px<w-2&&py<h-2;
+  for(let i=1;i<=12&&draw;i++){
+   const tx=best.x+(px-best.x)*i/12,ty=best.y+(py-best.y)*i/12;
+   if(theatre&&Math.abs(tx-sx)<sh*.252&&ty>sy-sh-10&&ty<sy+35)draw=false;
+   if(boxes.some(box=>box!==best&&Math.abs(tx-box.x)<bw*.56&&Math.abs(ty-box.y)<minSpace*.41))draw=false;
+  }
+  b.querySelector('i').hidden=!draw;b.style.setProperty('--distance',dist+'px');
+ }
 }
 let dxPrint=0,dyPrint=0,gesture=null;
 function postPositions(){
  const w=scope.clientWidth,h=scope.clientHeight,pts=conf['pin'+at]||[];
  let k=Math.max(w/1376,h/850);
- if(at===3&&pts.length===5)k=Math.min(k,w/((pts[4][0]-pts[0][0])*1376*1.27));
+ if(at===3&&pts.length===5)k=Math.min(k,h/850,w/((Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0])))*1376*1.35));
  k*=zoom;
  const bound=(n,m)=>Math.min(Math.max(0,m),Math.max(Math.min(-m,0),n));
  dxPrint=bound(dxPrint,(1376*k-w)/2);dyPrint=bound(dyPrint,(850*k-h)/2);
  print.style.left=(w/2+dxPrint)+'px';print.style.top=(h/2+dyPrint)+'px';
  print.style.width=(1376*k)+'px';print.style.height=(850*k)+'px';
  if([0,3].includes(at)&&!lens.classList.contains('is-real')){
-  if(pts.length)project(pts.map(([x,y])=>[(x-.5)*1376*k+w/2+dxPrint,(y-.5)*850*k+h/2+dyPrint]),at===3);
+  if(pts.length)project(pts.map(([x,y,height])=>[(x-.5)*1376*k+w/2+dxPrint*(height?Math.max(.84,1+(height-.63)*.93):1),(y-.5)*850*k+h/2+dyPrint,1,height*850*k]),at===3);
+  if(!at)scope.style.setProperty('--pan',(-.13*dxPrint)+'px');
  }
+}
+// A short tap selects a profile. A longer motion pans, even when it starts over the drawing.
+for(const b of [...castButtons,guide.firstChild]){
+ let touch=null,moved=false;
+ b.addEventListener('pointerdown',e=>{
+  if(e.button||!e.isPrimary)return;
+  moved=false;b.setPointerCapture(e.pointerId);
+  const x=dxPrint,y=dyPrint;
+  touch={x:e.clientX,y:e.clientY,pan:engine&&lens.classList.contains('is-real')?engine.hold():(a,c)=>{dxPrint=x+a;dyPrint=y+c;postPositions()}};
+ });
+ b.addEventListener('pointermove',e=>{
+  if(!touch||!b.hasPointerCapture(e.pointerId))return;
+  const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
+  if(!moved&&Math.hypot(dx,dy)<7)return;
+  moved=true;touch.pan(dx,dy);
+ });
+ b.addEventListener('lostpointercapture',()=>{touch=null});
+ b.addEventListener('click',e=>{
+  if(moved&&e.detail){e.stopImmediatePropagation();e.preventDefault()}
+  moved=false;
+ },true);
 }
 lens.addEventListener('pointerdown',e=>{
  if(e.button||lens.classList.contains('is-real'))return;
@@ -145,7 +235,7 @@ lens.addEventListener('pointermove',e=>{
  dxPrint=gesture[2]+e.clientX-gesture[0];dyPrint=gesture[3]+e.clientY-gesture[1];postPositions();
 });
 lens.addEventListener('lostpointercapture',()=>gesture=null);
-print.style.backgroundImage='url('+slug+'-frames.webp?v=5)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
+print.style.backgroundImage='url('+slug+'-frames.webp?v=6)';print.parentElement.style.setProperty('--prints',print.style.backgroundImage);
 new ResizeObserver(postPositions).observe(scope);
 Q('tools').onclick=e=>{
  const f=e.target.dataset.z;if(!f)return;
@@ -162,7 +252,7 @@ function sectionOf(id){
  return -1;
 }
 function fly(n,snap=false){
- zoom=1;dxPrint=dyPrint=0;print.style.backgroundPosition=n*100/6+'% center';print.parentElement.style.setProperty('--loc',print.style.backgroundPosition);postPositions();
+ zoom=1;dxPrint=dyPrint=0;scope.style.removeProperty('--pan');print.style.backgroundPosition=n*100/6+'% center';print.parentElement.style.setProperty('--loc',print.style.backgroundPosition);postPositions();
  engine?.change(n,snap,!hidden);
  if(snap||reduce.matches)return;
  if(!engine){
@@ -185,7 +275,7 @@ function to(id,push=true,auto=false,snap=false){
  let el=get(id);
  const prior=at,priorEl=current,prevHidden=hidden;
  if(!auto&&!snap){if(M){if(autoRead)stopGuidedRead()}else if(!$('.readbar').hidden)get('guide-exit').click()}
- at=n;hidden=false;doc.classList.remove('wide-view');doc.dataset.section=ids[at];
+ if(at!==n)unmask(false);at=n;hidden=false;doc.classList.remove('wide-view');doc.dataset.section=ids[at];
  doc.classList.toggle('has-scene',!!at);main.inert=!at;
  const hide=(node,value)=>node.classList.toggle('jr-current',!!value);
  all(':scope > .jr-current',main).forEach(o=>hide(o,false));
@@ -260,6 +350,7 @@ window.addEventListener('popstate',e=>{e.stopImmediatePropagation();to(location.
 window.addEventListener('hashchange',()=>{if(location.hash!==('#'+keyPage))to(location.hash,false)});
 window.addEventListener('keydown',e=>{
  if(e.target.closest('dialog,input,textarea,select,[role="tablist"],.readbar,#player-dock,#dock,main button')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='Escape'&&doc.classList.contains('view-only')){unmask(false);return}
  if(e.key==='Escape'&&at&&!$('dialog[open]')&&!$('#dock:not([hidden]),#player-dock:not([hidden])')){e.preventDefault();to('cover');return}
  const step=(e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0);
  if(step){e.preventDefault();e.stopImmediatePropagation();advance(step)}
@@ -271,7 +362,7 @@ Q('strip').addEventListener('touchend',e=>{if(!sw)return;const end=e.changedTouc
 const refreshAudio=()=>Q('audio').classList.toggle('on',all('audio').some(n=>!n.paused));
 for(const event of ['play','pause','ended'])document.addEventListener(event,refreshAudio,true);
 to(sectionOf(location.hash.slice(1))<0?'cover':location.hash.slice(1),false,false,true);
-import('./lens.js?v=5').then(lib=>lib.build(lens,scope,conf,project,reduce)).then(instance=>{
- engine=instance;engine.change(at,true,!hidden);groupCaption();
+import('./lens.js?v=6').then(lib=>lib.build(lens,scope,conf,project,reduce)).then(instance=>{
+ engine=instance;engine.wardrobe(daywear);engine.change(at,true,!hidden);groupCaption();
 }).catch(()=>{lens.classList.add('posters');postPositions();groupCaption()});
 })();
