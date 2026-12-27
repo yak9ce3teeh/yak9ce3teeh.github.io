@@ -20,8 +20,7 @@ h1{font:700 clamp(31px,3.25vw,53px)/.9 Notebook,cursive;letter-spacing:-.055em;m
 h1:after{position:absolute;bottom:-5px;left:1%;width:98%;height:10%;content:'';border-radius:100%;border-top:3px solid #40b9c9;rotate:-1deg}
 header strong{font:700 clamp(16px,1.5vw,26px) Barlow,sans-serif;letter-spacing:.14em;padding-left:21px;line-height:1.1;border-left:1px solid var(--rule)}
 header>b{margin-right:auto;display:flex;gap:4px}header>b i{width:7px;height:7px;rotate:45deg;display:block}
-header a,#home{white-space:nowrap;display:flex;align-items:center;gap:7px}
-header a{font:700 14px Barlow,sans-serif;letter-spacing:.095em}
+#home{white-space:nowrap;display:flex;align-items:center;gap:7px}
 select{font-size:13px;max-width:110px}select option{background:var(--wash)}
 footer{justify-content:space-between;font-size:12px;letter-spacing:.035em;border-top:1px solid var(--rule)}
 footer strong,.area{font:700 14px Barlow,sans-serif;letter-spacing:.12em}
@@ -63,7 +62,7 @@ main{overflow:hidden;position:relative;isolation:isolate;background:var(--sea);t
 
 #north{position:absolute;pointer-events:none;top:2.7%;left:2.3%;z-index:2;color:#173858;font:700 16px Barlow,sans-serif;display:grid;place-items:center;filter:drop-shadow(0 0 3px white)}
 #north svg{width:37px;height:39px;overflow:visible}
-@media(min-width:801px){#home{display:none}}@media(max-width:800px){header{gap:11px}header strong{padding-left:12px}header>a{display:none}footer strong{display:none}footer{font-size:11px;gap:10px}.badge:after{font-size:11px;right:4px;top:4px}.area{font-size:10px}}
+@media(min-width:801px){#home{display:none}}@media(max-width:800px){header{gap:11px}header strong{padding-left:12px}footer strong{display:none}footer{font-size:11px;gap:10px}.badge:after{font-size:11px;right:4px;top:4px}.area{font-size:10px}}
 @media(max-width:600px){:root{--head:56px;--foot:44px}header{gap:9px;padding:0 11px}header strong{padding-left:10px;font-size:14px;letter-spacing:.06em;white-space:nowrap}header>b i{display:none}#mode{width:23px}select{font-size:11px;max-width:72px}.beacon{--w:clamp(93px,28vw,135px)}.badge{border-radius:12px}.badge span{font-size:10px;bottom:1%}#tools{padding:3px}#tools button{width:34px;height:34px}#north svg{width:29px;height:32px}#north{left:4%}.area{padding:2px 4px;font-size:9px}footer{padding:0 12px;letter-spacing:0}#home{font:700 12px Barlow,sans-serif}}
 @media(max-height:560px){:root{--head:43px;--foot:28px}.beacon{--w:clamp(86px,14vw,112px)}#tools{right:8px;bottom:9px}#tools button{width:31px;height:31px}#north{left:1%}h1{font-size:26px}.badge span{font-size:10px}footer{font-size:10px}.area{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -80,7 +79,7 @@ main.clean #actors{visibility:hidden}
 @media(max-height:476px){.beacon{--w:clamp(78px,min(13vw,29vh),120px)}}
 </style></head>
 <body>
-<header><h1>Our Notes</h1><strong>TOKYO MAP</strong><b aria-hidden="true"><i style="background:#48a4cf"></i><i style="background:#a43b60"></i><i style="background:#f3b22c"></i><i style="background:#b56ed5"></i><i style="background:#7178a2"></i></b><button id="mode" aria-label="昼夜"><svg viewBox="0 0 24 24"><path d="M21.5 14A10 10 0 0 1 10 2.5 10 10 0 1 0 21.5 14Z"/></svg></button><select aria-label="Language"><option value="zh-Hans">简体中文</option><option value="ja">日本語</option><option value="zh-Hant">繁體中文</option></select><a href="https://yak9ce3teeh.github.io/#music">YAK9CE3TEEH</a></header>
+<header><h1>Our Notes</h1><strong>TOKYO MAP</strong><b aria-hidden="true"><i style="background:#48a4cf"></i><i style="background:#a43b60"></i><i style="background:#f3b22c"></i><i style="background:#b56ed5"></i><i style="background:#7178a2"></i></b><button id="mode" aria-label="昼夜"><svg viewBox="0 0 24 24"><path d="M21.5 14A10 10 0 0 1 10 2.5 10 10 0 1 0 21.5 14Z"/></svg></button><select aria-label="Language"><option value="zh-Hans">简体中文</option><option value="ja">日本語</option><option value="zh-Hant">繁體中文</option></select></header>
 <main>
 <div id="sea"><div id="frozen"></div></div>
 <div id="actors">
