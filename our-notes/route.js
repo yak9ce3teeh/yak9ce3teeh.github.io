@@ -491,7 +491,7 @@ window.addEventListener('click',e=>{
 window.addEventListener('popstate',e=>{e.stopImmediatePropagation();to(location.hash,false)},true);
 window.addEventListener('hashchange',()=>{if(location.hash!==('#'+keyPage))to(location.hash,false)});
 window.addEventListener('keydown',e=>{
- if(e.target.closest('dialog,input,textarea,select,[role="tablist"],.readbar,#player-dock,#dock,main button')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.target.closest('on-guestbook,dialog,input,textarea,select,[role="tablist"],.readbar,#player-dock,#dock,main button')||e.altKey||e.metaKey||e.ctrlKey)return;
  if(walking)return walkKey(e);
  if(e.key==='Escape'&&doc.classList.contains('view-only')){unmask(false);return}
  if(e.key==='Escape'&&(corner||at)&&!$('dialog[open]')&&!$('#dock:not([hidden]),#player-dock:not([hidden])')){e.preventDefault();to('cover');return}
@@ -524,3 +524,6 @@ import('./lens.js?v=11').then(lib=>{
  engine=instance;engine.people(peopleOn);updateWalk();if(daywear)engine.wardrobe(true);engine.select(profile);engine.change(corner||at,!pendingTravel,!hidden);pendingTravel=false;groupCaption();
 }).catch(err=>{console.warn('3D',err);lens.classList.add('posters');postPositions();groupCaption()});
 })();
+
+// Keep visitor notes independent of the 3D engine and the archive view.
+import('./guestbook.js?v=1').catch(err=>console.warn('Guestbook',err));
