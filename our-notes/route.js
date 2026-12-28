@@ -27,7 +27,7 @@ const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor"
 const set=html('div','journey');set.id='journey';
 doc.dataset.band=slug;doc.dataset.section='cover';
 set.innerHTML='<div class="jr-stage"><div class="jr-lens"></div><div class="jr-window"><div class="jr-prints"><div></div></div><div class="jr-layer"></div><div class="jr-labels"></div><div class="jr-cast"></div><div class="jr-tools"><button data-z="0.81">＋</button><button data-z="1.23">−</button><button data-z="0">↺</button></div><div class="jr-legend"><span></span><strong></strong><small></small></div><button class="jr-open"></button></div></div>'+
- '<div class="jr-top"><a class="jr-logo" href="#cover"><img draggable="false" src="'+logo+'" alt="'+(M?'millsage':d.name)+'"></a><a class="jr-family" href="https://bang-dream-our-notes.onrender.com/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg><span>Tokyo</span></a><span class="jr-divider"></span><a class="jr-archive"></a><select class="jr-lang" aria-label="Language"></select><button class="jr-audio">'+icon(5)+'<span></span></button></div>'+
+ '<div class="jr-top"><a class="jr-logo" href="#cover"><img draggable="false" src="'+logo+'" alt="'+(M?'millsage':d.name)+'"></a><a class="jr-family" href="https://ournotes-fans.onrender.com/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg><span>Tokyo</span></a><span class="jr-divider"></span><a class="jr-archive"></a><select class="jr-lang" aria-label="Language"></select><button class="jr-audio">'+icon(5)+'<span></span></button></div>'+
  '<div class="jr-strip"><button class="jr-prev">‹</button><div class="jr-menu"></div><button class="jr-next">›</button></div>'+
  '<div class="jr-heading"><button class="jr-home">'+icon(0)+'</button><div><span></span><strong></strong></div><button class="jr-hide">⤢</button><button class="jr-exit">×</button></div>';
 document.body.append(set);
@@ -215,7 +215,7 @@ if(conf.room){
    const a=html('a','');a.href=i===1?'#cover':'#'+v;spots.append(a);
  }
 }
-Q('family').href='https://bang-dream-our-notes.onrender.com/?from='+slug;Q('lang').innerHTML=langSel.innerHTML;Q('lang').value=langSel.value;
+Q('family').href='https://ournotes-fans.onrender.com/?from='+slug;Q('lang').innerHTML=langSel.innerHTML;Q('lang').value=langSel.value;
 Q('lang').onchange=e=>{langSel.value=e.target.value;langSel.dispatchEvent(new Event('change',{bubbles:true}));translate()};
 Q('audio').onclick=()=>get(M?'sound-toggle':'__unused')?.click()||(!M&&$('.open-player').click());
 Q('archive').href=location.pathname+'?archive=1';
