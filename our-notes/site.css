@@ -451,6 +451,7 @@ h1 span{display:block;width:100%;aspect-ratio:480/228;background:linear-gradient
 /* Keep past entries interactive. Only their list rows lose the band accent. */
 :root{--ended-ink:#636363;--ended-fill:#e2e2e2}
 :root.ave-mujica{--ended-ink:#bcbcbc;--ended-fill:#383838}
+.ikka #events .event-index a.is-ended{--ended-ink:#bcbcbc}
 #bulletins .bulletin:not(.is-ended) .end-label{display:none}
 #news #bulletins .is-ended>summary,
 #events .event-index a.is-ended,
