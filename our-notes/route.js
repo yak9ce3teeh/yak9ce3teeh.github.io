@@ -227,6 +227,10 @@ const navpages=(group,idx)=>{
  if(pages.length<2)return;
  pages.forEach((el,j)=>{
   const b=html('button','jr-page-tab');b.textContent=(group===2?(M&&j===4?'＋':pad(j+1)):M?['Odd Dice','反照は背理'][j]:d.events[j].title);
+  if(group===4&&el.dataset.until){
+   b.dataset.until=el.dataset.until;
+   b.classList.toggle('is-ended',Date.now()>=Date.parse(b.dataset.until));
+  }
   b.setAttribute('aria-pressed',String(idx===j));b.onclick=()=>to(el.id);setpage.append(b);
  });
 };
