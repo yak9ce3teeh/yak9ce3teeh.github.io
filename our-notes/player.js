@@ -50,7 +50,7 @@
     root.classList.add('notes-audio');
     root.setAttribute('role', 'group');
     root.innerHTML = `
-      <audio preload="metadata" hidden></audio>
+      <audio preload="metadata" playsinline controlslist="nodownload" hidden></audio>
       <span class="na-standby" hidden></span>
       <div class="na-time" dir="ltr">
         <span>--:--</span>
@@ -101,6 +101,10 @@
     const local = new Map();
     const failed = new Set();
     const source = i => local.get(i)?.url || tracks[i]?.src?.trim();
+    // MediaElementSource permanently routes a deck through Web Audio. A later
+    // no-CORS response would produce silence, even if the first URL was a blob.
+    const nativeOnly = tracks.some(({src}) =>
+      src && new URL(src, document.baseURI).origin !== location.origin);
     const hasSource = (i = index) => !!source(i) && !failed.has(i);
     let index = 0, state = 'empty', queue = tracks.map((_, i) => i);
     let fileTarget, pendingSeek = 0, scrubbing = false;
@@ -121,7 +125,7 @@
       const name = Array.isArray(title) ? title[lang] || title[0] : title;
       root.dataset.state = state;
       root.setAttribute('aria-label', [t('player'), name].filter(Boolean).join(' · '));
-      label(play, hasSource() ? action : 'listen');
+      label(play, source(index) ? action : 'listen');
       play.innerHTML = icon(action);
       label(mute, sound);
       mute.innerHTML = icon(sound);
@@ -171,7 +175,7 @@
     // On devices where HTMLMediaElement.volume is read-only, connect local
     // audio to Web Audio only after the listener has granted playback.
     async function enableMixer() {
-      if (nativeVolume || !window.AudioContext) return;
+      if (nativeVolume || nativeOnly || !window.AudioContext) return;
       try {
         context ??= new AudioContext();
         if (context.state !== 'running') await context.resume();
@@ -323,7 +327,8 @@
 
     function toggle() {
       if (!tracks[index]) return;
-      if (!hasSource()) pickFile();
+      if (!source(index)) pickFile();
+      else if (failed.delete(index)) load(true);
       else if (audio.paused) start();
       else pause();
     }
