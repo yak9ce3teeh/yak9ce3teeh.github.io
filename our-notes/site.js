@@ -11,9 +11,11 @@ function refreshEnded(){
  clearTimeout(endTimer);
  const now=Date.now();
  let next=Infinity;
- for(const row of $$('[data-until]')){
+ for(const row of $$('#bulletins .bulletin[data-until]')){
   const end=Date.parse(row.dataset.until);
-  row.classList.toggle('is-ended',now>=end);
+  // Keep expiry labels for every deadline. Only in-person listings lose their accent.
+  row.querySelector('.end-label').hidden=!(now>=end);
+  row.classList.toggle('is-ended',row.hasAttribute('data-offline')&&now>=end);
   if(end>now)next=Math.min(next,end);
  }
  if(Number.isFinite(next))endTimer=setTimeout(refreshEnded,Math.min(next-now,2147483647));
@@ -146,8 +148,8 @@ root.innerHTML=`
  <div class="profile-copy"><div class="bio" aria-live="polite"></div><div class="under">${arrows('memberswitch',1,5)}${auto()}</div></div></div>
 </section>
 <section id="events" class="tinted"><div class="wrap">${title('events',['活动记录','活動記録','活動紀錄'])}
- <div class="event-index">${d.events.map((e,i)=>'<a data-until="'+esc(e.until)+'" href="#evt'+e.id+'">'+pad(i+1)+' · '+esc(e.title)+' ↓</a>').join('')}</div>
- ${d.events.map((e,i)=>`<article class="event" data-until="${esc(e.until)}" id="evt${e.id}" data-cue="${e.cue}">
+ <div class="event-index">${d.events.map((e,i)=>'<a href="#evt'+e.id+'">'+pad(i+1)+' · '+esc(e.title)+' ↓</a>').join('')}</div>
+ ${d.events.map((e,i)=>`<article class="event" id="evt${e.id}" data-cue="${e.cue}">
   <div class="event-main"><div class="event-art"><img loading="lazy" alt="" src="${e.art}"></div>
   <div><small>OUR NOTES　/　${esc(d.members[e.member]?.name)}</small><h3 lang="ja">${esc(e.title)}</h3><time>${esc(e.schedule)} JST</time><p>${T(e.body)}</p>
   <div class="under">${cue(e.cue)}${out(e.url,T('活动资料','イベント資料','活動資料'))}</div></div></div>
@@ -238,8 +240,8 @@ function filters(root,labels,pick,fn){
 function news(){
  const items=d.news.filter(x=>newsFilter==='all'||newsFilter===x.category);
  filters($('#newsFilter'),Object.entries(newsTypes).filter(([k])=>k==='all'||d.news.some(x=>x.category===k)),newsFilter,k=>{newsFilter=k;more=false;news()});
- $('#bulletins').innerHTML=items.slice(0,more?Infinity:3).map(n=>`<details class="bulletin"${n.until?' data-until="'+esc(n.until)+'"':''}>
- <summary><time>${esc(n.date)}</time><small>${T(newsTypes[n.category]||newsTypes.other)}${n.until?'<span class="end-label"> · '+T('已结束','終了','已結束')+'</span>':''}</small><strong>${esc(n.title)}</strong></summary>
+ $('#bulletins').innerHTML=items.slice(0,more?Infinity:3).map(n=>`<details class="bulletin"${n.offline?' data-offline':''}${n.until?' data-until="'+esc(n.until)+'"':''}>
+ <summary><time>${esc(n.date)}</time><small>${T(newsTypes[n.category]||newsTypes.other)}${n.until?'<span class="end-label" hidden> · '+T('已结束','終了','已結束')+'</span>':''}</small><strong>${esc(n.title)}</strong></summary>
  <div><p>${T(n.body)}</p>${n.items?.length?'<div class="goods">'+n.items.map(g=>out(g.url,esc(g.title)+' <strong>¥'+Number(g.price).toLocaleString('en-US')+'</strong>')).join('')+'</div><small>'+T('价格为记录时含税价，库存以商店为准。','価格は掲載時の税込価格です。在庫は販売ページでご確認ください。','價格為記錄時含稅價，庫存以商店為準。')+'</small>':''}
  ${out(n.url,T('查看公告','お知らせを読む','查看公告'))}</div></details>`).join('');
  refreshEnded();

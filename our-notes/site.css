@@ -451,19 +451,14 @@ h1 span{display:block;width:100%;aspect-ratio:480/228;background:linear-gradient
 /* Keep past entries interactive. Only their list rows lose the band accent. */
 :root{--ended-ink:#636363;--ended-fill:#e2e2e2}
 :root.ave-mujica{--ended-ink:#bcbcbc;--ended-fill:#383838}
-.ikka #events .event-index a.is-ended{--ended-ink:#bcbcbc}
-#bulletins .bulletin:not(.is-ended) .end-label{display:none}
+#bulletins .end-label[hidden]{display:none}
 #news #bulletins .is-ended>summary,
-#events .event-index a.is-ended,
-#events article.is-ended .event-main time,
-#allshows.is-ended button,
-#atlas main .jr-page button.is-ended{
+#allshows.is-ended button{
  filter:grayscale(1);color:var(--ended-ink)!important
 }
 #news #bulletins .is-ended>summary :is(strong,time,small),
 #allshows.is-ended button :is(time,span){color:inherit!important}
 #news #bulletins .is-ended>summary small{background:var(--ended-fill)!important}
-#atlas main .jr-page button.is-ended[aria-pressed=true],
 #allshows.is-ended button[aria-pressed=true]{
  background:var(--ended-fill)!important;border-color:var(--ended-ink)!important;
  text-decoration:underline;text-underline-offset:3px
