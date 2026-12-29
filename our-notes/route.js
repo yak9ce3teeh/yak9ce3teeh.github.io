@@ -62,16 +62,60 @@ const stick=html('div','jr-stick','<i></i>'),lift=html('div','jr-lift');
 const rise=html('button','jr-rise',pict('<path d="m5 14 7-7 7 7"/>')),sink=html('button','jr-sink',pict('<path d="m5 10 7 7 7-7"/>'));
 lift.append(rise,sink);bar.append(people,roam);help.append(stick,hint,lift);scope.append(bar,help);
 scope.style.setProperty('--empty','url('+slug+'-empty.webp?v=11)');
+// Keep all six labelled hotspots available on constrained connections and on
+// a failed load. Retry only the scene, preserving the current panel and song.
+let sceneState='loading',attempts=0,inspected=false,restoring=null;
+const status3D=html('span','jr-status3d');
+status3D.setAttribute('role','status');
+status3D.setAttribute('aria-live','polite');
+scope.append(status3D);
+const cameraExtras=html('div','jr-camera-extras');
+cameraExtras.id='jr-more-camera';
+const moreCamera=html('button','jr-more-camera','<svg aria-hidden="true" width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>');
+moreCamera.setAttribute('aria-controls',cameraExtras.id);
+const showExtra=state=>{
+ moreCamera.setAttribute('aria-expanded',String(state));
+ Q('tools').classList.toggle('show-extras',state);
+};
+const tools3=Q('tools');
+cameraExtras.append(tools3.querySelector('[data-z="0"]'),glide);
+tools3.append(moreCamera,cameraExtras);
+showExtra(false);
+moreCamera.onclick=()=>showExtra(moreCamera.getAttribute('aria-expanded')!=='true');
+cameraExtras.addEventListener('click',()=>{if(tools3.classList.contains('show-extras')){showExtra(false);moreCamera.focus({preventScroll:true})}});
+document.addEventListener('pointerdown',e=>{if(!tools3.contains(e.target))showExtra(false)},true);
+document.addEventListener('focusin',e=>{if(!tools3.contains(e.target))showExtra(false)});
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&tools3.classList.contains('show-extras')){
+   e.preventDefault();e.stopImmediatePropagation();showExtra(false);moreCamera.focus({preventScroll:true});
+ }
+},true);
+function qualityPref(){try{return localStorage.getItem('on-quality')||'auto'}catch{return 'auto'}}
+function reportScene(state){
+ sceneState=state;lens.dataset.state=state;
+ lens.classList.toggle('posters',state==='failed'||state==='deferred');
+ updateWalk();postPositions();groupCaption();
+}
 function updateWalk(){
  doc.classList.toggle('no-people',!peopleOn);
  cast.inert=!peopleOn||walking;
  people.setAttribute('aria-pressed',String(peopleOn));
  ctl(people,peopleOn?T('隐藏人物','人物を隠す','隱藏人物'):T('显示人物','人物を表示','顯示人物'));
  people.lastElementChild.textContent=T('人物','人物','人物');
- roam.disabled=!engine;
+ const deferred=sceneState==='deferred',failed=sceneState==='failed',load=sceneState==='loading';
+ const staticText=T('静态场景','静止画モード','靜態場景');
+ const tryAgain=deferred?T('载入 3D','3Dを表示','載入 3D'):T('重试 3D','3Dを再試行','重試 3D');
+ const active=walking?T('退出漫游','探索終了','退出漫遊'):T('漫游','探索','漫遊');
+ const loading=T('场景加载中','読み込み中','場景載入中');
+ roam.disabled=load;
  roam.setAttribute('aria-pressed',String(walking));
- ctl(roam,!engine?T('场景加载中','読み込み中','場景載入中'):walking?T('退出漫游','探索を終了','退出漫遊'):T('自由漫游','自由探索','自由漫遊'));
- roam.lastElementChild.textContent=walking?T('退出漫游','探索終了','退出漫遊'):T('漫游','探索','漫遊');
+ roam.setAttribute('aria-busy',String(load));
+ roam.classList.toggle('jr-retry',failed||deferred);
+ ctl(roam,failed||deferred?staticText+' · '+tryAgain:load?loading:walking?T('退出漫游','探索を終了','退出漫遊'):T('自由漫游','自由探索','自由漫遊'));
+ roam.lastElementChild.textContent=failed||deferred?tryAgain:load?'3D…':active;
+ status3D.textContent=failed?T('已切到静态场景','静止画モードに切り替えました','已切到靜態場景'):deferred?T('省流模式','データ節約','省流模式'):'';
+ status3D.hidden=!failed&&!deferred;
+ ctl(moreCamera,T('更多镜头控制','カメラの詳細設定','更多鏡頭控制'));
  ctl(rise,T('上升','上昇','上升'));ctl(sink,T('下降','下降','下降'));
  const key=n=>'<kbd>'+n+'</kbd>';
  hint.innerHTML='<span>'+key('WASD')+T('移动','移動','移動')+key('Q / E')+T('降 / 升','上下','降 / 升')+'</span><span>'+T('拖动环顾','ドラッグで見回す','拖動環顧')+'</span><span>'+key('Esc')+T('退出','終了','退出')+'</span>';
@@ -136,7 +180,7 @@ function toggleWalk(flag){
  main.inert=walking||hidden||!at;
  updateWalk();unmask(walking?false:hiddenPins);engine.resize()
 }
-roam.onclick=()=>toggleWalk(!walking);
+roam.onclick=()=>engine?toggleWalk(!walking):retryScene();
 function walkKey(e){
  if(e.key!=='Home'&&e.key!=='Escape'&&!(e.code in axes))return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -210,7 +254,7 @@ const roomWords=[['燈的房间','燈の部屋','燈的房間'],['书桌','勉�
 const roomToggle=html('button','jr-room-toggle','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"><path d="M3 21V4l11-2v19H3ZM14 4h6v17h-6M10 12v2"/></svg><span></span>');
 const spots=html('div','jr-room-points');
 if(conf.room){
- scope.append(roomToggle,spots);roomToggle.onclick=()=>to(corner?'cover':'room');
+ scope.append(roomToggle,spots);roomToggle.onclick=()=>!engine&&sceneState!=='loading'?retryScene():to(corner?'cover':'room');
  for(const [i,v] of roomKeys.entries()){
    const a=html('a','');a.href=i===1?'#cover':'#'+v;spots.append(a);
  }
@@ -234,7 +278,7 @@ const groupCaption=()=>{
  let t=corner?roomWords[corner-7]:views[at].title;
  if(conf.room){
   const back=corner?T('回到书桌','机に戻る','回到書桌'):T(...roomWords[0]);
-  roomToggle.querySelector('span').textContent=lens.classList.contains('room-fail')?T('重试加载卧室','再読み込み','重試載入臥室'):back;
+  roomToggle.querySelector('span').textContent=sceneState==='failed'||sceneState==='deferred'?T('重试加载卧室','再読み込み','重試載入臥室'):back;
   Array.from(spots.children).forEach((a,i)=>{a.textContent=T(...roomWords[i]);if(i+7===corner)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})
  }
  $('.jr-legend span').textContent=at?pad(at)+'  /  '+fullLabels[at]:corner?'01 / ROOM':routeNames[slug];
@@ -286,7 +330,7 @@ function project(pointList,actors,azimuth=0,spot=null){
   return (Math.abs(x-faceX)<dx+.09*height&&y>faceY-dy-4&&y<faceY+.31*height+dy)||
    (Math.abs(x-cx)<dx+.11*height&&y>faceY+.18*height-dy&&y<fy+dy);
  });
- const reserved=[bar,Q('tools')].map(el=>[el.offsetLeft-9,el.offsetTop+el.offsetHeight+24]);
+ const reserved=[bar,Q('tools'),...(status3D.hidden?[]:[status3D])].map(el=>[el.offsetLeft-9,el.offsetTop+el.offsetHeight+24]);
  const leaders=[],boxes=[],mobile=w<690,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),minSpace=mobile?51:61;
  markers.forEach((b,i)=>{
   const [px,py]=pointList[i],bw=Math.max(mobile?67:83,b.offsetWidth||88),x=clamp(px,bw/2+12,w-bw/2-12);
@@ -513,17 +557,59 @@ stage.addEventListener('pointermove',e=>{
  engine.track(Math.max(-1,Math.min(1,2*(e.clientX-box.left)/box.width-1)),Math.max(-1,Math.min(1,2*(e.clientY-box.top)/box.height-1)));
 },{passive:true});
 stage.addEventListener('pointerleave',()=>engine?.track(0,0));
-import('./lens.js?v=11').then(lib=>{
- const fields=lib.acquire(conf);fields.catch(()=>{});
+function retryScene(){
+ if(sceneState==='loading')return;
+ if(restoring){
+  // Browser declined to restore a lost WebGL context. A reload is the
+  // last resort in this one case. Preserve the current hash.
+  location.reload();return;
+ }
+ if(!engine)loadScene();
+}
+function activateScene(instance){
+ engine=instance;
+ engine.people(peopleOn);
+ if(daywear)engine.wardrobe(true);
+ engine.select(profile);
+ engine.change(corner||at,!pendingTravel,!hidden);
+ pendingTravel=false;reportScene('ready');
+}
+lens.addEventListener('notes:renderer',e=>{
+ if(e.detail==='lost'&&engine){
+  if(walking)toggleWalk(false);
+  restoring=engine;engine=null;reportScene('failed')
+ }else if(e.detail==='restored'&&restoring){
+  const previous=restoring;restoring=null;activateScene(previous);
+ }
+});
+async function loadScene(){
+ lens.dataset.attempt=String(++attempts);
+ reportScene('loading');
+ try{
+  const lib=await import('./lens.js?v=96cbb15f0a'+(attempts>1?'&retry='+attempts:''));
+  const fields=lib.acquire(conf);fields.catch(()=>{});
+  if(!inspected){
  lib.inspect(conf,lens,scope,print,i=>{
   if(i===25){to('story');return}
   if(i>=20){choosePerson(i-20);return}
   if(i>=7)to(i===8?'cover':roomKeys[i-7]);else to(ids[i])
  },i=>i===25?T('经纪人 · 乐队故事','マネージャー · 物語','經紀人 · 樂團故事'):i>=20?names5[i-20]:i>=7?T(...roomWords[i-7]):T(...views[i].title)+'  ·  '+T(...names[i])+'  ↗',()=>engine,()=>corner);
- return lib.build(lens,scope,conf,project,reduce,false,fields)
-}).then(instance=>{
- engine=instance;engine.people(peopleOn);updateWalk();if(daywear)engine.wardrobe(true);engine.select(profile);engine.change(corner||at,!pendingTravel,!hidden);pendingTravel=false;groupCaption();
-}).catch(err=>{console.warn('3D',err);lens.classList.add('posters');postPositions();groupCaption()});
+   inspected=true;
+  }
+  activateScene(await lib.build(lens,scope,conf,project,reduce,false,fields));
+ }catch(error){
+  console.warn('3D',error);
+  engine=null;
+  lens.classList.remove('is-real','flying');
+  lens.querySelectorAll('canvas').forEach(canvas=>canvas.remove());
+  reportScene('failed');
+ }
+}
+if(qualityPref()==='auto'&&navigator.connection?.saveData)reportScene('deferred');
+else loadScene();
+window.addEventListener('notes:quality',e=>{
+ if(sceneState==='deferred'&&['low','medium','high'].includes(e.detail))retryScene()
+});
 })();
 
 // Keep visitor notes independent of the 3D engine and the archive view.
