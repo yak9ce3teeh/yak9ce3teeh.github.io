@@ -654,7 +654,7 @@ async function loadScene(){
  lens.dataset.attempt=String(++attempts);
  reportScene('loading');
  try{
-  const lib=await import('./lens.js?v=876eda74fa'+(attempts>1?'&retry='+attempts:''));
+  const lib=await import('./lens.js?v=910ed3440c'+(attempts>1?'&retry='+attempts:''));
   const fields=lib.acquire(conf);fields.catch(()=>{});
   if(!inspected){
  lib.inspect(conf,lens,scope,print,i=>{
