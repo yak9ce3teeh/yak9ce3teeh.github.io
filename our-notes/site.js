@@ -160,7 +160,7 @@ root.innerHTML=`
   <div class="now" aria-live="polite"></div><div id="player-mount"></div><div class="under"><button class="sync"></button>${auto()}</div>
  </div><div class="songs"><div class="filters" id="types"></div><div class="catalog-tools"><label class="find">${svg('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>')}<input id="track-query" type="search"><span id="matches" aria-live="polite"></span></label>
  <div class="ranking"><button data-sort="comments">${T('评论','コメント','評論')} ↓</button><button data-sort="hearts">${T('红心','いいね','紅心')} ↓</button></div></div>
- <div id="songs"></div><div class="source-line">${out('https://music.163.com/artist?id='+d.artist,T('网易云音乐','NetEase Cloud Music','網易雲音樂'))} · ${T('评论与红心统计于','集計日','評論與紅心統計於')} 2026.12.27</div></div></div>
+ <div id="songs"></div><div class="source-line">${out('https://music.163.com/artist?id='+d.artist,T('网易云音乐','NetEase Cloud Music','網易雲音樂'))} · ${T('评论与红心统计于','集計日','評論與紅心統計於')} 2026.12.29</div></div></div>
 </section>
 <section id="live" class="tinted" data-cue="${d.cueMap[2]}"><div class="wrap">${title('live',['演出记录','ライブ記録','演出紀錄'])}
  <div id="dates" class="filters"></div><div class="ticket"><div id="show" aria-live="polite"></div><div class="under">${arrows('shows')}${auto()}</div></div><div id="allshows"></div></div></section>
