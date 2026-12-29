@@ -1,7 +1,7 @@
 // The notebook and its paper use the same motifs as each room's navigation.
 function guestDesign(slug) {
   const svg = (art,wide=false) => '<svg aria-hidden="true" focusable="false" '+
-    (wide?'width="82" height="48" viewBox="0 0 82 48"':'width="30" height="30" viewBox="0 0 30 30"')+
+    (wide?'width="82" height="48" viewBox="0 0 82 48"':'width="48" height="48" viewBox="0 0 64 64"')+
     ' fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">'+art+'</svg>';
   const star = '<path d="M0-6Q.5-.6 5 0 .5.6 0 6-.5.6-5 0-.5-.6 0-6Z" fill="currentColor" stroke="none"/>';
   const lines = '<path d="M0 0h73M0 4h73M0 8h73M0 12h73M0 16h73" opacity=".52" stroke-width=".8"/>';
@@ -9,11 +9,36 @@ function guestDesign(slug) {
   const pixel = '<path d="M0 3h3V0h6v3h3V0h6v3h3v6h-3v3h-3v3h-3v3H9v-3H6v-3H3V9H0Z" fill="#f04093" stroke="none"/><path d="M3 6V3h3v3Z" fill="white" stroke="none"/>';
   const themes = {
     mygo: {
-      // A loose-leaf notebook, an ochre strip of tape and Tomori's sky.
-      icon: `<path fill="#81c4de" d="M6 4l17-2 2 23-18 2Z"/><path d="M5 6h18v21H5z" fill="#fffdf7"/>
-      <path d="M2 10h5m-5 5h5m-5 5h5M10 21h7m-7 3h5"/><path d="M10 15l4-4 5 2" stroke="#6195b6"/>
-      <circle cx="10" cy="15" r="1" fill="#3b97be"/><g transform="translate(15 10) scale(.74)">${star}</g>
-      <path d="M18 20 25 8l3 2-7 12-4 3Z" fill="#f7cd73"/><path d="m18 20 3 2"/> `,
+      // A ring-bound night sky with a penguin bookmark peeking over the edge.
+      icon: `<defs>
+        <linearGradient id="notebook-sky" x1="0" x2=".35" y1="0" y2="1">
+          <stop stop-color="#142e61"/><stop offset=".49" stop-color="#1e6ba7"/><stop offset="1" stop-color="#6bd1d9"/>
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-10 28 31)" stroke="#123e60" stroke-width="2.3">
+        <rect x="10" y="9" width="38" height="49" rx="3" fill="#4695ba"/>
+        <rect x="10" y="5" width="37" height="51" rx="3" fill="#fff9e2"/>
+        <path d="M44 13h7v10h-7Z" fill="#f79aac"/><path d="M44 24h8v8h-8Z" fill="#ffc768"/>
+        <rect x="9" y="5" width="38" height="46" rx="3" fill="url(#notebook-sky)"/>
+        <path d="M15 7v42" stroke="#173e70" stroke-width="1.5"/>
+        <path d="M14 8v40" stroke="#abfafb" stroke-width="1" opacity=".78"/>
+        <path d="M6 13h6M6 22h6M6 31h6M6 40h6" stroke-width="5"/>
+        <path d="M5 12.5h6M5 21.5h6M5 30.5h6M5 39.5h6" stroke-width="2.4" stroke="#e3f9ff"/>
+        <path d="M20 33 25 20 35 24 40 12M25 20l-5-7" stroke-width="1.35" stroke="#9fd8ff"/>
+        <g stroke="none" fill="#fff8d9"><circle cx="20" cy="13" r="1.7"/><circle cx="35" cy="24" r="2"/><circle cx="20" cy="33" r="1.6"/></g>
+        <g transform="translate(25 20) scale(1.25)" color="#ffe17e">${star}</g>
+        <g transform="translate(40 12) scale(.76)" color="#fff">${star}</g>
+        <path d="M17 44q5-5 10-3t8 2t9-5v10H17Z" fill="#cdeef6" stroke="none"/>
+      </g>
+      <g stroke="#103557" stroke-width="2.1">
+        <path d="M34 55l-3 4 1 2 9-1 1-5m6 1v4l9 1 1-2-5-5" fill="#ffb44e"/>
+        <path d="M32 35Q32 23 44 23t12 13q0 6 6 13-2 3-6 0 0 9-12 9T32 49q-7-3-9-11 5-2 9 2Z" fill="#164368"/>
+        <path d="M34 35c0-6 7-8 10-2 5-7 10-2 10 2v12q0 9-10 9t-10-9Z" fill="#fffdf3" stroke="none"/>
+        <path d="M39 36h.1m10 0h.1" stroke-width="3.3"/>
+        <path d="M41 39q3-4 6 0l-3 3Z" fill="#ffae32" stroke="none"/>
+        <path d="M31 42q14 6 25 0l1 5q-16 5-26 0Z" fill="#64efeb" stroke-width="1.8"/>
+        <path d="m38 48-1 6 5-1 1-5Z" fill="#41b8d8" stroke-width="1.4"/>
+      </g>`,
       decor: `<path d="M4 31 20 19l17 10L54 9l17 14M37 29l9 10" stroke-dasharray="2.5 3" stroke="#397c9f"/>
       <g fill="#5399b2" stroke="none"><circle cx="4" cy="31" r="2"/><circle cx="37" cy="29" r="2.5"/><circle cx="46" cy="39" r="2"/><circle cx="71" cy="23" r="2"/></g>
       <g transform="translate(20 19)">${star}</g><g transform="translate(54 9) scale(1.4)" color="#d69941">${star}</g><g transform="translate(69 36) scale(.65)">${star}</g>`,
@@ -40,9 +65,34 @@ function guestDesign(slug) {
       `
     },
     'ave-mujica': {
-      // A gilded theatre programme with a mask suspended on silk.
-      icon: `<rect x="4" y="2.5" width="21" height="25" rx="2" fill="#52192c"/><path d="M8 3v24M5 24h19M13 4v5m8-5v5" stroke-width="1"/>
-      <g transform="translate(17.3 13) scale(.65)">${mask}</g><path d="M17 18v4m-2-2h4"/>`,
+      // A burgundy velvet programme, a suspended gilt mask, a garnet drop.
+      icon: `<defs>
+        <linearGradient id="notebook-gilt" x1=".2" x2=".6" y1="0" y2="1">
+          <stop stop-color="#fffce6"/><stop offset=".35" stop-color="#ffe598"/><stop offset=".7" stop-color="#d48936"/><stop offset="1" stop-color="#ffe5ae"/>
+        </linearGradient>
+        <linearGradient id="notebook-velvet" x2="1" y2=".2">
+          <stop stop-color="#490d24"/><stop offset=".29" stop-color="#c31e42"/><stop offset=".62" stop-color="#761330"/><stop offset="1" stop-color="#360b22"/>
+        </linearGradient>
+      </defs>
+      <g transform="rotate(6 30 31)" stroke="#f7ce88" stroke-width="1.9">
+        <path d="M8 10q0-5 5-5h38v53H13q-5 0-5-5Z" fill="#380d26"/>
+        <path d="M12 50h38v6H12q-4-2 0-6Z" fill="#ffedb6" stroke="none"/>
+        <path d="M12 54h36" stroke="#bc7a45" stroke-width="1"/>
+        <path d="M20 53h6v9l-3-3-3 3Z" fill="#d31842" stroke="#380d26" stroke-width="1"/>
+        <path d="M8 10q0-5 5-5h39v45H13q-4 0-5 4Z" fill="url(#notebook-velvet)"/>
+        <path d="M16 6v43M9 14h6M9 40h6" stroke="#efb66f"/>
+        <path d="M20 45V10h27v35ZM20 15l5-5m17 0 5 5M20 40l5 5m17 0 5-5" stroke-width="1.2"/>
+        <path d="M21 11v24c1-14 8-8 12-24Zm25 0v24c-1-14-8-8-12-24Z" fill="#a50d2d" stroke="none"/>
+        <path d="M20 10q14 15 27 0m-22 4v13m18-13v13" stroke-width="1.65"/>
+        <path d="M33 16v5m-3-2.5h6" stroke="#fff8c1" stroke-width="1.5"/>
+      </g>
+      <g transform="rotate(-9 36 33)">
+        <path d="M15 23q10-5 21 2 10-7 22-2-4 16-13 16l-3 .1-6 5-6-5h-2q-11 0-13-16Z" fill="url(#notebook-gilt)" stroke="#350f24" stroke-width="2.6"/>
+        <path d="M18 24q7-3 17 3m4 0q8-6 16-3" stroke="#fffada" stroke-width="1.6"/>
+        <path d="M21 27q7 0 12 7-9 2-12-7Zm31 0q-7 0-12 7 9 2 12-7Z" stroke="#390b23" fill="#390b23"/>
+        <path d="M36 23l-3-4 3-5 3 5Z" fill="#e51c47" stroke="#fcd17a" stroke-width="1.5"/>
+        <path d="M36 43q-7 7 0 9 7-2 0-9Z" fill="#fe234f" stroke="#ffce7b" stroke-width="1.75"/>
+      </g>`,
       decor: `<path d="M9 2v26M25 1v13M56 1v13M72 2v26M9 8Q41 27 72 8" stroke-width=".85" opacity=".83"/>
       <g transform="translate(40.5 20) scale(1.34)">${mask}</g>
       <path d="M41 31v6M9 27l3 4-3 4-3-4ZM72 27l3 4-3 4-3-4Z" stroke-width="1.25"/><g transform="translate(41 39) scale(.85)">${star}</g>`,
@@ -66,9 +116,24 @@ function guestDesign(slug) {
       `
     },
     ikka: {
-      // A sticker-covered memo pad from the bulletin board.
-      icon: `<g transform="rotate(-7 15 15)" stroke-width="1.7"><path d="M4 5h20v22H4z" fill="#fff9e5"/><path d="M4 5h20v5H4z" fill="#1baf8f"/><path d="M8 2v5m6-5v5m6-5v5M8 15h5m-5 4h4m-4 4h4"/>
-      <path d="m20 11 8-1-5 6 5 1-13 9 4-7-5-1Z" fill="#ff7524"/></g>`,
+      // A spiral pad with a guitar pick and a hand-cut lightning sticker.
+      icon: `<g stroke="#241832" stroke-width="2.8" transform="rotate(-10 29 32)">
+        <path d="M10 10h38v45H10Z" fill="#d54e2d"/>
+        <path d="M7 7h38v44H7Z" fill="#03bb92"/>
+        <path d="M8 16h36v31H8Z" fill="#fffcdf" stroke-width="1.7"/>
+        <path d="M12 23h19m-19 6h16m-16 6h18m-18 6h11" stroke="#9297b2" stroke-width="1.6"/>
+        <path d="M15 4v7M25 4v7M35 4v7" stroke-width="6.2"/>
+        <path d="M14.5 4v6M24.5 4v6M34.5 4v6" stroke-width="2.4" stroke="#fff"/>
+        <path d="m7 39 1 12 13-1Z" fill="#ffac17"/>
+      </g>
+      <g stroke="#1b1124" stroke-width="2.9">
+        <path d="M14 30 8 17l14 7 2-5 11 12-7 11-12-4 4-4Z" fill="#f66b28"/>
+        <path d="M19 40C8 23 50 13 58 26c6 10-4 32-11 33Q35 60 19 40Z" fill="#02af8e"/>
+        <path d="M22 37c-6-12 25-19 32-10 3 6-3 27-8 27-6 0-19-11-24-17Z" fill="#3de3ac" stroke-width="1.4"/>
+        <path d="M36 16 60 10 45 29l11-2-32 31 10-20-12 2Z" fill="#ff6517" stroke-width="3.6"/>
+        <path d="m38 18 16-5-15 18 12-2-19 18 6-12-12 2Z" fill="#ffe633" stroke="none"/>
+        <path d="m49 39 4 4m-4 0 4-4M17 55l-3 5m-1-8-6 3" stroke-width="2.5"/>
+      </g>`,
       decor: `<g stroke-width="2.2"><path d="M8 29 23 15l11 3-2-13 15 8 18-8-1 15 13 15-19-2-7 11-14-10-14 6 3-11Z" fill="#fff6cf"/>
       <path d="M43 3h18L48 18l13-2-28 28 7-19-11 1Z" fill="#ff6926"/>
       <path d="M9 12l9 4M5 20h8M63 38l7 4M70 16l7-5"/></g>`,
@@ -78,7 +143,6 @@ function guestDesign(slug) {
         .toggle,.book{border:2px solid;box-shadow:4px 4px 0 #1c1514,0 5px 16px #0003}
         .toggle{transform:skewX(-5deg) rotate(-1deg);font-weight:900}
         .toggle::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:#f45e1a;border-right:2px solid}
-        .toggle>svg:first-child{margin-left:3px}
         .book{background:var(--paper);box-shadow:4px 4px #241817,var(--depth)}
         header{border-bottom:3px solid;isolation:isolate}
         .titles small{display:inline-block;background:#231817;color:#fff;padding:3px 10px 3px 8px;transform:skew(-8deg);border-left:5px solid #f95a18;font-style:italic;letter-spacing:.01em}
@@ -94,9 +158,23 @@ function guestDesign(slug) {
       `
     },
     yumemita: {
-      // Pixel reply, graph paper and a miniature cat console.
-      icon: `<g transform="translate(0 1)" stroke-linejoin="miter"><path d="M4 6h3V3h17v3h2v19H7v-2H4Z" fill="#83efff"/><path d="M8 3h16v3h2v19H8z" fill="#fffcff"/><path d="M12 21h9M4 10h5m-5 7h5"/>
-      <g transform="translate(11 7.5) scale(.58)">${pixel}</g></g>`,
+      // A pixel diary with kitty ears, a heart tab and a tiny game pad.
+      icon: `<g stroke="none">
+        <path fill="#492163" d="M7 12h7V3h12v5h5v4h6V8h4V3h12v13h4v38h-4v5H10v-4H7Z"/>
+        <path fill="#fbfbff" d="M10 15h8V6h5v5h5v4h12v-4h4V6h6v13h4v31h-4v5H11Z"/>
+        <path fill="#4debf2" d="M11 15h8v34h-8ZM19 7h3v5h-3Zm31 38h4v7h-4ZM13 52h36v3H13Z"/>
+        <path fill="#fa83da" d="M45 7h4v5h-4Zm-22 9h28v30H23Z"/>
+        <path fill="#432363" d="M17 16h36v34H17ZM4 20h11v6H4Zm0 10h11v6H4Zm0 10h11v6H4Z"/>
+        <path fill="#fff" d="M5 21h8v2H5Zm0 10h8v2H5Zm0 10h8v2H5Z"/>
+        <path fill="#a892ff" d="M20 19h30v28H20Z"/>
+        <path fill="#4a2279" d="M21 20h28v19H21Z"/>
+        <path fill="#fffaff" d="M23 20h24v16H23Z"/>
+        <path fill="#442268" d="M26 23h4v6h-4Zm14 0h4v6h-4Zm-11 6h3v3h-3Zm3 3h6v2h-6Zm6-3h3v3h-3ZM25 39h3v8h-3Zm-2 3h8v3h-8Z"/>
+        <path fill="#ff70ab" d="M24 30h4v2h-4Zm18 0h4v2h-4Zm0 10h5v5h-5Z"/>
+        <path fill="#64ffff" d="M35 42h4v4h-4Z"/>
+        <path fill="#462466" d="M43 47h4v-4h5v4h3v-4h5v4h3v8h-4v4h-3v3h-6v-3h-4v-4h-3Z"/>
+        <g transform="translate(45 46) scale(.74)">${pixel}</g>
+      </g>`,
       decor: `<g stroke-linejoin="miter" stroke-width="2"><path d="M12 34V15h3V7h5v4h5v4h12v-4h5V7h5v9h3v18h-4v4H16v-4Z" fill="#fff"/>
       <path d="M18 24h3m17 0h3m-15 3v2h4v-2m4 0v2h-4m24-1h7m-3-3v6M7 10H2m3-3v6" stroke-linecap="square"/>
       <path d="M17 30h4m18 0h4" stroke="#f68bbc"/><path d="M19 37v-3h6v3m10 0v-3h6v3"/>
@@ -118,9 +196,33 @@ function guestDesign(slug) {
       `
     },
     millsage: {
-      // Ivory keys, an indigo cloth binding and a lily laid on staff paper.
-      icon: `<path d="M4 4Q4 2 7 2H25V27H7Q4 27 4 24Z" fill="#fffaf3"/><path d="M4 5Q4 2 7 2H10V24H7Q4 24 4 26Z" fill="#564569"/><path d="M5 24H25"/>
-      <path d="M20 9v8c-1-1-5-1-5 1s5 2 5-1M20 9l-5 1V8l5-1Z" fill="currentColor"/><path d="M12 12h11M12 14.8h11M12 17.5h11" opacity=".5" stroke-width=".8"/>`,
+      // A six-petal violet pressed against the indigo scorebook's stave.
+      icon: `<defs>
+        <linearGradient id="notebook-cloth" x2=".9" y2="1">
+          <stop stop-color="#8476c2"/><stop offset=".52" stop-color="#4d387d"/><stop offset="1" stop-color="#25174c"/>
+        </linearGradient>
+        <linearGradient id="notebook-iris" x1=".5" x2=".5" y1="0" y2="1">
+          <stop stop-color="#fffef6"/><stop offset=".47" stop-color="#b5a4ff"/><stop offset="1" stop-color="#7153af"/>
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-8 29 31)" stroke="#372054" stroke-width="2.1">
+        <path d="M8 11q0-5 6-5h34v51H13q-5 0-5-5Z" fill="#c5b8f1"/>
+        <path d="M13 47h34v8H13q-6-3 0-8Z" fill="#fff4ce" stroke="none"/>
+        <path d="M15 53h31" stroke-width="1" stroke="#b69882"/>
+        <path d="M20 51v10l4-4 4 4V51Z" fill="#c49ddf" stroke-width="1.5"/>
+        <path d="M8 11q0-5 6-5h34v43H14q-5 0-6 4Z" fill="url(#notebook-cloth)"/>
+        <path d="M15 7v41M18 9h27v37H18" stroke="#e6c08a" stroke-width="1.25"/>
+        <path d="M10 13h4m-4 4h4m-4 21h4m-4 4h4" stroke="#fff2c8" stroke-width="1.5"/>
+        <g transform="translate(18 17) scale(.37 .83)" color="#eee5ff">${lines}</g>
+        <path d="M25 25v-9l10-2v9" fill="none" stroke-width="2.4" stroke="#ffebaa"/>
+        <g fill="#fff2bf" stroke="none"><ellipse cx="22.5" cy="26" rx="3.7" ry="2.8"/><ellipse cx="32.5" cy="24" rx="3.7" ry="2.8"/></g>
+      </g>
+      <g transform="translate(43 36) rotate(10)" stroke="#422a76" stroke-width="1.9">
+        <path d="M-2 2Q-10 8-18 19m9-10q-9-5-12-1 4 6 12 1Zm-6 8q6 2 9-1-2 7-9 1Z" stroke="#8974b8" fill="#d5c6ee"/>
+        ${[0,60,120,180,240,300].map(a=>'<g transform="rotate('+a+')"><path d="M0 0Q-10-9 0-21 9-10 0 0Z" fill="url(#notebook-iris)"/><path d="M0-2V-13" stroke-width="1.25" stroke="#5c4498"/></g>').join('')}
+        <circle r="3.7" fill="#ffd777"/>
+      </g>
+      <g transform="translate(53 12)" color="#efb451">${star}</g>`,
       decor: `<g transform="translate(4 20) rotate(-7)">${lines}</g><g transform="translate(40 21) rotate(17)" stroke-width="1.05">
       <path d="M-1 2C-13 7-21 1-22-6Q-9-7-2-2Q-11-12-9-19Q0-16 2-5Q6-17 16-17Q15-7 7-2Q18-5 22 2Q14 6 5 3Q11 8 8 18Q0 14 0 6Q-7 17-16 14Q-13 7-1 2Z" fill="#e2d9ea"/>
       <path d="M0 2Q-3-10-7-14M0 2L11-13M0 2L14-1M0 2L-15-4M0 2L-11 11M0 2L6 13"/>
@@ -147,7 +249,7 @@ function guestDesign(slug) {
     :host{
       --left:max(env(safe-area-inset-left,0px),clamp(11px,1.75vw,30px));
       --from-top:calc(var(--head,54px) + 68px);
-      --btn:45px;--gutter:10px;--side:20px;--on:white;--error:#a42735;
+      --btn:48px;--gutter:10px;--side:20px;--on:white;--error:#a42735;
       --depth:0 6px 17px #100a2530,0 16px 45px #120d2f33;
       --sans:"Hiragino Sans","Yu Gothic","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
       --mincho:Georgia,"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP","Songti SC","Noto Serif TC","Noto Serif SC",serif;
@@ -170,7 +272,14 @@ function guestDesign(slug) {
     .toggle,.book{pointer-events:auto;border:1px solid var(--edge);background:var(--paper);border-radius:var(--radius)}
     .toggle{position:relative;display:flex;gap:7px;align-items:center;justify-content:center;min-width:44px;height:var(--btn);padding:0 12px 0 8px;white-space:nowrap;box-shadow:0 4px 15px #14163336;transition:translate .18s,transform .2s,filter .18s}
     .toggle:focus-visible{outline:2px solid white;outline-offset:3px;box-shadow:0 0 0 5px #122938}
-    .toggle>svg:first-child{width:30px;height:30px}
+    .emblem{flex:none;isolation:isolate;display:grid;place-items:center;position:relative;width:46px;height:46px;overflow:visible}
+    .emblem>svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 0 #fffe) drop-shadow(0 2px 1.5px #1c092349);transform-origin:40% 85%;transition:transform .26s cubic-bezier(.2,1.5,.42,1)}
+    :host([unread]) .emblem::after{content:"";position:absolute;z-index:2;right:-2px;top:0;width:14px;height:14px;border-radius:50%;
+      border:2px solid #fff;background:#f32246;box-shadow:0 0 0 1px #b11736,0 2px 5px #54102754;
+      pointer-events:none;animation:unread-arrival .4s cubic-bezier(.16,1.6,.46,1)}
+    @keyframes unread-arrival{from{opacity:0;transform:scale(.38)}}
+    @media(hover:hover){.toggle:hover .emblem>svg{transform:translateY(-2px) rotate(-5deg)}}
+    .toggle[aria-expanded=true] .emblem>svg{transform:rotate(5deg)}
     .chev{width:13px;height:13px;transition:transform .23s}
     .toggle[aria-expanded=true] .chev{transform:rotate(180deg)}
     .book{overflow:hidden;position:absolute;left:0;top:calc(var(--btn) + var(--gutter));display:flex;flex-direction:column;
@@ -221,10 +330,12 @@ function guestDesign(slug) {
       .refresh:hover,.delete:hover{text-decoration:underline;text-underline-offset:3px}
     }
     ${theme.css}
+    .toggle{overflow:visible;padding-inline-start:5px;gap:8px}
     @media(max-width:820px),(max-height:580px){
-      :host{--from-top:calc(var(--head,54px) + 57px);--btn:43px}
-      .toggle{min-width:44px;gap:0;padding-inline:5px}
-      .toggle span,.toggle .chev{display:none}
+      :host{--from-top:calc(var(--head,54px) + 57px);--btn:46px}
+      .toggle{min-width:48px;gap:0;padding-inline:3px}
+      .emblem{width:42px;height:42px}
+      .toggle-label,.toggle .chev{display:none}
       .book{width:min(370px,100vw - var(--left)*2)}
     }
     @media(max-width:440px){
@@ -277,20 +388,23 @@ function guestDesign(slug) {
  .meta{flex-wrap:wrap}.note output.over{color:var(--error)}
  .close{display:grid;place-items:center}.hint{max-width:21em}
  .hint,.status,.empty{word-break:normal}.hint{line-height:1.4}
+ .service-note{margin:5px 0 0;font:inherit;font-size:11px;line-height:1.5;opacity:.85}
+ .service-note a{color:inherit;text-underline-offset:2px}
  .delete[data-confirm]{font-weight:bold;text-decoration:underline}
  @supports not (height:1dvh){.book{max-height:calc(100vh - var(--from-top) - var(--btn) - var(--gutter) - var(--inset))}}
  </style>
- <button type="button" class="toggle" aria-controls="notebook" aria-expanded="false">${theme.icon}<span></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+ <button type="button" class="toggle" aria-controls="notebook" aria-expanded="false"><span class="emblem" aria-hidden="true">${theme.icon}</span><span class="toggle-label"></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
  <section id="notebook" class="book" aria-labelledby="book-title" hidden>
   <header><div class="titles"><small></small><h2 id="book-title"></h2></div><div class="decor">${theme.decoration}</div><button type="button" class="close">×</button></header>
   <div class="scroll">
    <form autocomplete="off">
     <label class="nick"><span></span><input dir="auto" type="text" autocomplete="off" maxlength="40" autocapitalize="off"></label>
-    <label class="note"><textarea dir="auto" rows="3" maxlength="480" aria-describedby="privacy"></textarea><output>0 / 240</output></label>
+    <label class="note"><textarea dir="auto" rows="3" maxlength="480" aria-describedby="privacy connection"></textarea><output>0 / 240</output></label>
     <div class="submit"><span class="hint" id="privacy"></span><button type="submit"></button></div>
+    <div class="service-note" id="connection"><a href="https://web3forms.com/privacy" target="_blank" rel="noreferrer noopener">Web3Forms</a> <span></span></div>
    </form>
    <p class="status" role="status" aria-live="polite"></p>
-   <div class="feedhead"><h3></h3><button type="button" class="refresh"></button></div>
+   <div class="feedhead"><h3></h3><button type="button" aria-live="polite" class="refresh"></button></div>
    <div class="feed"></div><button type="button" class="more" hidden></button>
   </div>
  </section>`;
@@ -322,6 +436,63 @@ function guestDesign(slug) {
  note.value=typeof draft.text==='string'?draft.text:'';
  let pending=draft.key||null;
  const receipt=id=>read('remove:'+id);
+ // A monotonic read cursor belongs to this band and browser only. Polls never
+ // acknowledge posts, replace the open page, or touch text being composed.
+ function readCursor(){
+   const n=Number(read('seen'));
+   return Number.isSafeInteger(n)&&n>0?n:0;
+ }
+ let seen=readCursor(),pageHead=0,latest=0,checkedOwn=0;
+ let timer,checking=false,delay=30000;
+ function badge(){
+   const unread=latest>seen&&!receipt(latest);
+   host.toggleAttribute('unread',unread);
+   const title=t('留言本','寄せ書き','留言簿');
+   const label=unread?title+t(' · 有新留言','・新着あり',' · 有新留言'):title;
+   toggle.title=label;toggle.setAttribute('aria-label',label);$('.toggle-label').textContent=title;
+   const action=unread?t('有新留言 · 刷新','新着あり・更新','有新留言 · 重新整理'):t('刷新','更新','重新整理');
+   if(refresh.textContent!==action)refresh.textContent=action;
+ }
+ function acknowledge(){
+   if(!book.hidden&&!host.hidden&&!document.hidden&&pageHead>seen){
+     seen=Math.max(pageHead,readCursor());save('seen',String(seen));
+   }
+   badge();
+ }
+ function schedule(wait=delay){
+   clearTimeout(timer);
+   if(!document.hidden&&navigator.onLine!==false)timer=setTimeout(checkLatest,wait);
+ }
+ function first(data){
+   if(!Array.isArray(data.items)||data.items.some(x=>!Number.isSafeInteger(x?.id)||x.id<1))throw Error('format');
+   return data.items[0]?.id||0;
+ }
+ async function checkLatest(){
+   if(document.hidden||navigator.onLine===false)return;
+   if(checking||loading||sending){schedule(3000);return}
+   checking=true;
+   const id=epoch;
+   try{
+     const data=await request(null,null,true);
+     if(id!==epoch)return;
+     const head=data.latest??first(data);
+     if(!Number.isSafeInteger(head)||head<0)throw Error('format');
+     // Our post might be newer than an unread reply. Look behind it instead
+     // of advancing the cursor, including when it was sent in another tab.
+     let candidate=head;
+     while(candidate>seen&&receipt(candidate)){
+       if(candidate===checkedOwn){candidate=0;break}
+       const page=await request(null,candidate);
+       if(id!==epoch)return;
+       if(first(page)>=candidate)throw Error('cursor');
+       const foreign=page.items.find(x=>!receipt(x.id));
+       candidate=foreign?.id||(page.more?page.items.at(-1)?.id:0)||0;
+     }
+     if(candidate<=seen&&head>seen)checkedOwn=head;
+     latest=candidate;delay=30000;badge();
+   }catch{if(id===epoch)delay=Math.min(delay*2,240000)}
+   finally{checking=false;if(id===epoch)schedule()}
+ }
  const persist=()=>save('draft',(nick.value||note.value||pending)?JSON.stringify({name:nick.value,text:note.value,key:pending}):null);
  function say(id='',fail=false){
    message=id;bad=fail;
@@ -364,8 +535,7 @@ function guestDesign(slug) {
  }
  function language(){
    host.lang=$doc.lang||'ja';
-   const title=t('留言本','寄せ書き','留言簿');
-   toggle.title=title;toggle.setAttribute('aria-label',title);$('.toggle span').textContent=title;
+   badge();
    $('.close').setAttribute('aria-label',t('收起留言本','ノートを閉じる','收起留言簿'));
    $('.titles small').textContent=bands[slug][0];$('h2').textContent=bands[slug][1+locale()];
    $('.nick span').textContent=t('昵称','名前','暱稱');
@@ -373,23 +543,40 @@ function guestDesign(slug) {
    note.placeholder=t('想给这里留一句什么？','ここに、ひと言残しませんか？','想給這裡留一句什麼？');
    note.setAttribute('aria-label',t('留言内容','メッセージ','留言內容'));
    $('.hint').textContent=t('提交后公开 · 草稿仅存本机','投稿後に公開 · 下書きはこの端末のみ','送出後公開 · 草稿僅存本機');
+   $('.service-note span').textContent=t('可在发布时通知站长。服务可见 IP，不传昵称和正文。','で投稿を管理人に通知する場合があります。IP は伝わりますが、名前と本文は送りません。','可在發布時通知站長。服務可見 IP，不傳暱稱和正文。');
    submit.textContent=t('写下留言','書き込む','寫下留言');
    $('h3').textContent=t('到访留言','みんなのひと言','到訪留言');
-   refresh.textContent=t('刷新','更新','重新整理');
    more.textContent=t('更早的留言','前のページを読む','更早的留言');
    say(message,bad);render();
  }
- async function request(payload=null,before=null){
+ async function request(payload=null,before=null,peek=false){
    const stop=new AbortController(),id=setTimeout(()=>stop.abort(),18000);
    try{
-     const r=await fetch(endpoint+(before?'?before='+before:''),{
+     const r=await fetch(endpoint+(peek?'?latest=1':before?'?before='+before:''),{
        credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:stop.signal,
        ...(payload?{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)}:{})
      });
      const result=await r.json();
      if(!r.ok)throw Error(result.error||'request');
+     if(r.status===201&&payload?.action==='post'&&Number.isSafeInteger(result.item?.id)&&result.notify){
+       notifyOwner(result.notify,result.item.created).catch(()=>{});
+     }
      return result;
    }finally{clearTimeout(id)}
+ }
+ // This browser-only notification never changes the outcome of a saved note.
+ // Only pass a public form ID, the band, time and canonical guestbook link.
+ async function notifyOwner(formID,created){
+   if(typeof formID!=='string'||!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(formID)||!Number.isSafeInteger(created))return;
+   const band=bands[slug][0];
+   const url=(slug==='millsage'?'https://millsage-website.onrender.com/':'https://ournotes-fans.onrender.com/'+slug+'.html')+'?guestbook=1';
+   const when=new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'medium',timeZone:'Asia/Taipei',hourCycle:'h23'}).format(created);
+   const body=new FormData();
+   body.set('access_key',formID);
+   body.set('from_name','Our Notes');
+   body.set('subject','【Our Notes】'+band+' 有新的到访留言');
+   body.set('message',band+' 的留言本有一条新留言。\n'+when+'（UTC+8）\n\n打开留言本\n'+url);
+   await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{Accept:'application/json'},body,credentials:'omit',referrerPolicy:'origin',keepalive:true});
  }
  async function load(older=false){
    if(loading||sending)return;
@@ -398,11 +585,12 @@ function guestDesign(slug) {
    try{
      const data=await request(null,older?rows.at(-1)?.id:null);
      if(id!==epoch)return;
-     if(!Array.isArray(data.items))throw Error('format');
+     const head=first(data);
      rows=older?[...rows,...data.items.filter(x=>!rows.some(y=>y.id===x.id))]:data.items;
      canLoad=!!data.more;loaded=true;say();render();
+     if(!older){pageHead=latest=head;delay=30000;acknowledge()}
    }catch{if(id===epoch)say('offline',true)}
-   finally{if(id===epoch){loading=false;controls()}}
+   finally{if(id===epoch){loading=false;controls();schedule()}}
  }
  function lock(text){epoch++;loading=false;sending=true;say(text);controls()}
  async function erase(id){
@@ -415,7 +603,7 @@ function guestDesign(slug) {
    }catch(err){
      if(err.message==='missing'){say('missing',true);rows=rows.filter(x=>x.id!==id);save('remove:'+id,null);render()}
      else say('removeFailed',true);
-   }finally{sending=false;controls()}
+   }finally{sending=false;controls();schedule(0)}
  }
  form.addEventListener('submit',async event=>{
    event.preventDefault();
@@ -435,7 +623,7 @@ function guestDesign(slug) {
      rows=[item,...rows.filter(x=>x.id!==item.id)];loaded=true;render();say('sent');
      $('.scroll').scrollTop=0;
    }catch(e){say(e.message==='cooldown'?'cooldown':e.message==='input'?'bad':'failed',true)}
-   finally{sending=false;controls()}
+   finally{sending=false;controls();schedule(0)}
  });
  form.addEventListener('input',()=>{
    pending=null;controls();
@@ -446,8 +634,11 @@ function guestDesign(slug) {
  function open(show,refocus=false){
    if(book.hidden===!show)return;
    host.toggleAttribute('open',show);book.hidden=!show;toggle.setAttribute('aria-expanded',String(show));
-   if(show){load();if(toggle.matches(':focus-visible'))$('.close').focus({preventScroll:true})}
-   else if(refocus)toggle.focus({preventScroll:true});
+   if(show){pageHead=0;load();if(toggle.matches(':focus-visible'))$('.close').focus({preventScroll:true})}
+   else{
+     if(loading){epoch++;loading=false;controls();schedule(0)}
+     if(refocus)toggle.focus({preventScroll:true});
+   }
  }
  toggle.onclick=()=>open(book.hidden);$('.close').onclick=()=>open(false,true);
  refresh.onclick=()=>load();more.onclick=()=>load(true);
@@ -457,5 +648,18 @@ function guestDesign(slug) {
  document.addEventListener('focusin',e=>{if(!book.hidden&&!e.composedPath().includes(host))open(false)});
  function visibility(){host.hidden=$doc.classList.contains('view-only');if(host.hidden)open(false)}
  new MutationObserver(changes=>{if(changes.some(x=>x.attributeName==='lang'))language();visibility()}).observe($doc,{attributes:true,attributeFilter:['lang','class']});
+ window.addEventListener('storage',event=>{
+   if(event.key===null||event.key===local+'seen'){
+     seen=event.newValue===null?0:Math.max(seen,readCursor());
+     checkedOwn=0;badge();
+   }
+   if(event.key===null||event.key?.startsWith(local+'remove:')){checkedOwn=0;badge();schedule(0)}
+ });
+ document.addEventListener('visibilitychange',()=>{acknowledge();schedule(0)});
+ window.addEventListener('online',()=>schedule(0));
+ window.addEventListener('offline',()=>clearTimeout(timer));
+ window.addEventListener('pageshow',event=>{if(event.persisted)schedule(0)});
  language();visibility();document.body.append(host);
+ if(new URLSearchParams(location.search).get('guestbook')==='1')open(true);
+ else schedule(0);
 })();
