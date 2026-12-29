@@ -6,6 +6,6 @@ These independent, noncommercial fan pages share a static player and reading con
 
 ## Music
 
-The NetEase Cloud Music catalog snapshot from 2026-12-27 contains 251 entries. Each release has its own song ID. Tracks sort by comments, then by red hearts. The alternate sort reverses the priority. No recordings are bundled. Local files stay in the current browser tab until reload.
+The NetEase Cloud Music catalog snapshot from 2026-12-29 contains 252 entries. Each release has its own song ID. Tracks sort by comments, then by red hearts. The alternate sort reverses the priority. No recordings are bundled. Local files stay in the current browser tab until reload.
 
 To add authorized audio, locate the song ID in the tracks array in the relevant HTML page. Set its src field to a relative audio path or a public HTTPS URL. Leave src empty when unavailable. Preserve array order when editing the catalog, as cueMap and event cues reference array positions.
