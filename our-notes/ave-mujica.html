@@ -6,20 +6,38 @@
 <meta name="description" content="Ave Mujica を聴くなら、曲と曲の間の台詞にも耳を傾けてみて。祥子が五人のために作った舞台では、仮面の下の名前も、鍵盤も、重いギターも物語を語る。最前列への入口は、0th LIVE で初披露されたバンドと同じ名前の曲。">
 <meta property="og:title" content="Ave Mujica — 今宵、仮面の奥には誰がいる？">
 <meta property="og:image" content="https://yak9ce3teeh.github.io/our-notes/ch2-20.webp">
-<link rel="icon" href="logo2.webp"><link rel="preload" href="misumi-uika.webp" as="image">
+<script>window.onSet=!new URLSearchParams(location.search).has("archive");if(window.onSet)document.documentElement.id="atlas";</script>
+<script>
+if(window.onSet&&!navigator.connection?.saveData){
+ const slug='ave-mujica',digest='6f41125755ab377e13e7ed02c07ba430c451aa9b66486e7e119be935cf67c2df';
+ const engine=import('./lens.js?v=910ed3440c');
+ // Look up only this room. A speculative download before the lookup would
+ // undo the benefit of storing the decoded scene.
+ const early=(async()=>{
+  try{
+   if(globalThis.crypto?.subtle&&globalThis.caches){
+    const hit=await caches.match(slug+'-scene.bin?decoded=1',{cacheName:'our-notes-geometry-v1'});
+    if(hit?.headers.get('X-Model')===digest)return hit;
+   }
+  }catch{}
+  if(typeof DecompressionStream==='function'&&typeof WebAssembly==='object'){
+   const p=document.createElement('link');
+   p.rel='preload';p.as='fetch';p.crossOrigin='anonymous';p.fetchPriority='high';
+   p.href=slug+'-scene.bin?v='+digest.slice(0,10);document.head.append(p);
+  }
+ })();
+ engine.then(lib=>lib.prepare(slug,early)).catch(()=>{});
+ for(const src of ["misumi-uika.webp","wakaba-mutsumi.webp","yahata-umiri.webp","yutenji-nyamu.webp","togawa-sakiko.webp"]){
+  const img=document.createElement('link');
+  img.rel='preload';img.as='image';img.href=src;img.fetchPriority='low';document.head.append(img);
+ }
+}
+</script>
+<link rel="icon" href="logo2.webp">
 <link rel="stylesheet" href="marks.css"><link rel="stylesheet" href="site.css?v=3"><link rel="stylesheet" href="player.css?v=2">
 <link rel="stylesheet" href="tour.css?v=2"><link rel="stylesheet" href="stage.css?v=2"><link rel="stylesheet" href="spotlight.css?v=2">
 
 <link rel="stylesheet" href="drama.css?v=4"><link rel="stylesheet" href="wings.css?v=4"><link rel="stylesheet" href="decks.css?v=4">
-<script>window.onSet=!new URLSearchParams(location.search).has("archive");if(window.onSet)document.documentElement.id="atlas";</script>
-<script>
-if(window.onSet&&!navigator.connection?.saveData){
- const warm=(rel,url)=>{const p=document.createElement('link');p.rel=rel;p.href=url;
- if(rel==='preload'){p.as='fetch';p.crossOrigin='anonymous'}document.head.append(p)};
- warm('modulepreload','lens.js?v=876eda74fa');
- if(typeof DecompressionStream==='function'&&typeof WebAssembly==='object')warm('preload','ave-mujica-scene.bin?v=6f41125755');
-}
-</script>
 <link rel="stylesheet" href="route.css?v=5e305b4a6f">
 
 </head><body>
@@ -1977,5 +1995,5 @@ if(window.onSet&&!navigator.connection?.saveData){
 <script src="drama.js?v=4" defer></script><script src="wings.js?v=4" defer></script><script src="decks.js?v=ccef94aa7f" defer></script>
 <script type="application/json" id="set-data">{"slug":"ave-mujica","zones":{"1":[[-4.49,2.77,1.132,2.36,2.347,1.359],[-4.49,1.382,1.132,1.905,0.77,1.07]],"2":[[-2.63,2.212,-3.852,3.57,2.46,1.61],[-2.63,3.87,-3.85,3.683,1.02,1.9],[-3.24,5.53,-5.746,4.21,3.046,1.089],[-3.221,7.298,-5.728,2.611,0.823,0.872]],"3":[[0,1.698,-2.464,1.481,1.404,1.294],[0.014,3.392,-2.859,1.401,2.659,0.526]],"4":[[5.198,1.394,0.709,3.106,0.815,1.386],[5.203,2.144,0.707,2.083,0.798,1.15],[5.207,2.916,0.698,1.104,0.81,1.043]],"5":[[-5.612,4.59,-1.71,1.51,1.623,0.43],[-5.342,2.47,-1.798,3.083,2.26,2.78],[-4.91,2.259,-0.664,2.833,0.516,0.991]],"6":[[3.021,1.037,0.094,2.516,0.151,1.96],[3.032,3.286,0.073,2.039,4.48,0.669],[3.03,6.68,0.073,1.629,2.46,0.598]]},"views":[{"name":"人偶剧场","eye":[0.11,4.29,14.285],"point":[0,4.338,-0.15],"title":["人偶剧场","人形劇場","人偶劇場"]},{"name":"小剧场","eye":[-3.543,3.31,4.836],"point":[-4.491,2.873,1.315],"title":["小剧场","小さな舞台","小劇場"]},{"name":"人偶之家","eye":[-2.48,2.861,0.874],"point":[-2.643,2.548,-3.582],"anchor":[-2.63,2.53,-3.78],"title":["人偶之家","人形の家","人偶之家"]},{"name":"台前","eye":[0.307,2.64,7.89],"point":[0.314,2.507,1.138],"anchor":[0,2.94,-2.42],"title":["台前","舞台の人形","台前"]},{"name":"显像管","eye":[3.82,2.929,4.428],"point":[5.184,2.159,0.907],"title":["显像管","ブラウン管","顯像管"]},{"name":"琴谱","eye":[-4.585,3.262,0.542],"point":[-5.061,2.631,-0.946],"title":["里拉琴与琴谱","竪琴と楽譜","里拉琴與琴譜"],"anchor":[-5.612,4.59,-1.71]},{"name":"谢幕","eye":[0,3.04,1.42],"point":[0.0,3.4,15.87],"anchor":[3.08,4.45,-0.7],"title":["观众席","客席","觀眾席"]}],"actors":[0,1.02,1.32,2.93,1.15],"portraits":[{"name":"三角 初華","src":"misumi-uika.webp","clr":"#c15d58","rect":[409,116,1125,1391],"size":[1340,1608],"head":618,"foot":596,"daily":{"name":"三角 初華","src":"misumi-uika_2.webp","clr":"#c15d58","rect":[451,94,840,1466],"size":[1340,1608],"head":664,"foot":728,"face":[0.58,0.14],"sole":[[0.5278,0.0684,0.9961],[0.88876,0.0741,0.9805]]},"pose":[0.255,1.0007,1.495,2.93,0.003],"slot":2,"face":[0.36,0.108],"sole":[[0.06524,0.1084,0.9961],[0.45118,0.1141,1.0]]},{"name":"若葉 睦","src":"wakaba-mutsumi.webp","clr":"#9cbda0","rect":[374,83,948,1347],"size":[1340,1608],"head":744,"foot":563,"daily":{"name":"若葉 睦","src":"wakaba-mutsumi_2.webp","clr":"#9cbda0","rect":[466,110,956,1352],"size":[1340,1608],"head":664,"foot":662,"face":[0.47,0.106],"sole":[[0.31216,0.0684,0.9844],[0.48545,0.0741,1.0]]},"pose":[2.745,1.0003,1.304,2.8128,-0.145],"slot":4,"face":[0.43,0.119],"sole":[[0.16431,0.0912,0.9883],[0.50264,0.0855,0.9961]]},{"name":"八幡 海鈴","src":"yahata-umiri.webp","clr":"#6d92ac","rect":[418,104,941,1380],"size":[1340,1608],"head":617,"foot":777,"daily":{"name":"八幡 海鈴","src":"yahata-umiri_2.webp","clr":"#6d92ac","rect":[547,120,955,1381],"size":[1340,1608],"head":671,"foot":778,"face":[0.395,0.1],"sole":[[0.26709,0.1141,0.9961],[0.86059,0.154,0.9805]]},"pose":[-0.83,1.0013,0.605,3.0472,0.071],"slot":1,"face":[0.47,0.115],"sole":[[0.51151,0.17,1.0],[0.92647,0.0912,0.9844]]},{"name":"祐天寺 にゃむ","src":"yutenji-nyamu.webp","clr":"#af86bb","rect":[403,116,914,1412],"size":[1340,1608],"head":569,"foot":609,"daily":{"name":"祐天寺 にゃむ","src":"yutenji-nyamu_2.webp","clr":"#af86bb","rect":[523,114,897,1441],"size":[1340,1608],"head":671,"foot":671,"face":[0.5,0.09],"sole":[[0.42631,0.154,1.0]]},"pose":[1.454,1.0001,0.824,3.0032,-0.072],"slot":3,"face":[0.47,0.12],"sole":[[0.38853,0.1654,1.0]]},{"name":"豊川 祥子","src":"togawa-sakiko.webp","clr":"#94b4cb","rect":[267,93,1239,1357],"size":[1340,1608],"head":654,"foot":809,"daily":{"name":"豊川 祥子","src":"togawa-sakiko_2.webp","clr":"#94b4cb","rect":[382,92,923,1357],"size":[1340,1608],"head":700,"foot":710,"face":[0.52,0.103],"sole":[[0.60605,0.0741,0.9961]]},"pose":[-2.078,0.997,1.188,2.93,0.104],"slot":0,"face":[0.405,0.114],"sole":[[0.49801,0.1084,0.9961],[0.75635,0.0285,0.9688]]}],"pin0":[[0.21391077768544609,0.6502155622597274],[0.3810950707980677,0.6346324792490865],[0.5008556288630781,0.6125483244237075],[0.8207166557656167,0.7182084219297904],[0.2115713556644756,0.4794330940658647],[0.6702788705993624,0.4901461745411403]],"pin3":[[0.4924627690346608,0.8148783969245968,0.6123143045441356],[0.8034034979718171,0.8049821201145435,0.5703659192994669],[0.37073731545529076,0.7733123810241966,0.5593450141306366],[0.632638813883159,0.782681095114896,0.5680825296069223],[0.2064164260276089,0.8001716378225403,0.5844913469880052]],"homefeet":[[0.5156755197300371,0.8487109139658535,0.3066878057626927],[0.6744021713029484,0.8441791132002575,0.2905177019853724],[0.44951677923534156,0.8260405825167874,0.2979956153285116],[0.5889167558192161,0.8318168867765652,0.29886246940090944],[0.3683427051459003,0.8405555828587143,0.29908578559509247]]}</script>
 <script src="journal.js?v=3b20f9f986"></script>
-<script src="route.js?v=8cf7ed0cfe" defer></script>
+<script src="route.js?v=0741fe7303" defer></script>
 </body></html>
