@@ -70,13 +70,12 @@ const root=document.createElement('div');root.id='top';document.body.append(root
 let guide;
 let member=0,daily=false,slide=0,selected=0,newsFilter='all',more=false,liveTab=0,liveIndex=0,filter=0;
 const fact=['事关剧情结局，展开阅读','結末を含む記録を開く','含劇情結局，展開閱讀'];
-const playerLabel=['播放器','プレーヤー','播放器'];
+const playerLabel=['听歌','聴く','聽歌'];
 const chapterSongs=({1:[0,3,3,2],2:[0,1,2,3],3:[0,1,2,3],5:[0,1,2,3]})[d.num].map(i=>d.cueMap[i]);
 if(d.num===3)chapterSongs[2]=d.tracks.findIndex(t=>t.title==='in my words');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const stopIcon=svg('<path stroke-width="4" d="M8 5v14M16 5v14"/>');
 const startIcon=svg('<path fill="currentColor" d="M6 4v16l13-8Z"/>');
-const playerMeter='<i class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i>';
 const byline=T('非官方粉丝站','非公式ファンサイト','非官方粉絲站');
 const videos={
  '春日影 (MyGO!!!!! ver.)':'ZsvJUh03MwI','迷星叫':'w-Gvclnnfpc','詩超絆':'wJ-OebTVyvk','叶有灯':'HsOzjCTz_SQ',
@@ -96,10 +95,10 @@ document.addEventListener('click',e=>{
  if(!btn)return;
  const t=d.tracks[Number(btn.dataset.video)],id=videoID(t);
  if(!id)return;
- guide?.exit(true);player.pause();
+ guide?.exit(true);
  const frame=document.createElement('iframe');
- frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0';
- frame.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
+ frame.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0';
+ frame.allow='encrypted-media; fullscreen; picture-in-picture';
  frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';
  frame.title=d.name+' — '+t.title;
@@ -116,7 +115,7 @@ root.innerHTML=`
  <a href="./" class="brand" aria-label="Our Notes · Home">${badge}<span>Our Notes</span></a>
  <nav id="nav">${menu.map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('')}</nav>
  <div class="tools"><label>${globe}<select aria-label="Language"><option value="0">简体中文</option><option value="1">日本語</option><option value="2">繁體中文</option></select>${angles}</label>
- <button class="open-player" aria-controls="dock" aria-expanded="false">${music}${playerMeter}<span>${T(playerLabel)}</span></button>
+ <button class="open-player" aria-controls="dock" aria-expanded="false">${music}<span>${T(playerLabel)}</span></button>
  <button id="mobile" aria-controls="nav" aria-label="Menu" aria-expanded="false">${svg('<path d="M3 6h18M3 12h18M3 18h18"/>')}</button></div>
  </div><div id="progress"></div></header>
 <main>
@@ -172,7 +171,7 @@ root.innerHTML=`
  <div class="links">${out(official,'Our Notes')}${out('https://bdon.moe/ja/story/main/'+d.num,'BDON · Story')}${out('https://bdon.moe/ja/music','BDON · Music')}${out('https://haneoka.org/jp/ja/events/','Haneoka · Events')}${out('OFL.txt','Fonts')}</div></details>
  <div class="links">${related}</div><div class="under"><span>${byline}　©BDP ©FTK ©BUSHI</span><a href="https://yak9ce3teeh.github.io/#music">← yak9ce3teeh</a></div>
 </div></footer>
-<aside id="dock" hidden><div class="dock-top"><img id="sleeve" referrerpolicy="no-referrer" alt="">${playerMeter}<button id="expand" aria-expanded="true"><span></span>${angles}</button><button id="quick" aria-label="Play">${music}</button><button id="close" aria-label="Close">×</button></div><div id="dock-body"><div id="mount"></div><div id="dock-context"></div><div class="under"><button class="sync"></button>${auto()}</div></div></aside>
+<aside id="dock" hidden><div class="dock-top"><img id="sleeve" referrerpolicy="no-referrer" alt=""><button id="expand" aria-expanded="true"><span></span>${angles}</button><a id="quick" target="_blank" rel="noopener noreferrer">${svg('<path d="M8 5H5v14h14v-3M11 13l9-9m-7 0h7v7"/>')}</a><button id="close" aria-label="Close">×</button></div><div id="dock-body"><div id="mount"></div><div id="dock-context"></div><div class="under"><button class="sync"></button>${auto()}</div></div></aside>
 <aside id="spine" aria-hidden="true"><span></span><div><i></i></div><b>00</b></aside>
 <div id="wipe" aria-hidden="true"><div class="wipe-band"></div><div class="wipe-name">${badge}<span></span></div></div>
 <aside class="readbar" hidden>
@@ -276,8 +275,9 @@ cycle('memberswitch',step=>person(member+step));person(0);
 
 const playerBox=document.createElement('div');
 $('#player-mount').append(playerBox);
-const player=window.createPlayer(playerBox,d.tracks,lang,i=>{selected=i;drawTrack();guide?.sourceChanged()});
-const activeAudio=()=>player.audio||$('audio',playerBox);
+const player=window.createPlayer(playerBox,d.tracks,lang,i=>{selected=i;drawTrack();guide?.sourceChanged()},d.name);
+// Use the tour's timed reading path. Platform links open only on explicit clicks.
+const activeAudio=()=>player.audio;
 const compact=$('#dock');
 const types=[newsTypes.all,['原创','オリジナル','原創'],['翻唱','カバー','翻唱'],['伴奏','インスト','伴奏'],['谈话','トーク','談話']];
 const kind=t=>t.kind||(t.cover?2:1);
@@ -287,12 +287,11 @@ const replyIcon=svg('<path d="M4 16C-1 11 3 3 12 3S25 11 19 16Q15 20 9 18L3 21Z"
 const fnum=n=>n.toLocaleString('en-US');
 let sortBy='comments';
 const query=$('#track-query');
-const cloudLink='https://music.163.com/song?id=';
 document.addEventListener('notes:pick',e=>{
  const i=e.detail;
  if(!Number.isInteger(i)||!d.tracks[i])return;
  guide?.manual();
- player.select(i,player.hasSource(i));
+ player.select(i);
 });
 function drawTrack(){
  compact.dataset.track=String(selected);
@@ -302,13 +301,13 @@ function drawTrack(){
  $('.now').innerHTML=`<div class="record"><div class="vinyl"></div><img loading="lazy" referrerpolicy="no-referrer" src="${esc(t.img||fallback)}" alt=""></div>
  <div><small>${T(types[kind(t)])}　${esc(t.date)}　${seconds}</small><h3 lang="ja">${esc(t.title)}</h3>
  <div class="album-name">${esc(t.release)}${t.with?'<br>'+esc(t.with):''}</div>
- ${out(cloudLink+t.id,T('网易云音乐','NetEase Cloud Music','網易雲音樂'))}${videoAction(selected)}</div>
+ ${videoAction(selected)}</div>
  <div class="songnote">${t.note?'<p>'+T(t.note)+'</p>'+out(t.ref,(t.cover?T('原唱','原曲','原唱')+' · ':'')+esc(t.credit)):''}</div>`;
  const img=$('.record img');
  img.onerror=()=>{img.onerror=null;img.src=fallback};
  const thumb=$('#sleeve');thumb.onerror=()=>{thumb.onerror=null;thumb.src=fallback};thumb.src=t.img||fallback;
  $('#expand span').textContent=t.title;
- $('#dock-context').innerHTML=out(cloudLink+t.id,'NetEase')+'<span>'+esc(t.release)+'</span>'+videoAction(selected);
+ $('#dock-context').innerHTML='<span>'+esc(t.release)+'</span>'+videoAction(selected);
  if(!motion.matches)$('.record').animate([{opacity:.4,transform:'translateX(-12px) rotate(-5deg)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.23,1,.3,1)'});
 
  
@@ -336,10 +335,9 @@ function trackList(){
  $$('#songs button').forEach(b=>b.onclick=()=>{
   guide.manual();
   const i=Number(b.dataset.t);
-  if(selected===i)player.toggle();else {
-   player.select(i,player.hasSource(i));
-   if(matchMedia('(max-width:880px)').matches&&compact.hidden)$(window.onSet?'.music-grid':'.deck').scrollIntoView({block:'start'});
-  }
+  player.select(i);
+  if(!compact.hidden)openDock();
+  else if(matchMedia('(max-width:880px)').matches)$(window.onSet?'.music-grid':'.deck').scrollIntoView({block:'start'});
  });
 }
 query.oninput=trackList;
@@ -349,25 +347,14 @@ function openDock(show=true,expand=true){
  $('.open-player').setAttribute('aria-expanded',show);
  const host=$(show?'#mount':'#player-mount');if(host!==playerBox.parentElement)host.append(playerBox);
  $('#music').classList.toggle('floating',show);
- if(show){$('#dock-body').hidden=!expand;$('#expand').setAttribute('aria-expanded',expand);playing()}
+ if(show){$('#dock-body').hidden=!expand;$('#expand').setAttribute('aria-expanded',expand)}
 }
 $('.open-player').onclick=()=>{if(!compact.hidden&&$('#dock-body').hidden){$('#expand').click();return}openDock(compact.hidden)};
 $('#expand').onclick=()=>{$('#dock-body').hidden=!$('#dock-body').hidden;$('#expand').setAttribute('aria-expanded',!$('#dock-body').hidden)};
-$('#quick').onclick=()=>player.toggle();
-$('#close').onclick=()=>{guide.manual();player.pause();openDock(false)};
-$$('[data-song]').forEach(b=>b.onclick=()=>{guide.manual();const i=Number(b.dataset.song);player.select(i,player.hasSource(i));openDock()});
-function playing(){
- const audio=activeAudio();
- document.body.classList.toggle('playing',!audio.paused);
- $('#quick').innerHTML=audio.paused?svg('<path fill="currentColor" d="M6 4v16l13-8Z"/>'):svg('<path stroke-width="4" d="M8 5v14M16 5v14"/>');
- $('#quick').setAttribute('aria-label',audio.paused?'Play':'Pause');
-}
-for(const ev of ['play','pause','ended','emptied','loadedmetadata'])document.addEventListener(ev,event=>{if(event.target===activeAudio())playing()},true);
+$('#close').onclick=()=>{guide.manual();openDock(false)};
+$$('[data-song]').forEach(b=>b.onclick=()=>{guide.manual();const i=Number(b.dataset.song);player.select(i);openDock()});
 playerBox.addEventListener('click',ev=>{if(ev.target.closest('.na-next,.na-back'))guide?.manual()},true);
-for(const ev of ['timeupdate','emptied','loadedmetadata'])document.addEventListener(ev,e=>{
- const audio=activeAudio();if(audio===e.target)compact.style.setProperty('--track-progress',audio.currentTime/audio.duration||0);
-},true);
-playing();trackList();drawTrack();
+trackList();drawTrack();
 
 // Show dates are interpreted in Japan regardless of the visitor's time zone.
 const jst=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10).replaceAll('-','.');
@@ -435,6 +422,6 @@ $('select').onchange=e=>{
  try{localStorage.setItem('on-language',keys[lang])}catch{}
 };
 language(lang);
-guide=window.mountTour({d,$,$$,motion,player,activeAudio,tr,pad,menu,person,openDock,startIcon,stopIcon,playing,
+guide=window.mountTour({d,$,$$,motion,player,activeAudio,tr,pad,menu,person,openDock,startIcon,stopIcon,playing:()=>{},
  current:()=>({member,selected,liveTab,liveIndex}),shows, showDate:(tab,i)=>{liveTab=tab;liveIndex=i;concerts()}});
 })();
