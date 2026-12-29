@@ -254,7 +254,8 @@ function translate(){
  Q('family').querySelector('span').textContent=T('东京地图','東京マップ','東京地圖');
  ctl(Q('family'),T('返回东京地图','東京マップに戻る','返回東京地圖'));
  Q('archive').textContent=T('图文版','記事版','圖文版')+' ↗';
- Q('audio').lastElementChild.textContent=T('播放器','プレーヤー','播放器');
+ Q('audio').lastElementChild.textContent=T('听歌','聴く','聽歌');
+ ctl(Q('audio'),T('选择音乐平台','配信サービスを選ぶ','選擇音樂平台'));
  Q('lang').value=langSel.value;
  Q('open').textContent=T('展开','開く','展開')+' · '+titles[at];
  for(const [s,label]of Object.entries({next:T('下一站','次へ','下一站'),prev:T('上一站','前へ','上一站'),exit:labels[0],home:labels[0],hide:T('只看场景','全画面','只看場景')}))ctl(Q(s),label);
