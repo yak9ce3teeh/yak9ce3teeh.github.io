@@ -7,24 +7,28 @@
   const banks = {
     mygo: {
       heading:['歌页书签','歌のしおり','歌頁書籤'],
+      ids:[2097485069, 2097486090, 2078062132, 2060083093],
       titles:['迷星叫','春日影 (MyGO!!!!! ver.)','詩超絆','栞'],
       labels:['迷星叫','春日影','詩超絆','栞'],
       colors:['#b1e1ff','#ffd4e2','#cbefe7','#e4dfff']
     },
     'ave-mujica': {
       heading:['四元素','四元素','四元素'],
+      ids:[2626699173, 2626698253, 2626699175, 2626699171],
       titles:['Symbol I : △','Symbol II : Air','Symbol III : ▽','Symbol IV : Earth'],
       labels:['Ⅰ','Ⅱ','Ⅲ','Ⅳ'],
       colors:['#fcad87','#f5dfab','#94ccf2','#aad9b7']
     },
     ikka: {
       heading:['音箱预设','アンプのプリセット','音箱預設'],
+      ids:[3350903187, 3402773892, 3423824079, 3451894746],
       titles:['ホーミー・タイッ！！','Keep on Riddim','ジャイアント・キラー・チューン','アイライク・ユアライク'],
       labels:['CH. 1','CH. 2','CH. 3','CH. 4'],
       colors:['#fd7c5e','#ffdf67','#a2f6bd','#8bcaff']
     },
     yumemita: {
       heading:['成员曲','メンバー曲','成員曲'],
+      ids:[2104657120, 2602666391, 2156548410, 2138054860, 2131010643],
       titles:['夢現妄想世界','✞animaるパーティ✞開催中✞','エンプティパペット','限界現実サバイブ天使','ビッグマウス'],
       labels:members.map(m=>m.name.split(' ').pop()),
       colors:members.map(m=>m.color)
@@ -45,7 +49,7 @@
   const strip=item('div','bank-keys',bank);
   const keys=[];
   config.titles.forEach((title,preset)=>{
-    const id=tracks.findIndex(t=>t.title===title);
+    const id=tracks.findIndex(t=>t.id===config.ids[preset] && t.title===title);
     if(id<0)return;
     const b=item('button','bank-key',strip);
     b.type='button';

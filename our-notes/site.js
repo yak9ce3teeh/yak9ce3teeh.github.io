@@ -72,7 +72,7 @@ let member=0,daily=false,slide=0,selected=0,newsFilter='all',more=false,liveTab=
 const fact=['事关剧情结局，展开阅读','結末を含む記録を開く','含劇情結局，展開閱讀'];
 const playerLabel=['听歌','聴く','聽歌'];
 const chapterSongs=({1:[0,3,3,2],2:[0,1,2,3],3:[0,1,2,3],5:[0,1,2,3]})[d.num].map(i=>d.cueMap[i]);
-if(d.num===3)chapterSongs[2]=d.tracks.findIndex(t=>t.title==='in my words');
+if(d.num===3)chapterSongs[2]=d.tracks.findIndex(t=>t.id===3423330937 && t.title==='in my words');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const stopIcon=svg('<path stroke-width="4" d="M8 5v14M16 5v14"/>');
 const startIcon=svg('<path fill="currentColor" d="M6 4v16l13-8Z"/>');
@@ -296,6 +296,11 @@ document.addEventListener('notes:pick',e=>{
 function drawTrack(){
  compact.dataset.track=String(selected);
  const t=d.tracks[selected];
+ const detail={slug:d.slug,id:t.id,title:t.title,release:t.release,date:t.date,index:selected,video:videoID(t)||null};
+ if(window.notesCurrentSong?.id!==t.id){
+   window.notesCurrentSong=detail;
+   window.dispatchEvent(new CustomEvent('notes:song',{detail}));
+ }
  const fallback=d.art[selected%4], duration=Math.round(t.ms/1000);
  const seconds=Math.floor(duration/60)+':'+pad(duration%60);
  $('.now').innerHTML=`<div class="record"><div class="vinyl"></div><img loading="lazy" referrerpolicy="no-referrer" src="${esc(t.img||fallback)}" alt=""></div>
@@ -311,10 +316,88 @@ function drawTrack(){
  if(!motion.matches)$('.record').animate([{opacity:.4,transform:'translateX(-12px) rotate(-5deg)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.23,1,.3,1)'});
 
  
- $$('#songs button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.t)===selected));
+ highlightSelected();
  $$('[data-song]').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.song)===selected));
 }
 const clean=text=>text.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+// Version grouping changes presentation only. Keep every record, the original
+// ranking positions and the complete queue after filtering.
+const groupSwitch=document.createElement('button'),groupInfo=document.createElement('small');
+const groupLine=document.createElement('div');
+groupLine.className='editions-line';
+groupSwitch.type='button';groupSwitch.setAttribute('aria-controls','songs');
+groupSwitch.innerHTML=svg('<path d="M3 4h18v6H3zM3 14h18v6H3zM6 7h3M6 17h3"/>')+T('同名分组','同名曲をまとめる','同名分組');
+groupInfo.setAttribute('aria-live','polite');
+groupLine.append(groupSwitch,groupInfo);
+$('#songs').before(groupLine);
+let grouped=true;
+try{grouped=localStorage.getItem('on-edition-groups')!=='off'}catch{}
+groupSwitch.onclick=()=>{
+ grouped=!grouped;
+ try{localStorage.setItem('on-edition-groups',grouped?'on':'off')}catch{}
+ trackList();
+};
+const groupStyles=document.createElement('style');
+groupStyles.textContent=`
+ .editions-line{display:flex;align-items:center;gap:4px 12px;justify-content:space-between;flex-wrap:wrap;margin:0 0 5px;line-height:1.4}
+ .editions-line button,.editions-line small{font:600 12px/1.4 var(--body);color:var(--ink);letter-spacing:0}
+ .editions-line button{display:flex;gap:7px;align-items:center;min-height:34px;padding:3px 8px;border-radius:5px;border:1px solid var(--line);touch-action:manipulation}
+ .editions-line button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+ .editions-line svg{width:15px;height:15px}
+ .editions-line small{font-weight:500}
+ #songs .edition-row{display:flex;align-items:stretch;gap:3px}
+ #songs .edition-row button[data-t]{flex:1;min-width:0}
+ #songs .edition-row button.fold{display:flex!important;align-items:center;justify-content:center;gap:2px;flex:none;min-width:44px;min-height:44px;width:auto;padding:0 4px!important;font:600 12px var(--body);color:var(--ink);border:1px solid var(--line);border-radius:4px;letter-spacing:0;touch-action:manipulation}
+ #songs button.fold svg{width:12px;opacity:1}
+ #songs button.fold[aria-expanded=true] svg{transform:rotate(180deg)}
+ #songs button.fold[aria-expanded=true]{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+ #songs .edition-set{margin-inline-start:7px;border-inline-start:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 4%,transparent)}
+ #songs .edition-set[hidden]{display:none}
+ #songs strong{overflow-wrap:anywhere}
+ #songs [data-t] span>small.edition-meta{overflow-wrap:anywhere}
+ #atlas:not([data-band=millsage]) main #music #songs button[data-t] span>small.edition-meta{white-space:normal;overflow-wrap:anywhere}
+ #songs .edition-meta em{font-style:normal;white-space:nowrap}
+ @media (pointer:coarse){.editions-line button{min-height:44px}}
+`;
+document.head.append(groupStyles);
+const editionKey=t=>JSON.stringify([t.title,t.date,t.release]);
+const editionCounts=new Map();
+for(const t of d.tracks)editionCounts.set(editionKey(t),(editionCounts.get(editionKey(t))||0)+1);
+function foldGroup(btn,expanded){
+ btn.setAttribute('aria-expanded',String(expanded));
+ document.getElementById(btn.getAttribute('aria-controls')).hidden=!expanded;
+}
+function highlightSelected(){
+ $$('#songs button[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.t)===selected)));
+ const box=$('#songs [data-t="'+selected+'"]')?.closest('.edition-set');
+ if(box?.hidden)foldGroup(box.previousElementSibling.querySelector('.fold'),true);
+}
+function editionRows(ids){
+ const byName=new Map();
+ for(let i=0;i<ids.length;i++){
+   const index=ids[i],name=d.tracks[index].title;
+   if(!byName.has(name))byName.set(name,[]);
+   byName.get(name).push([index,i]);
+ }
+ groupInfo.innerHTML=T(byName.size+' 首 · '+ids.length+' 个版本',byName.size+' 曲 · '+ids.length+' 件',byName.size+' 首 · '+ids.length+' 個版本');
+ groupSwitch.setAttribute('aria-pressed',String(grouped));
+ function row(i,pos){
+   const t=d.tracks[i];
+   const stats=['<span>'+replyIcon+'<span class="reader-only">'+T(counts)+'</span>'+fnum(t.comments)+'</span>','<span>'+heartIcon+'<span class="reader-only">'+T(hearts)+'</span>'+fnum(t.hearts)+'</span>'];
+   if(sortBy!=='comments')stats.reverse();
+   const ambiguous=editionCounts.get(editionKey(t))>1;
+   const subtitle=[t.date,t.release].filter(Boolean).join(' · ');
+   return `<button data-t="${i}" aria-pressed="${selected===i}" title="${esc(t.title+' · '+subtitle+' · ID '+t.id)}"><small>${pad(pos+1)}</small><span><strong>${esc(t.title)}</strong><small class="edition-meta">${esc(subtitle)}${ambiguous?' · <em>ID '+t.id+'</em>':''}</small></span><span class="stats">${stats.join('')}</span></button>`;
+ }
+ if(!grouped)return ids.map(row).join('');
+ return Array.from(byName.values(),entries=>{
+   const [[i,pos],...more]=entries;
+   const head=row(i,pos);
+   if(!more.length)return head;
+   const key='edition-'+i,open=more.some(([n])=>n===selected);
+   return `<div class="edition-row">${head}<button class="fold" type="button" aria-expanded="${open}" aria-controls="${key}"><span class="reader-only">${esc(d.tracks[i].title)} · ${T('版本','リリース','版本')}</span>×${entries.length}${svg('<path d="m5 9 7 7 7-7"/>')}</button></div><div id="${key}" class="edition-set" ${open?'':'hidden'}>${more.map(entry=>row(...entry)).join('')}</div>`;
+ }).join('');
+}
 function trackList(){
  filters($('#types'),types.map((label,i)=>[i,label,d.tracks.filter(t=>!i||i===kind(t)).length]).filter(a=>a[2]),filter,i=>{filter=i;trackList()});
  const byComment=sortBy==='comments',key=byComment?'hearts':'comments';
@@ -325,14 +408,10 @@ function trackList(){
  }).sort((a,b)=>d.tracks[b][sortBy]-d.tracks[a][sortBy]||d.tracks[b][key]-d.tracks[a][key]||d.tracks[a].id-d.tracks[b].id);
  player.setQueue(ids);
  $('#matches').textContent=ids.length+' / '+d.tracks.length;
- $('#songs').innerHTML=ids.map((i,pos)=>{
-  const t=d.tracks[i];
-  const stats=['<span>'+replyIcon+'<span class="reader-only">'+T(counts)+'</span>'+fnum(t.comments)+'</span>','<span>'+heartIcon+'<span class="reader-only">'+T(hearts)+'</span>'+fnum(t.hearts)+'</span>'];
-  if(!byComment)stats.reverse();
-  return `<button data-t="${i}" aria-pressed="${selected===i}"><small>${pad(pos+1)}</small><span><strong>${esc(t.title)}</strong><small>${esc(t.release)}${t.date?' · '+t.date.slice(0,4):''}</small></span><span class="stats">${stats.join('')}</span></button>`;
- }).join('')||'<p>'+T('没有匹配的曲目','該当する曲はありません','沒有符合的曲目')+'</p>';
+ $('#songs').innerHTML=editionRows(ids)||'<p>'+T('没有匹配的曲目','該当する曲はありません','沒有符合的曲目')+'</p>';
+ $$('#songs button.fold').forEach(btn=>btn.onclick=()=>foldGroup(btn,btn.getAttribute('aria-expanded')!=='true'));
  $('#songs').scrollTop=0;
- $$('#songs button').forEach(b=>b.onclick=()=>{
+ $$('#songs button[data-t]').forEach(b=>b.onclick=()=>{
   guide.manual();
   const i=Number(b.dataset.t);
   player.select(i);
@@ -424,4 +503,12 @@ $('select').onchange=e=>{
 language(lang);
 guide=window.mountTour({d,$,$$,motion,player,activeAudio,tr,pad,menu,person,openDock,startIcon,stopIcon,playing:()=>{},
  current:()=>({member,selected,liveTab,liveIndex}),shows, showDate:(tab,i)=>{liveTab=tab;liveIndex=i;concerts()}});
+
+player.sharedEdition(index=>{
+ guide?.manual();
+ player.select(index);
+ highlightSelected();
+ const list=$('#songs'),row=$('#songs [data-t="'+index+'"]');
+ if(row)list.scrollTop+=row.getBoundingClientRect().top-list.getBoundingClientRect().top;
+});
 })();

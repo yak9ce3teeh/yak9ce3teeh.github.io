@@ -671,3 +671,55 @@ html#atlas,#atlas body,#atlas body #top{margin:0!important;padding:0!important;w
  #atlas #journey .jr-lift{right:12px}
  #atlas #journey .jr-lift button{height:41px;width:41px}
 }
+/* Leave a static tour usable during loading, with an explicit retry target. */
+#atlas #journey .jr-status3d{position:absolute;top:68px;right:20px;z-index:6;color:var(--pen);background:var(--board);border:1px solid var(--hair);padding:5px 10px;border-radius:var(--rib);font:600 13px/1.4 var(--face);pointer-events:none;white-space:nowrap}
+#atlas #journey .jr-status3d[hidden],#atlas.view-only #journey .jr-status3d{display:none}
+#atlas #journey .jr-explore-bar button.jr-retry{color:var(--pen);background:var(--board);font-weight:700}
+#atlas #journey .jr-roam[aria-busy=true] svg{animation:room-load 2s linear infinite}
+#atlas #journey .jr-tools .jr-more-camera{display:none}
+#atlas #journey .jr-camera-extras{display:contents}
+#atlas #journey .jr-tools .jr-clean{order:3}
+#atlas #journey .jr-tools button{min-width:44px;min-height:44px}
+#atlas #journey .jr-explore-bar button,#atlas #journey :is(.jr-room-toggle,.jr-dressing,.jr-open){min-height:44px}
+#atlas #journey .jr-explore-bar{right:252px}
+#atlas.roaming #journey .jr-explore-bar{right:208px}
+#atlas #journey .jr-lift button{min-width:44px;min-height:44px}
+#atlas #journey .jr-explore-bar .jr-roam{min-width:74px}
+#atlas #journey .jr-room-points a{min-height:44px}
+#atlas #journey .jr-tools{border-radius:26px}
+#atlas #journey .jr-explore-bar button:focus-visible,#atlas #journey .jr-tools button:focus-visible{outline-offset:-3px;outline:2px solid currentColor}
+@media(max-width:820px),(pointer:coarse){
+ #atlas #journey .jr-heading button{width:44px;height:44px;flex:0 0 44px}
+ #atlas #journey .jr-heading{padding-block:4px}
+ #atlas #journey .jr-heading>div{overflow:hidden}
+ #atlas #journey .jr-heading :is(strong,span){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ #atlas #journey .jr-labels a{min-height:44px}
+ #atlas #journey .jr-labels b{font-size:13px}
+ #atlas #journey .jr-tools{top:8px;right:8px}
+ #atlas #journey .jr-explore-bar{top:8px;right:238px}
+ #atlas.roaming #journey .jr-explore-bar{top:8px;right:194px}
+ #atlas #journey .jr-room-toggle,#atlas #journey .jr-dressing{top:8px;left:8px}
+}
+@container (max-width: 590px){
+ #atlas #journey .jr-tools{top:8px;right:8px}
+ #atlas #journey .jr-tools .jr-more-camera{display:flex;order:2}
+ #atlas #journey .jr-tools .jr-clean{order:1}
+ #atlas #journey .jr-tools .jr-camera-extras{display:none}
+ #atlas #journey .jr-tools.show-extras{z-index:11}
+ #atlas #journey .jr-tools.show-extras .jr-camera-extras{display:flex;position:absolute;right:0;top:51px;background:#140e20eb;backdrop-filter:blur(10px);border:1px solid #ffffff6b;box-shadow:0 3px 16px #130d2430;border-radius:24px}
+ #atlas #journey .jr-more-camera[aria-expanded=true]{background:#ffffff40}
+ #atlas:not(.roaming) #journey .jr-explore-bar,#atlas.roaming #journey .jr-explore-bar{top:60px;right:8px}
+ #atlas #journey .jr-explore-bar button{font-size:13px;padding-inline:10px}
+ #atlas #journey .jr-room-toggle,#atlas #journey .jr-dressing{top:8px;left:8px;gap:4px;padding-inline:9px}
+ #atlas #journey .jr-status3d{right:8px;top:112px}
+ #atlas #journey .jr-explore-bar .jr-retry{padding-inline:9px}
+}
+@container(max-width:354px){
+ #atlas #journey .jr-dressing{font-size:11px;padding-inline:5px}
+ #atlas #journey .jr-room-toggle{padding-inline:7px;font-size:12px}
+ #atlas #journey .jr-explore-bar button{padding-inline:8px}
+ #atlas #journey .jr-people[aria-pressed=false]::after{left:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ #atlas #journey .jr-roam[aria-busy=true] svg{animation:none}
+}
