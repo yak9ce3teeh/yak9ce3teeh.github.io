@@ -6,9 +6,19 @@ const get=id=>document.getElementById(id), $=(s,e=document)=>e.querySelector(s),
 if(!window.onSet){const a=document.createElement('a');a.className='jr-return';a.href=location.pathname+location.hash;a.textContent='↩  3D';document.body.append(a);return}
 const doc=document.documentElement,conf=JSON.parse(get('set-data').textContent),{slug,views}=conf,mill=slug==='millsage',M=mill;
 const d=M?null:JSON.parse(get('data').textContent),main=$('main'),osMotion=matchMedia('(prefers-reduced-motion:reduce)');
-let manualMotion=null;
-try{manualMotion=localStorage.getItem('on-camera')}catch{}
-const reduce={get matches(){return manualMotion?manualMotion==='off':osMotion.matches}};
+// A manual choice belongs to this band. The previous shared off flag
+// could disable four different rooms even on a visitor's very first visit.
+const motionKey='on-camera-'+slug;
+function readMotion(){
+ try{
+  const value=localStorage.getItem(motionKey);
+  if(value==='on'||value==='off')return value;
+  if(localStorage.getItem('on-camera')==='on')return 'on';
+ }catch{}
+ return null
+}
+let manualMotion=readMotion();
+const reduce={get matches(){return manualMotion===null?osMotion.matches:manualMotion==='off'}};
 const ids=['cover','news','story','members','events','music','live'],titles=['Home','News','Story','Members','Events','Music','Live'];
 const names=[['全景','全景','全景'],['动态','お知らせ','動態'],['故事','物語','故事'],['成员','メンバー','成員'],['活动','イベント','活動'],['音乐','楽曲','音樂'],['演出','ライブ','演出']];
 const langSel=$(M?'#language-select':'.tools select'),lang=()=>/Hant|TW|HK/i.test(doc.lang)?2:/^zh/i.test(doc.lang)?0:1;
@@ -190,16 +200,28 @@ function walkKey(e){
 }
 updateWalk();
 function cameraButton(){
- glide.setAttribute('aria-pressed',String(!reduce.matches));
- ctl(glide,reduce.matches?T('开启镜头移动','カメラ移動をオン','開啟運鏡'):T('关闭镜头移动','カメラ移動をオフ','關閉運鏡'));
+ const off=reduce.matches;
+ glide.setAttribute('aria-pressed',String(!off));
+ ctl(glide,off?T('镜头移动已关 · 点击开启','カメラ移動はオフ · オンにする','運鏡已關 · 點擊開啟'):T('镜头移动已开 · 点击关闭','カメラ移動はオン · オフにする','運鏡已開 · 點擊關閉'));
+}
+function applyMotion(){
+ cameraButton();
+ if(reduce.matches){
+  pendingTravel=false;
+  if(engine&&lens.classList.contains('flying'))engine.change(corner||at,true,!hidden);
+  stopPanel();
+ }else if(!engine&&sceneState==='deferred')retryScene();
 }
 glide.onclick=()=>{
  manualMotion=reduce.matches?'on':'off';
- try{localStorage.setItem('on-camera',manualMotion)}catch{}
- cameraButton();
- if(engine){engine.change(corner||at,true,!hidden)}
+ try{localStorage.setItem(motionKey,manualMotion)}catch{}
+ applyMotion();
 };
-osMotion.addEventListener?.('change',cameraButton);
+osMotion.addEventListener?.('change',()=>{if(manualMotion===null)applyMotion()});
+window.addEventListener('storage',e=>{
+ if(e.key===motionKey||e.key===null){manualMotion=readMotion();applyMotion()}
+});
+window.addEventListener('pageshow',e=>{if(e.persisted){manualMotion=readMotion();applyMotion()}});
 const dressing=!M&&html('button','jr-dressing');
 if(dressing){
  scope.append(dressing);
@@ -434,20 +456,61 @@ function sectionOf(id){
  if(region&&ids.includes(region))return ids.indexOf(region);
  return -1;
 }
+let panelFX=[],posterFX=null;
+function stopPanel(){
+ for(const a of panelFX)a.cancel();
+ panelFX=[];
+}
+function setPoster(n){
+ print.style.backgroundPosition=n*100/6+'% center';
+ print.parentElement.style.setProperty('--loc',print.style.backgroundPosition);
+}
 function fly(n,snap=false){
- zoom=1;flatX=flatY=dxPrint=dyPrint=0;scope.style.removeProperty('--pan');print.style.backgroundPosition=n*100/6+'% center';print.parentElement.style.setProperty('--loc',print.style.backgroundPosition);postPositions();
- if(!engine&&!snap)pendingTravel=true;
- engine?.change(corner||n,snap,!hidden);
- if(snap||reduce.matches)return;
- if(!engine){
+ stopPanel();
+ posterFX?.cancel();posterFX=null;
+ zoom=1;flatX=flatY=dxPrint=dyPrint=0;scope.style.removeProperty('--pan');
+ const target=corner||n,travel=!reduce.matches&&!snap;
+ // A deliberate visit to a room is distinct from loading on a metered connection.
+ if(!engine&&sceneState==='deferred'&&travel)loadScene();
+ pendingTravel=!engine&&!reduce.matches&&!!target;
+ const pending=pendingTravel&&sceneState==='loading';
+ setPoster(pending?0:n);
+ postPositions();
+ if(!travel){
+  engine?.change(target,true,!hidden);
+  return
+ }
+ if(!engine&&!pending){
   const move=slug==='ave-mujica'?'scale(1.35)':slug==='mygo'?'rotate(-6deg) scale(1.27)':slug==='ikka'?'translateX(9%) scale(1.21)':slug==='yumemita'?'scale(1.42)':'translateX(-10%) scale(1.32)';
-  Q('prints').animate([{opacity:.36,transform:move},{opacity:1,transform:'none'}],{duration:780,easing:'cubic-bezier(.19,.68,.2,1)'});
+  posterFX=Q('prints').animate([{opacity:.36,transform:move},{opacity:1,transform:'none'}],{duration:780,easing:'cubic-bezier(.19,.68,.2,1)'});
  }
  const frames=slug==='mygo'?[{opacity:0,transform:'perspective(1200px) rotateY(-35deg)',transformOrigin:'left'}, {opacity:1,transform:'none'}]:
  slug==='ave-mujica'?[{clipPath:'inset(0 50%)'},{clipPath:'inset(0 0%)'}]:
  slug==='ikka'?[{opacity:0,transform:'translateX(45px) skewX(-6deg)'},{opacity:1,transform:'none'}]:
  slug==='yumemita'?[{clipPath:'inset(48% 0)'},{clipPath:'inset(0 0)'}]:[{opacity:0,transform:'translateX(20px)'},{opacity:1,transform:'none'}];
- if(n)main.animate(frames,{duration:slug==='yumemita'?385:595,easing:slug==='yumemita'?'steps(7)':'cubic-bezier(.16,.65,.25,1)'});
+ if(!engine){
+  if(n&&!hidden)panelFX.push(main.animate(frames,{duration:595,easing:'ease-out'}));
+  return;
+ }
+ // Keep the old view visible until the camera actually moves. The previous
+ // wall-clock reveal could finish before a slow renderer painted frame two.
+ const reveal=n&&!hidden&&typeof main.animate==='function';
+ if(reveal){
+  const small=matchMedia('(max-width:820px) and (orientation:portrait),(max-width:600px)').matches;
+  const shift=small?'translateY(20px)':'translateX(28px)';
+  const opts={duration:1000,fill:'both',easing:'cubic-bezier(.23,.65,.3,1)'};
+  panelFX.push(main.animate(frames,{...opts,easing:slug==='yumemita'?'steps(7)':opts.easing}),
+               heading.animate([{opacity:0,transform:shift},{opacity:1,transform:'none'}],opts));
+  for(const fx of panelFX){fx.pause();fx.currentTime=0}
+ }
+ const batch=panelFX;
+ engine.change(target,false,!hidden,reveal?p=>{
+  if(batch!==panelFX)return;
+  if(p>=.84){stopPanel();return}
+  const elapsed=Math.min(1,Math.max(0,(p-.1)/.74))*1000;
+  for(const fx of batch)fx.currentTime=elapsed;
+ }:null);
+
 }
 function expand(exp){
  hidden=!exp;doc.classList.toggle('wide-view',hidden);
@@ -571,13 +634,18 @@ function activateScene(instance){
  engine.people(peopleOn);
  if(daywear)engine.wardrobe(true);
  engine.select(profile);
- engine.change(corner||at,!pendingTravel,!hidden);
+ posterFX?.cancel();posterFX=null;
+ const target=corner||at;
+ // Never cover a flying 3D camera with the still fallback.
+ for(const a of Q('prints').getAnimations())a.cancel();
+ engine.change(target,!pendingTravel||!target||reduce.matches,!hidden);
+ setPoster(at);
  pendingTravel=false;reportScene('ready');
 }
 lens.addEventListener('notes:renderer',e=>{
  if(e.detail==='lost'&&engine){
   if(walking)toggleWalk(false);
-  restoring=engine;engine=null;reportScene('failed')
+  stopPanel();restoring=engine;engine=null;setPoster(at);reportScene('failed')
  }else if(e.detail==='restored'&&restoring){
   const previous=restoring;restoring=null;activateScene(previous);
  }
@@ -586,7 +654,7 @@ async function loadScene(){
  lens.dataset.attempt=String(++attempts);
  reportScene('loading');
  try{
-  const lib=await import('./lens.js?v=96cbb15f0a'+(attempts>1?'&retry='+attempts:''));
+  const lib=await import('./lens.js?v=876eda74fa'+(attempts>1?'&retry='+attempts:''));
   const fields=lib.acquire(conf);fields.catch(()=>{});
   if(!inspected){
  lib.inspect(conf,lens,scope,print,i=>{
@@ -598,14 +666,14 @@ async function loadScene(){
   }
   activateScene(await lib.build(lens,scope,conf,project,reduce,false,fields));
  }catch(error){
-  console.warn('3D',error);
+  stopPanel();setPoster(at);console.warn('3D',error);
   engine=null;
   lens.classList.remove('is-real','flying');
   lens.querySelectorAll('canvas').forEach(canvas=>canvas.remove());
   reportScene('failed');
  }
 }
-if(qualityPref()==='auto'&&navigator.connection?.saveData)reportScene('deferred');
+if(qualityPref()==='auto'&&navigator.connection?.saveData&&manualMotion!=='on'){setPoster(at);reportScene('deferred')}
 else loadScene();
 window.addEventListener('notes:quality',e=>{
  if(sceneState==='deferred'&&['low','medium','high'].includes(e.detail))retryScene()
