@@ -681,8 +681,9 @@ html#atlas,#atlas body,#atlas body #top{margin:0!important;padding:0!important;w
 #atlas #journey .jr-tools .jr-clean{order:3}
 #atlas #journey .jr-tools button{min-width:44px;min-height:44px}
 #atlas #journey .jr-explore-bar button,#atlas #journey :is(.jr-room-toggle,.jr-dressing,.jr-open){min-height:44px}
-#atlas #journey .jr-explore-bar{right:252px}
-#atlas.roaming #journey .jr-explore-bar{right:208px}
+/* 6 controls × 44px, border, 10px gap and 20px inset. Walking hides the flight toggle. */
+#atlas #journey .jr-explore-bar{right:296px}
+#atlas.roaming #journey .jr-explore-bar{right:252px}
 #atlas #journey .jr-lift button{min-width:44px;min-height:44px}
 #atlas #journey .jr-explore-bar .jr-roam{min-width:74px}
 #atlas #journey .jr-room-points a{min-height:44px}
@@ -696,11 +697,11 @@ html#atlas,#atlas body,#atlas body #top{margin:0!important;padding:0!important;w
  #atlas #journey .jr-labels a{min-height:44px}
  #atlas #journey .jr-labels b{font-size:13px}
  #atlas #journey .jr-tools{top:8px;right:8px}
- #atlas #journey .jr-explore-bar{top:8px;right:238px}
- #atlas.roaming #journey .jr-explore-bar{top:8px;right:194px}
+ #atlas #journey .jr-explore-bar{top:8px;right:284px}
+ #atlas.roaming #journey .jr-explore-bar{top:8px;right:240px}
  #atlas #journey .jr-room-toggle,#atlas #journey .jr-dressing{top:8px;left:8px}
 }
-@container (max-width: 590px){
+@container (max-width: 650px){
  #atlas #journey .jr-tools{top:8px;right:8px}
  #atlas #journey .jr-tools .jr-more-camera{display:flex;order:2}
  #atlas #journey .jr-tools .jr-clean{order:1}
@@ -712,6 +713,8 @@ html#atlas,#atlas body,#atlas body #top{margin:0!important;padding:0!important;w
  #atlas #journey .jr-explore-bar button{font-size:13px;padding-inline:10px}
  #atlas #journey .jr-room-toggle,#atlas #journey .jr-dressing{top:8px;left:8px;gap:4px;padding-inline:9px}
  #atlas #journey .jr-status3d{right:8px;top:112px}
+ #atlas #journey .jr-window:has(.jr-tools.show-extras) .jr-explore-bar{top:112px}
+ #atlas #journey .jr-window:has(.jr-tools.show-extras) .jr-status3d{top:164px}
  #atlas #journey .jr-explore-bar .jr-retry{padding-inline:9px}
 }
 @container(max-width:354px){
