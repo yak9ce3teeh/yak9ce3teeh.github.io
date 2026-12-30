@@ -90,6 +90,97 @@ const showExtra=state=>{
 const tools3=Q('tools');
 cameraExtras.append(tools3.querySelector('[data-z="0"]'),glide);
 tools3.append(moreCamera,cameraExtras);
+// Original synthetic room tone & Foley. No streams, microphones or track links.
+// A fresh explicit gesture is needed per room. Suspend the graph when hidden.
+const ambience=html('button','jr-ambience');
+ambience.type='button';cameraExtras.append(ambience);
+let soundBus=null,hearing=false;
+function announceSound(){
+ const text=hearing?T('关闭环境声','環境音を止める','關閉環境聲'):T('开启环境声','環境音を聴く','開啟環境聲');
+ ctl(ambience,text);ambience.setAttribute('aria-pressed',String(hearing));
+ ambience.innerHTML='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path d="'+(hearing?'M16 8q4 4 0 8M19 5q7 7 0 14':'M17 10l5 5m0-5-5 5')+'"/></svg>';
+}
+function roomTone(){
+ const A=window.AudioContext||window.webkitAudioContext;
+ const ctx=new A(),out=ctx.createGain(),limiter=ctx.createDynamicsCompressor();
+ out.gain.value=.34;out.connect(limiter).connect(ctx.destination);
+ const buffer=ctx.createBuffer(1,Math.round(ctx.sampleRate*4.7),ctx.sampleRate),a=buffer.getChannelData(0);
+ for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+ const noise=hz=>{
+  const source=ctx.createBufferSource(),f=ctx.createBiquadFilter();
+  f.type='bandpass';f.frequency.value=hz;f.Q.value=.85;
+  source.buffer=buffer;source.loop=true;source.connect(f);return {source,node:f}
+ };
+ function envelope(node,src,start,volume,time,attack=.008){
+  const g=ctx.createGain();g.gain.setValueAtTime(.00001,start);
+  g.gain.exponentialRampToValueAtTime(volume,start+attack);
+  g.gain.exponentialRampToValueAtTime(.00001,start+time);
+  node.connect(g).connect(out);src.start(start);src.stop(start+time+.03);
+ }
+ function tone(freq,volume,time,delay=0,to=freq){
+  const start=ctx.currentTime+delay,o=ctx.createOscillator();
+  o.frequency.setValueAtTime(freq,start);o.frequency.exponentialRampToValueAtTime(to,start+time*.7);
+  envelope(o,o,start,volume,time)
+ }
+ function brush(freq,volume,time,delay=0){
+  const {source,node}=noise(freq);
+  envelope(node,source,ctx.currentTime+delay,volume,time,Math.min(.17,time*.15));
+ }
+ const [bass,air,level,rate]=({mygo:[680,3900,.22,.11],'ave-mujica':[158,610,.15,.062],ikka:[195,1300,.12,.19],yumemita:[406,2980,.086,.22],millsage:[273,995,.2,.083]})[slug];
+ for(const hz of [bass,air]){
+  const {source,node}=noise(hz),g=ctx.createGain(),lfo=ctx.createOscillator(),amount=ctx.createGain();
+  g.gain.value=level*(hz===bass?1:.29);lfo.frequency.value=rate*(hz===bass?1:1.7);amount.gain.value=g.gain.value*.37;
+  lfo.connect(amount).connect(g.gain);node.connect(g).connect(out);
+  lfo.start();source.start(0,Math.random()*3)
+ }
+ function effect(kind,midi){
+  if(kind==='piano'){
+   const f=440*Math.pow(2,((Number.isFinite(midi)?midi:62)-69)/12);
+   for(const [i,g] of [[1,.39],[2,.117],[3,.042],[4,.024]])tone(f*i,g,2.5/Math.sqrt(i));
+   brush(625,.15,.065);
+  }else if(kind==='bell'||kind==='chime'){
+   [895,1358,2120].forEach((f,i)=>tone(f,.092/(i+1),2.6-i*.47,.05*i));
+  }else if(kind==='water'||kind==='bubbles'||kind==='rain'){
+   brush(kind==='rain'?3700:1650,.45,1.2);
+   for(let i=0;i<4;i++)tone(420+Math.random()*330,.078,.12,.13*i,1200);
+  }else if(kind==='mic'||kind==='digital'||kind==='screen'){
+   tone(523,.095,.21);tone(784,.083,.22,.07);
+  }else if(kind==='curtain'||kind==='paper'||kind==='vinyl'||kind==='radio'){
+   const t=kind==='curtain'?1.6:.37;
+   brush(kind==='curtain'?838:2800,.51,t);brush(1230,.23,t*.71,t*.39);
+  }else if(kind==='door'||kind==='cushion'){
+   brush(260,.94,.48);tone(124,.17,.22,0,52);
+   if(kind==='door')brush(1410,.42,.14,.15)
+  }else{brush(1860,.48,.074);tone(370,.07,.083)}
+ }
+ let timer;
+ function room(){
+  if(!hearing||document.hidden||window.__notesSleeping)return;
+  if(slug==='mygo')tone(850,.02,.13,0,465);
+  if(slug==='yumemita')tone(659,.014,.91,0,664);
+  if(slug==='ikka')brush(2400,.085,.63);
+  if(slug==='ave-mujica')brush(428,.17,1.47);
+  if(M)brush(154,.37,2.9);
+  timer=setTimeout(room,(slug==='mygo'?620:4080)*(.4+Math.random()))
+ }
+ async function sync(){
+  clearTimeout(timer);
+  if(!hearing||window.__notesSleeping||document.hidden){await ctx.suspend();return}
+  await ctx.resume();room()
+ }
+ return {sync,effect,dispose:()=>{clearTimeout(timer);ctx.close()}}
+}
+ambience.onclick=async()=>{
+ try{
+  soundBus??=roomTone();hearing=!hearing;announceSound();await soundBus.sync();
+  if(hearing)soundBus.effect('switch')
+ }catch{hearing=false;announceSound();ctl(ambience,T('环境声不可用','環境音は利用できません','環境聲無法使用'))}
+};
+window.addEventListener('notes:foley',e=>{if(hearing&&!window.__notesSleeping)soundBus?.effect(e.detail.kind,e.detail.midi)});
+for(const key of ['notes:sleep','notes:wake','pageshow'])window.addEventListener(key,()=>soundBus?.sync());
+document.addEventListener('visibilitychange',()=>soundBus?.sync());
+window.addEventListener('pagehide',e=>{if(!e.persisted)soundBus?.dispose()});
+
 showExtra(false);
 moreCamera.onclick=()=>showExtra(moreCamera.getAttribute('aria-expanded')!=='true');
 cameraExtras.addEventListener('click',()=>{if(tools3.classList.contains('show-extras')){showExtra(false);moreCamera.focus({preventScroll:true})}});
@@ -312,6 +403,7 @@ const groupCaption=()=>{
  $('strong',heading).textContent=titles[at]+'  '+T(...names[at]);
 };
 function translate(){
+ announceSound();
  updateWalk();
  cameraButton();
  const labels=names.map(v=>T(...v));
@@ -612,7 +704,30 @@ Q('strip').addEventListener('touchstart',e=>{sw=e.touches[0]},{passive:true});
 Q('strip').addEventListener('touchend',e=>{if(!sw)return;const end=e.changedTouches[0],dx=end.clientX-sw.clientX;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(end.clientY-sw.clientY))advance(dx<0?1:-1);sw=null},{passive:true});
 const refreshAudio=()=>Q('audio').classList.toggle('on',all('audio').some(n=>!n.paused));
 for(const event of ['play','pause','ended'])document.addEventListener(event,refreshAudio,true);
-to(sectionOf(location.hash.slice(1))<0?'cover':location.hash.slice(1),false,false,true);
+// A bookmark always wins. Restore only tab-local camera and reading position,
+// never text being composed, a guest's name, player state or a playback URL.
+const tabKey='on-room-v2-'+slug;
+let resumeRoom;
+if(!location.hash&&!location.search)try{
+ const snap=JSON.parse(sessionStorage.getItem(tabKey));
+ if(snap&&typeof snap.page==='string'&&sectionOf(snap.page)>=0)resumeRoom=snap;
+}catch{}
+const requested=location.hash.slice(1)||resumeRoom?.page||'cover';
+to(sectionOf(requested)<0?'cover':requested,false,false,true);
+if(resumeRoom){
+ if(resumeRoom.daily&&outfits.every(o=>o.daily))setCostume(true);
+ if(Number.isFinite(resumeRoom.scroll))requestAnimationFrame(()=>main.scrollTop=resumeRoom.scroll);
+ if(requested!=='cover')history.replaceState(null,'','#'+requested)
+}
+function rememberRoom(){
+ const page=corner?roomKeys[corner-7]:at?((at===2||at===4)&&current?.id||ids[at]):'cover';
+ try{sessionStorage.setItem(tabKey,JSON.stringify({page,scroll:main.scrollTop,daily:daywear,camera:engine?.snapshot?.()}))}catch{}
+}
+window.addEventListener('notes:sleep',()=>{releaseAll();rememberRoom()});
+window.addEventListener('pagehide',rememberRoom);
+window.addEventListener('notes:wake',()=>{engine?.resize();translate()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!window.__notesSleeping)rememberRoom()});
+
 stage.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'||e.buttons||!engine||reduce.matches||!lens.classList.contains('is-real'))return;
  const box=scope.getBoundingClientRect();
@@ -639,6 +754,14 @@ function activateScene(instance){
  // Never cover a flying 3D camera with the still fallback.
  for(const a of Q('prints').getAnimations())a.cancel();
  engine.change(target,!pendingTravel||!target||reduce.matches,!hidden);
+ if(resumeRoom){
+  const c=resumeRoom.camera;
+  if(!pendingTravel&&target===c?.k){
+   engine.restore?.(c);
+   if(c.walk){toggleWalk(true);if(walking&&!engine.resume?.(c.walk))toggleWalk(false)}
+  }
+  resumeRoom=null;
+ }
  setPoster(at);
  pendingTravel=false;reportScene('ready');
 }
@@ -654,7 +777,7 @@ async function loadScene(){
  lens.dataset.attempt=String(++attempts);
  reportScene('loading');
  try{
-  const lib=await import('./lens.js?v=910ed3440c'+(attempts>1?'&retry='+attempts:''));
+  const lib=await import('./lens.js?v=93964814be'+(attempts>1?'&retry='+attempts:''));
   const fields=lib.acquire(conf);fields.catch(()=>{});
   if(!inspected){
  lib.inspect(conf,lens,scope,print,i=>{
@@ -681,4 +804,4 @@ window.addEventListener('notes:quality',e=>{
 })();
 
 // Keep visitor notes independent of the 3D engine and the archive view.
-import('./guestbook.js?v=a7cf69f834').catch(err=>console.warn('Guestbook',err));
+import('./guestbook.js?v=e405204eda').catch(err=>console.warn('Guestbook',err));
