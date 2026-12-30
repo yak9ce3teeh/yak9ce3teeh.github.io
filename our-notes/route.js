@@ -36,7 +36,7 @@ const glyphs=[
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyphs[i]+'"/></svg>';
 const set=html('div','journey');set.id='journey';
 doc.dataset.band=slug;doc.dataset.section='cover';
-set.innerHTML='<div class="jr-stage"><div class="jr-lens"></div><div class="jr-window"><div class="jr-prints"><div></div></div><div class="jr-layer"></div><div class="jr-labels"></div><div class="jr-cast"></div><div class="jr-tools"><button data-z="0.81">＋</button><button data-z="1.23">−</button><button data-z="0">↺</button></div><div class="jr-legend"><span></span><strong></strong><small></small></div><button class="jr-open"></button></div></div>'+
+set.innerHTML='<div class="jr-stage"><div class="jr-lens"></div><div class="jr-window"><div class="jr-prints"><div></div></div><div class="jr-layer"></div><div class="jr-labels"></div><div class="jr-cast"></div><div class="jr-tools"><button data-z="0.81">＋</button><button data-z="1.23">−</button><button data-z="0">↺</button></div><div class="jr-legend"><strong></strong></div><button class="jr-open"></button></div></div>'+
  '<div class="jr-top"><a class="jr-logo" href="#cover"><img draggable="false" src="'+logo+'" alt="'+(M?'millsage':d.name)+'"></a><a class="jr-family" href="https://ournotes-fans.onrender.com/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg><span>Tokyo</span></a><span class="jr-divider"></span><a class="jr-archive"></a><select class="jr-lang" aria-label="Language"></select><button class="jr-audio">'+icon(5)+'<span></span></button></div>'+
  '<div class="jr-strip"><button class="jr-prev">‹</button><div class="jr-menu"></div><button class="jr-next">›</button></div>'+
  '<div class="jr-heading"><button class="jr-home">'+icon(0)+'</button><div><span></span><strong></strong></div><button class="jr-hide">⤢</button><button class="jr-exit">×</button></div>';
@@ -45,7 +45,6 @@ const Q=s=>$('.jr-'+s,set),stage=Q('stage'),lens=Q('lens'),scope=Q('window'),pri
 let at=0,current=get(M?'home':'cover'),book=0,episode=0,profile=0,hidden=false,engine=null,keyPage='',zoom=1;
 const chapter=M?all('#story .story-step').concat(get('kanata')):all('#story .chapters article');
 const evs=M?[get('events'),get('light')]:all('#events .event');
-const fullLabels=['HOME','NEWS','STORY','MEMBERS','EVENTS','MUSIC','LIVE'];
 const ctl=(b,name)=>{b.setAttribute('aria-label',name);b.title=name};
 const count=(a,b)=>Math.max(a,Math.min(b,1));
 const portal=(i,word)=>{const a=html('a','jr-portal',word);a.href='#'+ids[i];a.dataset.page=i;return a};
@@ -339,7 +338,6 @@ function unmask(mute){
  ctl(clean,walking?(mute?T('显示漫游控制','操作を表示','顯示漫遊控制'):T('隐藏漫游控制','操作を隠す','隱藏漫遊控制')):mute?T('显示标记','案内を表示','顯示標記'):T('隐藏标记','案内を隠す','隱藏標記'));
 }
 clean.onclick=()=>unmask(!doc.classList.contains('view-only'));
-const routeNames={'mygo':'01 / NOTEBOOK','ave-mujica':'02 / THEATRUM','ikka':'05 / PEACE MICA','yumemita':'03 / VR FLOOR','millsage':'04 / GARAGE'};
 const memberTabs=all(M?'#members .member-tab':'#portraits button');
 if(!M){
  const faceUV={
@@ -394,11 +392,7 @@ const groupCaption=()=>{
   roomToggle.querySelector('span').textContent=sceneState==='failed'||sceneState==='deferred'?T('重试加载卧室','再読み込み','重試載入臥室'):back;
   Array.from(spots.children).forEach((a,i)=>{a.textContent=T(...roomWords[i]);if(i+7===corner)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})
  }
- $('.jr-legend span').textContent=at?pad(at)+'  /  '+fullLabels[at]:corner?'01 / ROOM':routeNames[slug];
  $('.jr-legend strong').textContent=T(...t);
- $('.jr-legend small').textContent=at?T('拖动环顾 · 点右侧按钮收起内容','ドラッグで見回す','拖動環顧 · 點右側按鈕收起內容'):T('直接点场景内的物件 · 拖动环顾','小物をタップ · ドラッグで見回す','直接點場景內的物件 · 拖動環顧');
- if(corner)$('.jr-legend small').textContent=lens.classList.contains('finding-room')?T('正在展开房间…','読み込み中…','正在展開房間…'):T('点选房间内的物件 · 拖动环顾','部屋の小物をタップ · ドラッグで見回す','點選房間裡的物件 · 拖動環顧');
- if(!lens.classList.contains('is-real')&&at)$('.jr-legend small').textContent=T('拖动查看 · 可放大细节','ドラッグ・拡大で見る','拖動查看 · 可放大細節');
  $('span',heading).textContent=pad(at)+'   /   '+T(...t);
  $('strong',heading).textContent=titles[at]+'  '+T(...names[at]);
 };
