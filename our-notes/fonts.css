@@ -1,0 +1,5 @@
+/* Noto CJK, SIL Open Font License 1.1; locally subset for this site. */
+@font-face{font-family:'Noto Serif SC';font-style:normal;font-weight:400 600;font-display:swap;src:url('assets/fonts/NotoSerifSC-subset.woff2') format('woff2')}
+@font-face{font-family:'Noto Serif TC';font-style:normal;font-weight:400 600;font-display:swap;src:url('assets/fonts/NotoSerifTC-subset.woff2') format('woff2')}
+@font-face{font-family:'Noto Sans SC';font-style:normal;font-weight:400 600;font-display:swap;src:url('assets/fonts/NotoSansSC-subset.woff2') format('woff2')}
+@font-face{font-family:'Noto Sans TC';font-style:normal;font-weight:400 600;font-display:swap;src:url('assets/fonts/NotoSansTC-subset.woff2') format('woff2')}

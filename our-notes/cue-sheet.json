@@ -1,0 +1,202 @@
+{
+  "note": "Fan reading score. Scene times are used only for automatic reading. The public site opens music on an external service when the visitor chooses a link.",
+  "cues": {
+    "home": {
+      "track": "kishi",
+      "start": 0,
+      "end": 56.84,
+      "label": "序章 / 起死開戦"
+    },
+    "encounter": {
+      "track": "everscape",
+      "start": 0,
+      "end": 52.2,
+      "label": "出会い / 記憶のはじまり",
+      "art": "encounter"
+    },
+    "absence": {
+      "track": "everscape",
+      "start": 52.2,
+      "end": 130.4,
+      "label": "不在 / 空いた場所",
+      "art": "absence"
+    },
+    "wish": {
+      "track": "everscape",
+      "start": 130.4,
+      "end": 202.85,
+      "label": "願い / 幸せのかたち",
+      "art": "wish"
+    },
+    "afterimage": {
+      "track": "everscape",
+      "start": 202.85,
+      "end": 244.46,
+      "label": "残響 / 消えない声",
+      "art": "afterimage"
+    },
+    "kanata": {
+      "track": "everscape",
+      "start": 244.46,
+      "end": 274.045,
+      "label": "残された音 / 鍵盤と病床"
+    },
+    "members": {
+      "track": "kishi",
+      "start": 56.84,
+      "end": 143.03,
+      "label": "五人の音 / 起死開戦"
+    },
+    "events": {
+      "track": "odddice",
+      "start": 0,
+      "end": 248.828,
+      "label": "活動記録 / お願い、サイドスロー"
+    },
+    "interlude": {
+      "track": "odddice",
+      "start": 214.74,
+      "end": 248.828,
+      "label": "水面に残る、選択の余韻"
+    },
+    "music": {
+      "track": "odddice",
+      "start": 0,
+      "end": 248.828,
+      "label": "音の記録 / Odd Dice"
+    },
+    "live": {
+      "track": "kishi",
+      "start": 143.03,
+      "end": 195.325,
+      "label": "次のステージへ / 起死開戦"
+    },
+    "event-sidearm-01": {
+      "track": "odddice",
+      "start": 0,
+      "end": 31.39,
+      "label": "EPISODE 01 / 翳り"
+    },
+    "event-sidearm-02": {
+      "track": "odddice",
+      "start": 31.39,
+      "end": 68.17,
+      "label": "EPISODE 02 / ４と１"
+    },
+    "event-sidearm-03": {
+      "track": "odddice",
+      "start": 68.17,
+      "end": 103.84,
+      "label": "EPISODE 03 / がんばるということ"
+    },
+    "event-sidearm-04": {
+      "track": "odddice",
+      "start": 103.84,
+      "end": 134.12,
+      "label": "EPISODE 04 / 背を向ける"
+    },
+    "event-sidearm-05": {
+      "track": "odddice",
+      "start": 134.12,
+      "end": 171.08,
+      "label": "EPISODE 05 / 見えない"
+    },
+    "event-sidearm-06": {
+      "track": "odddice",
+      "start": 171.08,
+      "end": 214.74,
+      "label": "EPISODE 06 / 波、逆巻いて"
+    },
+    "event-sidearm-07": {
+      "track": "odddice",
+      "start": 214.74,
+      "end": 248.828,
+      "label": "EPISODE 07 / 羽化を待つ"
+    },
+    "reflection-01": {
+      "track": "reflection",
+      "start": 0.0,
+      "end": 37.432834,
+      "label": "EPISODE 01 / あの光を、もう一度"
+    },
+    "reflection-02": {
+      "track": "reflection",
+      "start": 37.432834,
+      "end": 64.250491,
+      "label": "EPISODE 02 / ただひとつの望み"
+    },
+    "reflection-03": {
+      "track": "reflection",
+      "start": 64.250491,
+      "end": 108.276404,
+      "label": "EPISODE 03 / 偽物の証明"
+    },
+    "reflection-04": {
+      "track": "reflection",
+      "start": 108.276404,
+      "end": 131.685435,
+      "label": "EPISODE 04 / 救いのない世界"
+    },
+    "reflection-05": {
+      "track": "reflection",
+      "start": 131.685435,
+      "end": 157.385232,
+      "label": "EPISODE 05 / 輝きは見えない"
+    },
+    "reflection-06": {
+      "track": "reflection",
+      "start": 157.385232,
+      "end": 204.09321,
+      "label": "EPISODE 06 / この道を選んだのは"
+    },
+    "reflection-07": {
+      "track": "reflection",
+      "start": 204.09321,
+      "end": 240.185011,
+      "label": "EPISODE 07 / 黒く眩しい光"
+    },
+    "light": {
+      "track": "reflection",
+      "start": 0.0,
+      "end": 240.185011,
+      "label": "活動記録 / 光、ゆびのすきまから。"
+    },
+    "light-outro": {
+      "track": "reflection",
+      "start": 204.09321,
+      "end": 240.185011,
+      "label": "喜びをかわして"
+    }
+  },
+  "readingChapters": {
+    "home": [
+      0,
+      56.84
+    ],
+    "story": [
+      0,
+      274.045
+    ],
+    "members": [
+      56.84,
+      143.03
+    ],
+    "events": [
+      0,
+      248.828
+    ],
+    "music": [
+      0,
+      248.828
+    ],
+    "live": [
+      143.03,
+      195.325
+    ],
+    "light": [
+      0,
+      240.185011
+    ]
+  },
+  "reflectionNote": "Seven continuous intervals weighted by episode runtime and scaled to the full in-site AAC recording. Chapter markers are editorial reading guides."
+}

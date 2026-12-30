@@ -1,0 +1,48 @@
+{
+  "mode": "Watermark-free original MV still comparisons, automatically dissolved. No Bilibili videos, external embeds or fabricated moving clips.",
+  "officialVersions": [
+    {
+      "version": "old",
+      "officialWatchUrl": "https://www.youtube.com/watch?v=yLM6PcfD-_Y"
+    },
+    {
+      "version": "new",
+      "officialWatchUrl": "https://www.youtube.com/watch?v=nPv1dBYawZQ"
+    }
+  ],
+  "sourceStatus": "Both official YouTube metadata pages were retrieved afresh, but each fresh playback file returned a 195-byte text/html Site Unavailable response instead of video. YouTube source video replacement is incomplete; readable original video files are required.",
+  "presentation": "The original paired bed/piano composition; versions dissolve automatically every 6.8 seconds with a 2.6-second transition. Hover never pauses or disables it. Both windows use an identical 618:280 aspect ratio with no image stretching.",
+  "alignment": {
+    "bed": {
+      "oldViewBox": [
+        12,
+        438,
+        618,
+        280
+      ],
+      "newViewBox": [
+        664.542,
+        442.692,
+        617.578,
+        279.809
+      ],
+      "reference": "Static window/frame edges; common visible area excludes version letterboxing. Matching-edge mean square error reduced from 0.08353 to 0.02112 in source pixels."
+    },
+    "piano": {
+      "oldViewBox": [
+        12,
+        788,
+        618,
+        280
+      ],
+      "newViewBox": [
+        659,
+        822,
+        635.657,
+        288
+      ],
+      "reference": "Equal aspect ratio and visual frame weight. The original images use different camera angles, so they are not represented as pixel-identical viewpoints."
+    }
+  },
+  "verification": "No Bilibili MP4 or external video player ships. Existing official-MV screenshot reproduction hashes are unchanged. Source images and crop geometry inspected; actual browser rendering not tested."
+}

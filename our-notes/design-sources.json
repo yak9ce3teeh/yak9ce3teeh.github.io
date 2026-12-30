@@ -1,0 +1,70 @@
+{
+  "checkedDate": "2026-10-20",
+  "memberColors": {
+    "sourcePage": "https://bdon.biligames.com/character/millsage/",
+    "sourceStylesheet": "https://s1.biligames.com/fe-static/game-global-bangdreamon/character/static/css/index.bcb76f6e.css",
+    "verification": "Fresh official stylesheet retrieval: --hotaru:#9f9; --natsume:#f44; --nagi:#55f; --mahoro:#7ff; --houka:#e9e.",
+    "colors": {
+      "hotaru": "#99ff99",
+      "natsume": "#ff4444",
+      "nagi": "#5555ff",
+      "mahoro": "#77ffff",
+      "houka": "#ee99ee"
+    },
+    "treatment": "Small selector dots, a one-pixel active rule, a short role rule and a faint portrait halo. Body text keeps its original neutral ink. The portrait tint commits with the loaded portrait, including rapid member changes."
+  },
+  "placeMotifs": [
+    {
+      "motif": "Rainbow Bridge silhouette and bay skyline",
+      "placement": "Story-to-members interlude",
+      "gameReference": "https://x.com/JK1_Anime/status/2105951433367646309",
+      "gameReferenceType": "Player-posted main-story screenshot; the pictured white double-deck suspension bridge is clearly identifiable in form.",
+      "realPlaceReference": "https://www.japan.travel/en/spot/371/",
+      "confidence": "High for the bridge form; Odaiba Marine Park as the exact viewpoint is a player inference. No official location confirmation found."
+    },
+    {
+      "motif": "Upright street piano, tall glass mullions and stone floor",
+      "placement": "Band-story introduction background",
+      "comparisonReference": "https://x.com/gaBkDpmwkbx3UiO/status/2104498457998488018",
+      "realPlaceReference": "https://www.value-press.com/pressrelease/293508",
+      "candidate": "Takeshiba / Hamamatsucho third-floor street-piano area. The player described a similar location, rather than a confirmed exact model.",
+      "confidence": "Strong game/real-photo resemblance; no official production confirmation found. The piano provider independently confirms the public piano at Tokyo Portcity Takeshiba 3F."
+    },
+    {
+      "motif": "Seaside paving, low benches, curved lamp posts and waterline",
+      "placement": "Nagi activity heading background",
+      "storyReference": "https://bdon.moe/ja/story/10960",
+      "backgroundReference": "https://assets.bdon.moe/zh-Hans/Adv/Stage/adv_bkg_stage_000263/data/adv_bkg_stage_000263/adv_bkg_stage_000263.webp",
+      "backgroundIds": [
+        "adv_bkg_stage_000263",
+        "adv_bkg_stage_000004"
+      ],
+      "confidence": "Episode 6's game script and actual background inspected in a nonofficial archive. The scene is a seaside promenade with low benches, not a proven named canal or stone stairway."
+    }
+  ],
+  "artwork": "All new place motifs are original, low-contrast native SVG line drawings. They are decorative interpretations of the documented visual clues, not official location labels or traced/photo-reproduced backgrounds. No external image/font service is loaded.",
+  "winterEdition": {
+    "date": "2026-12-12",
+    "illustration": "Event 02 game artwork via OtoNote (unofficial archive). See event-record.json for the six source pages.",
+    "musicSources": [
+      "https://bang-dream.com/discographies/4302/",
+      "https://bang-dream.com/discographies/4306/",
+      "https://bang-dream.com/discographies/4309/"
+    ],
+    "streaming": "Both new songs use on-site AAC-LC audio in fast-start MP4 containers at 44.1 kHz stereo, converted from the supplied recordings. Official streaming links remain available separately.",
+    "assets": {
+      "winter-0.webp": "https://ournotes.stonebg.cn/content/releases/07c86639b9d0ae97a4a3fde1/public/media/originals/asset-f50b091dd3.png",
+      "winter-1.webp": "https://ournotes.stonebg.cn/content/releases/07c86639b9d0ae97a4a3fde1/public/media/originals/asset-697da7efa0.png",
+      "winter-2.webp": "https://ournotes.stonebg.cn/content/releases/07c86639b9d0ae97a4a3fde1/public/media/originals/asset-512cde7d85.png",
+      "winter-3.webp": "https://ournotes.stonebg.cn/content/releases/07c86639b9d0ae97a4a3fde1/public/media/originals/asset-43da6775b8.png",
+      "winter-4.webp": "https://ournotes.stonebg.cn/content/releases/07c86639b9d0ae97a4a3fde1/public/media/originals/asset-a8d78f6616.png",
+      "winter-5.webp": "https://ournotes.stonebg.cn/content/releases/07c86639b9d0ae97a4a3fde1/public/media/originals/asset-3db997ee29.png",
+      "winter-6.webp": "https://bang-dream.com/discographies/4302/",
+      "winter-7.webp": "https://bang-dream.com/discographies/4306/",
+      "winter-8.webp": "https://bang-dream.com/discographies/4309/",
+      "winter-9.webp": "https://bang-dream.com/artist/millsage/",
+      "winter-10.webp": "https://bang-dream.com/artist/millsage/",
+      "winter-11.webp": "https://bang-dream.com/artist/millsage/"
+    }
+  }
+}

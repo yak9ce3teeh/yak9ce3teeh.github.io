@@ -1,0 +1,268 @@
+{
+  "researched_at": "2026-12-28",
+  "timezone": "Asia/Tokyo",
+  "scope": "Selected live dates including festival appearances.",
+  "count": 8,
+  "past_count": 4,
+  "upcoming_count": 4,
+  "notes": [
+    "Dates without a verified show time link to official listings."
+  ],
+  "events": [
+    {
+      "id": "moment-memory-20260301",
+      "date": "2026-03-01",
+      "status": "past",
+      "title": "MyGO!!!!!×Ave Mujica ツーマンライブ「“moment / memory”」",
+      "venue": "Kアリーナ横浜",
+      "city": "横浜",
+      "role": "opening_act",
+      "role_ja": "オープニングアクト",
+      "role_zh_hans": "开场嘉宾",
+      "role_zh_hant": "開場嘉賓",
+      "performers": [
+        "millsage Key.＆Vo. 汐見蛍役 薬師寺李有 (Vocal)"
+      ],
+      "format": "real_live_vocal_cast_with_support_band",
+      "setlist": [
+        "起死開戦"
+      ],
+      "note_ja": "millsage初のステージ。「起死開戦」を初披露。汐見蛍役・薬師寺李有が歌唱。",
+      "official_url": "https://bang-dream.com/events/mygo-avemujica2026/",
+      "report_url": "https://prtimes.jp/main/html/rd/p/000009331.000014827.html",
+      "source_refs": [
+        "turn90view1",
+        "turn91view1",
+        "turn93search2"
+      ],
+      "doors_jst": "15:30",
+      "start_jst": "17:00",
+      "image": "assets/moment-memory-20260301-official.jpg",
+      "imageCaption": "公式公演資料 / オープニングアクト出演者",
+      "imageAlt": "millsageと一家Dumb Rock!の公式出演者写真"
+    },
+    {
+      "id": "spinup-tokyo-20260621",
+      "date": "2026-06-21",
+      "status": "past",
+      "title": "夢限大みゅーたいぷ 47都道府県制覇の旅「スーパーポジション 〜スピンアップ編〜」東京公演",
+      "venue": "SGC HALL ARIAKE",
+      "city": "東京",
+      "role": "opening_act",
+      "role_ja": "オープニングアクト",
+      "role_zh_hans": "开场嘉宾",
+      "role_zh_hant": "開場嘉賓",
+      "performers": [
+        "millsage Key.＆Vo. 汐見蛍役 薬師寺李有 (Vocal)"
+      ],
+      "format": "real_live_vocal_cast_with_support_band",
+      "setlist": [
+        "起死開戦"
+      ],
+      "note_ja": "東京公演のオープニングアクトとして「起死開戦」を披露。汐見蛍役・薬師寺李有が歌唱。",
+      "official_url": "https://bang-dream.com/yumemita_superposition_spinup_tokyo/",
+      "report_url": "https://bushiroad.com/media/12b6cd8f8855df62",
+      "source_refs": [
+        "turn85view3",
+        "turn93search3"
+      ],
+      "doors_jst": "15:00",
+      "start_jst": "16:30",
+      "image": "assets/spinup-tokyo-20260621-official.jpg",
+      "imageCaption": "公式公演資料 / オープニングアクト出演者",
+      "imageAlt": "millsageと一家Dumb Rock!の公式出演者写真"
+    },
+    {
+      "id": "mygo9-day1-20260718",
+      "date": "2026-07-18",
+      "status": "past",
+      "title": "MyGO!!!!! 9th LIVE「つなぎ目の向こうに」DAY1",
+      "venue": "ぴあアリーナMM",
+      "city": "横浜",
+      "role": "opening_act",
+      "role_ja": "オープニングアクト",
+      "role_zh_hans": "开场嘉宾",
+      "role_zh_hant": "開場嘉賓",
+      "performers": [
+        "millsage Key.＆Vo. 汐見蛍役 薬師寺李有"
+      ],
+      "format": "real_live_vocal_cast_with_support_band",
+      "setlist": [
+        "カーネーションの咲く日に",
+        "起死開戦"
+      ],
+      "note_ja": "DAY1に出演。「カーネーションの咲く日に」を初披露。汐見蛍役・薬師寺李有が歌唱。DAY2は一家Dumb Rock!の出演。",
+      "official_url": "https://bang-dream.com/events/mygo_9th/",
+      "report_url": "https://prtimes.jp/main/html/rd/p/000009627.000014827.html",
+      "source_refs": [
+        "turn90view0",
+        "turn93search1"
+      ],
+      "doors_jst": "16:30",
+      "start_jst": "18:00",
+      "image": "assets/mygo9-millsage-official.jpg",
+      "imageCaption": "公式公演資料 / 薬師寺李有",
+      "imageAlt": "汐見蛍役・薬師寺李有の公式公演写真"
+    },
+    {
+      "id": "kyokuya-20261225",
+      "date": "2026-12-25",
+      "status": "past",
+      "title": "millsage LIVE 001「極夜」",
+      "venue": "Spotify O-WEST",
+      "city": "東京",
+      "role": "headline",
+      "role_ja": "単独公演",
+      "role_zh_hans": "单独公演",
+      "role_zh_hant": "單獨公演",
+      "performers": [
+        "millsage Key.＆Vo. 汐見蛍役 薬師寺李有"
+      ],
+      "format": "real_live_vocal_cast_with_support_band",
+      "setlist": [
+        "鳴らす",
+        "起死開戦",
+        "反照は背理",
+        "Pretender",
+        "unravel",
+        "青のすみか",
+        "Stellar Stellar",
+        "INVIOLATE",
+        "Odd Dice",
+        "カーネーションの咲く日に",
+        "白夜奏曲",
+        "everscape"
+      ],
+      "note_ja": "1Fスタンディング6,600円（税込）。会場物販は終了。来場者限定ステッカーのコードは日本国内版で2027年12月25日23:59まで有効。",
+      "official_url": "https://bang-dream.com/events/millsage_1st/",
+      "source_refs": [
+        "turn83search0",
+        "turn88search6"
+      ],
+      "doors_jst": "18:00",
+      "start_jst": "19:00",
+      "times_tentative": false,
+      "image": "assets/live.jpg",
+      "imageCaption": "millsage LIVE 001 / OFFICIAL VISUAL",
+      "imageAlt": "millsage LIVE 001『極夜』公式告知ビジュアル",
+      "support": "Gt. Li-sa-X & Kaho　·　Ba. MINA　·　Dr. Kano　·　Key. モリシタヒビキ",
+      "playlist_url": "https://bmu.lnk.to/millsage_1stlivewe",
+      "playlist_source": "https://bang-dream.com/news/2492/",
+      "report_url": "https://bushiroad.com/media/43f2cb0695bb3e78#page=2"
+    },
+    {
+      "id": "millsage-ikka-special-20270111",
+      "date": "2027-01-11",
+      "status": "upcoming",
+      "title": "millsage×一家Dumb Rock! SPECIAL LIVE",
+      "venue": "Kanadevia Hall",
+      "city": "東京",
+      "role": "co_headline",
+      "role_ja": "合同公演",
+      "role_zh_hans": "联合公演",
+      "role_zh_hant": "聯合公演",
+      "performers": [
+        "millsage Key.＆Vo. 汐見蛍役 薬師寺李有",
+        "一家Dumb Rock! Gt.＆Vo. 須賀蕾叶役 橘めい",
+        "一家Dumb Rock! Gt.＆Vo. 馬橋心玖役 涼泉桜花"
+      ],
+      "format": "real_live_announced",
+      "setlist": null,
+      "note_ja": "一般発売（スマチケ・1人2枚まで）は受付終了。先行通販は在庫限り。光る応援グッズはチケット特典の特製バングルライトのみ持ち込み・使用可。",
+      "official_url": "https://bang-dream.com/events/millsage_ikka-dumb-rock/",
+      "source_refs": [
+        "turn93search0",
+        "turn92search0"
+      ],
+      "doors_jst": "17:00",
+      "start_jst": "18:00",
+      "times_tentative": true,
+      "announcement_date": "2026-10-09",
+      "image": "winter-11.webp",
+      "imageCaption": "millsage×一家Dumb Rock! SPECIAL LIVE / OFFICIAL",
+      "imageAlt": "millsage×一家Dumb Rock! SPECIAL LIVE",
+      "imageType": "photo",
+      "support": "Gt. Li-sa-X & Kaho　·　Ba. あいみベイダー　·　Dr. Kano　·　Key. モリシタヒビキ"
+    },
+    {
+      "id": "stage-2027-02-20",
+      "date": "2027-02-20",
+      "title": "LISANI！TOKYO 2027",
+      "venue": "TOYOTA ARENA TOKYO",
+      "city": "東京",
+      "status": "upcoming",
+      "role_ja": "FESTIVAL",
+      "note_ja": "一家Dumb Rock!とUPCOMING ARTIST枠で出演。国内一般発売は1月8日12:00〜2月16日18:00、先着順。16時はフェスの開演予定。",
+      "official_url": "https://www.lisani.jp/live/",
+      "image": "winter-10.webp",
+      "imageType": "photo",
+      "imageCaption": "LISANI！TOKYO 2027 / OFFICIAL",
+      "imageAlt": "LISANI！TOKYO 2027",
+      "start_jst": "16:00",
+      "doors_jst": "15:00",
+      "setlist": null,
+      "times_tentative": true,
+      "announcement_url": "https://www.lisani.jp/0000325154/",
+      "ticket_url": "https://eplus.jp/lisani2027/"
+    },
+    {
+      "id": "stage-2027-05-13",
+      "date": "2027-05-13",
+      "title": "millsage LIVE 002 · DAY 1",
+      "venue": "東京ガーデンシアター",
+      "city": "東京",
+      "status": "upcoming",
+      "role_ja": "単独公演",
+      "note_ja": "「白夜奏曲」初回生産分の申込券で最速先行抽選に応募できます。受付日程は後日発表。",
+      "official_url": "https://bang-dream.com/events/millsage_2nd/",
+      "image": "winter-9.webp",
+      "imageType": "photo",
+      "imageCaption": "millsage LIVE 002 · DAY 1 / OFFICIAL",
+      "imageAlt": "millsage LIVE 002 · DAY 1",
+      "start_jst": null,
+      "doors_jst": null,
+      "setlist": null,
+      "support": "Gt. Li-sa-X & Kaho　·　Ba. MINA　·　Dr. Kano　·　Key. モリシタヒビキ"
+    },
+    {
+      "id": "stage-2027-05-14",
+      "date": "2027-05-14",
+      "title": "millsage LIVE 002 · DAY 2",
+      "venue": "東京ガーデンシアター",
+      "city": "東京",
+      "status": "upcoming",
+      "role_ja": "単独公演",
+      "note_ja": "「白夜奏曲」初回生産分の申込券で最速先行抽選に応募できます。受付日程は後日発表。",
+      "official_url": "https://bang-dream.com/events/millsage_2nd/",
+      "image": "winter-9.webp",
+      "imageType": "photo",
+      "imageCaption": "millsage LIVE 002 · DAY 2 / OFFICIAL",
+      "imageAlt": "millsage LIVE 002 · DAY 2",
+      "start_jst": null,
+      "doors_jst": null,
+      "setlist": null,
+      "support": "Gt. Li-sa-X & Kaho　·　Ba. MINA　·　Dr. Kano　·　Key. モリシタヒビキ"
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/mygo9-millsage-official.jpg",
+      "url": "https://prcdn.freetls.fastly.net/release_image/14827/9627/14827-9627-026ad2a869f9830165eff5cd5b53c749-1000x666.jpg",
+      "source_page": "https://prtimes.jp/main/html/rd/p/000009627.000014827.html",
+      "source_ref": "turn91view0",
+      "description": "Official posed cast photograph of Yakushiji Ria published with the MyGO9 DAY1 press release; not a stage performance still.",
+      "credit": "©︎BanG Dream! Project ©︎FROMTOKYO ©︎Bushiroad / Photo 福岡諒祠（GEKKO）、池上夢貢",
+      "credit_scope": "Photo credit is listed collectively for all photographs in the press release; individual photographer not identified."
+    },
+    {
+      "path": "assets/moment-memory-20260301-official.jpg",
+      "source_page": "https://prtimes.jp/main/html/rd/p/000009331.000014827.html",
+      "description": "Official posed photograph of the opening-act vocal cast, including millsage and 一家Dumb Rock!; not a stage performance still."
+    },
+    {
+      "path": "assets/spinup-tokyo-20260621-official.jpg",
+      "source_page": "https://bushiroad.com/media/12b6cd8f8855df62",
+      "description": "Official posed photograph of the opening-act vocal cast, including millsage and 一家Dumb Rock!; not a stage performance still."
+    }
+  ]
+}

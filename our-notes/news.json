@@ -1,0 +1,488 @@
+{
+  "updated": "2026-12-28",
+  "items": [
+    {
+      "id": "lisani-2027-general",
+      "date": "2026-12-27",
+      "category": "live",
+      "sources": [
+        "https://www.lisani.jp/0000325154/",
+        "https://eplus.jp/lisani2027/",
+        "https://www.lisani.jp/live/ticket/"
+      ],
+      "target": "live",
+      "until": "2027-02-16T18:00:00+09:00",
+      "ja": [
+        "LISANI！TOKYO 2027　土曜公演の一般発売",
+        "2月20日、TOYOTA ARENA TOKYOのUPCOMING ARTIST枠に一家Dumb Rock!と出演。国内の一般発売は1月8日12:00から2月16日18:00まで、先着順。全席指定13,200円、1人4枚まで。15:00開場、16:00はフェスの開演予定です。"
+      ],
+      "zh-Hans": [
+        "LISANI！TOKYO 2027 周六场一般售票",
+        "2 月 20 日，millsage 和一家Dumb Rock! 同登 TOYOTA ARENA TOKYO 的 UPCOMING ARTIST 舞台。日本国内一般售票从 1 月 8 日 12:00 至 2 月 16 日 18:00，先到先得。全席指定，票价 13,200 日元，每人限购 4 张。15:00 入场，16:00 是音乐节预计开演时间。"
+      ],
+      "zh-Hant": [
+        "LISANI！TOKYO 2027 週六場一般售票",
+        "2 月 20 日，millsage 和一家Dumb Rock! 同登 TOYOTA ARENA TOKYO 的 UPCOMING ARTIST 舞台。日本國內一般售票從 1 月 8 日 12:00 至 2 月 16 日 18:00，先到先得。全席對號，票價 13,200 日圓，每人限購 4 張。15:00 入場，16:00 是音樂節預計開演時間。"
+      ],
+      "offline": true
+    },
+    {
+      "id": "jp-new-year-event-2027",
+      "date": "2026-12-26",
+      "category": "game",
+      "sources": [
+        "https://bang-dream-on.bushimo.jp/news/post-20"
+      ],
+      "ja": [
+        "日本版「初茜さす、めいめいの祈りと白息」",
+        "12月29日15:00～1月7日14:59（日本時間）、日本版でゆめみた、一家と新年を迎える。イベントを進めるとイマーシブホームが全6シーン手に入る。報酬には伊沢なつめのSRスナップも。"
+      ],
+      "zh-Hans": [
+        "日本版「初茜さす、めいめいの祈りと白息」",
+        "12 月 29 日 15:00 至 1 月 7 日 14:59（JST），millsage、梦限大与一家共同出演日服新年活动。推进活动可解锁六个沉浸式主页场景，奖励包括伊沢なつめ的 SR 快照。"
+      ],
+      "zh-Hant": [
+        "日本版「初茜さす、めいめいの祈りと白息」",
+        "12 月 29 日 15:00 至 1 月 7 日 14:59（JST），millsage、夢限大與一家共同出演日服新年活動。推進活動可解鎖六個沉浸式首頁場景，獎勵包括伊沢なつめ的 SR 快照。"
+      ],
+      "until": "2027-01-07T15:00:00+09:00"
+    },
+    {
+      "id": "jp-new-year-ssr-2027",
+      "date": "2026-12-26",
+      "category": "game",
+      "sources": [
+        "https://bang-dream-on.bushimo.jp/news/post-20"
+      ],
+      "ja": [
+        "日本版「百花咲く新春の宴ガチャ」｜浜崎 まほろ",
+        "1月2日15:00～8日14:59（日本時間）、日本版に期間限定SSRメンバー「浜崎 まほろ」とSSRスナップ「millsage」が登場。どちらも12月29日からのミラスタフェスに先行登場する。"
+      ],
+      "zh-Hans": [
+        "日本版「百花咲く新春の宴ガチャ」｜浜崎 まほろ",
+        "1 月 2 日 15:00 至 8 日 14:59（JST），日服新年限定 SSR 成员「浜崎 まほろ」与 SSR 快照「millsage」登场。两者也会提前在 12 月 29 日开始的 Miracle Star Fes 中出现。"
+      ],
+      "zh-Hant": [
+        "日本版「百花咲く新春の宴ガチャ」｜浜崎 まほろ",
+        "1 月 2 日 15:00 至 8 日 14:59（JST），日服新年限定 SSR 成員「浜崎 まほろ」與 SSR 快照「millsage」登場。兩者也會提前在 12 月 29 日開始的 Miracle Star Fes 中出現。"
+      ],
+      "until": "2027-01-08T15:00:00+09:00"
+    },
+    {
+      "id": "kyokuya-report",
+      "date": "2026-12-26",
+      "category": "live",
+      "sources": [
+        "https://prtimes.com/main/html/rd/p/000009964.000014827.html",
+        "https://bushiroad.com/media/43f2cb0695bb3e78#page=2"
+      ],
+      "ja": [
+        "「極夜」全12曲のセットリスト",
+        "12月25日、Spotify O-WESTに響いた最初の一曲は「鳴らす」。本編を「白夜奏曲」で締めくくり、アンコールで「everscape」をライブ初披露。公演レポートには全12曲が並ぶ。"
+      ],
+      "zh-Hans": [
+        "「極夜」全12曲のセットリスト",
+        "12 月 25 日，Spotify O-WEST 的第一首歌是《鳴らす》。本篇以《白夜奏曲》作结，安可时《everscape》第一次在现场响起。官方演出报告收录全部 12 首曲目。"
+      ],
+      "zh-Hant": [
+        "「極夜」全12曲のセットリスト",
+        "12 月 25 日，Spotify O-WEST 的第一首歌是《鳴らす》。本篇以《白夜奏曲》作結，安可時《everscape》第一次在現場響起。官方演出報告收錄全部 12 首曲目。"
+      ],
+      "target": "live"
+    },
+    {
+      "id": "newyear-intl-2027",
+      "date": "2026-12-26",
+      "category": "game",
+      "sources": [
+        "https://www.youtube.com/watch?v=rQ-_ofsJef8",
+        "https://x.com/bangdreamon_EN/status/2136840850357604706"
+      ],
+      "ja": [
+        "海外版「Our Notes」でも新年を",
+        "海外版では12月29日15:00（UTC+9）から新春イベントが始まります。繁体字版の予告では、5バンドの限定SSRメンバーやスナップのほか、ログインとチャレンジライブへの参加で星鑽6,000個以上と無料30連が案内されました。"
+      ],
+      "zh-Hans": [
+        "国际服《交織的樂章》新年庆典",
+        "国际服新春活动于 12 月 29 日 15:00（UTC+9）开始。繁中版预告介绍了五团限定 SSR 团员和快照，登录并参与新年挑战 Live 可获 6,000 以上星钻与免费 30 抽。"
+      ],
+      "zh-Hant": [
+        "國際服《交織的樂章》新年慶典",
+        "國際服新春活動於 12 月 29 日 15:00（UTC+9）開始。繁中版預告介紹了五團限定 SSR 團員與快照，登入並參與新年挑戰 Live 可獲 6,000 以上星鑽與免費 30 抽。"
+      ]
+    },
+    {
+      "id": "winter-onair-2027",
+      "date": "2026-12-26",
+      "category": "media",
+      "sources": [
+        "https://bang-dream-on.bushimo.jp/news/post-21",
+        "https://bang-dream-on.bushimo.jp/news/post-20"
+      ],
+      "target": "story",
+      "ja": [
+        "年明けの物語と、薬師寺李有のラジオ出演",
+        "1月2日20:00、バンドリちゃんねる☆でmillsageのバンドストーリー全編を公開予定。1月8日20:00〜20:30、TOKYO FM「バンドリ！アワーノーツオンエアー！」初回では、佐々木李子のもとに汐見蛍役の薬師寺李有が登場します。響での配信は9日13:00から。"
+      ],
+      "zh-Hans": [
+        "新年重读乐队故事，再听药师寺李有做客电台",
+        "1 月 2 日 20:00，YouTube「バンドリちゃんねる☆」将公开 millsage 乐队故事全篇。1 月 8 日 20:00 至 20:30，汐见蛍的声优药师寺李有将做客佐佐木李子主持的 TOKYO FM《バンドリ！アワーノーツオンエアー！》首期节目。響从 9 日 13:00 起上线。"
+      ],
+      "zh-Hant": [
+        "新年重讀樂團故事，再聽藥師寺李有上廣播",
+        "1 月 2 日 20:00，YouTube「バンドリちゃんねる☆」將公開 millsage 樂團故事全篇。1 月 8 日 20:00 至 20:30，汐見蛍的聲優藥師寺李有將作客佐佐木李子主持的 TOKYO FM《バンドリ！アワーノーツオンエアー！》首集節目。響從 9 日 13:00 起上架。"
+      ]
+    },
+    {
+      "id": "kyokuya-shop",
+      "date": "2026-12-25",
+      "category": "goods",
+      "sources": [
+        "https://bushiroad-store.com/collections/millsage-live-001",
+        "https://bang-dream.com/events/millsage_1st/"
+      ],
+      "target": "goods",
+      "ja": [
+        "「極夜」グッズの通販がスタート",
+        "12月25日11:00から在庫限り。28日確認時点ではシリコンバンドのみ予約可能。マフラータオル、Tシャツ全3サイズ、記念キーホルダーは売り切れです。お届けは1月9日頃。"
+      ],
+      "zh-Hans": [
+        "《極夜》周边开放网售",
+        "12 月 25 日 11:00 开售。28 日复核时，长毛巾已售罄，三种尺码的 T 恤和纪念钥匙扣也已售罄。仅硅胶手环仍可预订，预计 1 月 9 日前后送达。"
+      ],
+      "zh-Hant": [
+        "《極夜》周邊開放網售",
+        "12 月 25 日 11:00 開賣。28 日查核時，長毛巾已售罄，三種尺寸的 T 恤和紀念鑰匙圈也已售罄。僅矽膠手環仍可預訂，預計 1 月 9 日前後送達。"
+      ],
+      "tags": [
+        "live"
+      ],
+      "dateType": "event"
+    },
+    {
+      "id": "kyokuya-merch",
+      "date": "2026-12-25",
+      "category": "live",
+      "sources": [
+        "https://bang-dream.com/events/millsage_1st/"
+      ],
+      "ja": [
+        "LIVE 001「極夜」物販と入場のご案内",
+        "Spotify O-WEST。物販はチケット所持者のみ。14:00頃に先行整理券を配布予定。販売は14:30〜17:30と18:00から開演まで。終演後の販売はなく、光る応援グッズの持ち込み・使用も不可。"
+      ],
+      "target": "live",
+      "dateType": "event",
+      "until": "2026-12-25T19:00:00+09:00",
+      "zh-Hans": [
+        "LIVE 001《極夜》现场物贩与入场须知",
+        "Spotify O-WEST 仅向持票者售卖周边。预计 14:00 派发优先整理券，销售时段为 14:30–17:30 和 18:00 至开演，散场后不再销售。禁止携带或使用发光应援物。"
+      ],
+      "zh-Hant": [
+        "LIVE 001《極夜》現場物販與入場須知",
+        "Spotify O-WEST 僅向持票者販售周邊。預計 14:00 發放優先整理券，販售時段為 14:30–17:30 和 18:00 至開演，散場後不再販售。禁止攜帶或使用發光應援物。"
+      ],
+      "tags": [
+        "goods"
+      ],
+      "offline": true
+    },
+    {
+      "id": "beautiful-fin-cover",
+      "date": "2026-12-24",
+      "category": "music",
+      "sources": [
+        "https://bang-dream.com/news/2499/",
+        "https://bmu.lnk.to/millsage_BeautifulFinwe",
+        "https://bang-dream-on.bushimo.jp/news/post-20",
+        "https://bang-dream.com/discographies/4322/"
+      ],
+      "ja": [
+        "「美しい鰭」カバー配信決定",
+        "12月31日午前0時から、millsageが歌う「美しい鰭」が各音楽サービスで順次配信。日本版のゲームには同日15時に加わる（日本時間）。"
+      ],
+      "zh-Hans": [
+        "「美しい鰭」カバー配信決定",
+        "12 月 31 日零点起，millsage 翻唱的《美しい鰭》陆续上线各音乐平台。日服游戏在同日 15:00 加曲，均为日本时间。"
+      ],
+      "zh-Hant": [
+        "「美しい鰭」カバー配信決定",
+        "12 月 31 日零點起，millsage 翻唱的《美しい鰭》陸續上架各音樂平台。日服遊戲在同日 15:00 加曲，均為日本時間。"
+      ],
+      "tags": [
+        "game"
+      ]
+    },
+    {
+      "id": "kyokuya-playlist",
+      "date": "2026-12-22",
+      "category": "live",
+      "sources": [
+        "https://bang-dream.com/news/2492/",
+        "https://bmu.lnk.to/millsage_1stlivewe"
+      ],
+      "target": "live",
+      "ja": [
+        "「極夜」の公式プレイリスト",
+        "12月25日のSpotify O-WEST公演から一部楽曲を除いて収録。Apple Music、Spotify、YouTube Music、Amazon Music、LINE MUSICで聴けます。公式記事の表示日は12月22日です。"
+      ],
+      "zh-Hans": [
+        "《極夜》官方演出歌单",
+        "歌单选自 12 月 25 日 Spotify O-WEST 公演，未收录全部曲目。可在 Apple Music、Spotify、YouTube Music、Amazon Music 和 LINE MUSIC 收听。官网文章标注日期为 12 月 22 日。"
+      ],
+      "zh-Hant": [
+        "《極夜》官方演出歌單",
+        "歌單選自 12 月 25 日 Spotify O-WEST 公演，未收錄全部曲目。可在 Apple Music、Spotify、YouTube Music、Amazon Music 和 LINE MUSIC 收聽。官網文章標示日期為 12 月 22 日。"
+      ],
+      "tags": [
+        "music"
+      ]
+    },
+    {
+      "id": "akihabara-dec",
+      "date": "2026-12-21",
+      "category": "other",
+      "sources": [
+        "https://x.com/bang_dream_on/status/2134967202235420911"
+      ],
+      "until": "2027-01-04T00:00:00+09:00",
+      "ja": [
+        "秋葉原駅で出会うmillsage",
+        "JR秋葉原駅の新電気街口、J･ADビジョンで1月3日まで広告を掲出。駅や駅係員へのお問い合わせはご遠慮ください。"
+      ],
+      "zh-Hans": [
+        "在秋叶原站遇见 millsage",
+        "JR 秋叶原站新电气街口的 J･AD ビジョン将展示 millsage 广告至 1 月 3 日。请勿向车站或工作人员询问。"
+      ],
+      "zh-Hant": [
+        "在秋葉原站遇見 millsage",
+        "JR 秋葉原站新電氣街口的 J･AD ビジョン將展示 millsage 廣告至 1 月 3 日。請勿向車站或工作人員詢問。"
+      ],
+      "offline": true
+    },
+    {
+      "id": "special-live-shop",
+      "date": "2026-12-18",
+      "category": "goods",
+      "sources": [
+        "https://bushiroad-store.com/pages/millsage_ikka-dumb-rock_special-live",
+        "https://bang-dream.com/events/millsage_ikka-dumb-rock/"
+      ],
+      "target": "goods",
+      "ja": [
+        "合同ライブの先行通販とチケット受付状況",
+        "1月11日の合同公演は一般発売の受付終了。通販は12月18日15:00から在庫限り、12月30日頃にお届け予定。5人のアクリルスタンドとキーホルダーはキャラクター別。缶バッジとチケット風カードはランダムです。"
+      ],
+      "zh-Hans": [
+        "联合演出周边预售与票务更新",
+        "1 月 11 日公演的一般售票已结束。周边自 12 月 18 日 15:00 起售，售完即止，预计 12 月 30 日前后送达。五人立牌及钥匙扣可选角色，徽章和票根风卡片为随机款。"
+      ],
+      "zh-Hant": [
+        "聯合演出周邊預售與票務更新",
+        "1 月 11 日公演的一般售票已結束。周邊自 12 月 18 日 15:00 起售，售完為止，預計 12 月 30 日前後送達。五人立牌及鑰匙圈可選角色，徽章和票根風卡片為隨機款。"
+      ],
+      "tags": [
+        "live"
+      ],
+      "dateType": "event"
+    },
+    {
+      "id": "kyokuya-login",
+      "date": "2026-12-18",
+      "category": "game",
+      "sources": [
+        "https://x.com/bang_dream_on/status/2133759174135644309",
+        "https://bang-dream.com/events/millsage_1st/",
+        "https://x.com/bang_dream_on/status/2136296582459039784",
+        "https://x.com/bang_dream_on/status/2136297147939324185",
+        "https://bushiroad.com/media/43f2cb0695bb3e78#page=7"
+      ],
+      "ja": [
+        "「極夜」ログインボーナスとミッションパス",
+        "日本版は12月25日12:00〜1月1日20:59。ログインしてスター50個とロゴステッカーをプレゼントボックスから受け取れます。同期間のパスミッションにはmillsageのEXスナップも。来場者用の別柄ステッカーのコードは2027年12月25日23:59まで有効です。"
+      ],
+      "target": "live",
+      "zh-Hans": [
+        "《極夜》登录奖励与通行证任务",
+        "日服从 12 月 25 日 12:00 至 1 月 1 日 20:59，登录后在礼物箱领取 50 颗星与演出标志贴纸。同期通行证任务可获得 millsage EX 快照。到场观众另有专属贴纸，日服兑换码有效至 2027 年 12 月 25 日 23:59。"
+      ],
+      "zh-Hant": [
+        "《極夜》登入獎勵與通行證任務",
+        "日服從 12 月 25 日 12:00 至 1 月 1 日 20:59，登入後在禮物箱領取 50 顆星與演出標誌貼紙。同期通行證任務可獲得 millsage EX 快照。到場觀眾另有專屬貼紙，日服兌換碼有效至 2027 年 12 月 25 日 23:59。"
+      ],
+      "tags": [
+        "live"
+      ],
+      "until": "2027-01-01T21:00:00+09:00"
+    },
+    {
+      "id": "kyokuya-trade",
+      "date": "2026-12-18",
+      "category": "live",
+      "sources": [
+        "https://bang-dream.com/events/millsage_1st/",
+        "https://trade.tixplus.jp/artists/tour/15847"
+      ],
+      "ja": [
+        "「極夜」公式チケットトレード",
+        "受付期間は12月18日12:00から12月21日11:59まで。期間中は毎日正午に抽選。"
+      ],
+      "until": "2026-12-21T12:00:00+09:00",
+      "zh-Hans": [
+        "《極夜》官方票务转让",
+        "受理时间为 12 月 18 日 12:00 至 12 月 21 日 11:59，期间每日中午抽选。"
+      ],
+      "zh-Hant": [
+        "《極夜》官方票券轉讓",
+        "受理時間為 12 月 18 日 12:00 至 12 月 21 日 11:59，期間每日中午抽選。"
+      ],
+      "offline": true
+    },
+    {
+      "id": "danran-tv-2",
+      "date": "2026-12-17",
+      "category": "media",
+      "sources": [
+        "https://bang-dream-on.bushimo.jp/news/post-19",
+        "https://youtube.com/live/6TjIh-Ldc58",
+        "https://bushiroad.com/media/be76eaa0eec843b0#page=2",
+        "https://bang-dream-on.bushimo.jp/news/post-20"
+      ],
+      "ja": [
+        "薬師寺李有が「だんらんTV！」第2回に出演",
+        "12月26日20:00に配信された第2回に汐見蛍役の薬師寺李有が出演。年末年始のゲーム情報は公式のまとめから、番組はYouTubeのアーカイブからどうぞ。"
+      ],
+      "until": "2026-12-27T00:00:00+09:00",
+      "zh-Hans": [
+        "药师寺李有出演第 2 期《だんらんTV！》",
+        "汐见蛍的声优药师寺李有出演了 12 月 26 日 20:00 播出的第二期节目。可在 YouTube 看回放，跨年游戏消息另有官方汇总。"
+      ],
+      "zh-Hant": [
+        "藥師寺李有出演第 2 期《だんらんTV！》",
+        "汐見蛍的聲優藥師寺李有參與了 12 月 26 日 20:00 播出的第二集節目。可在 YouTube 看回放，跨年遊戲消息另有官方整理。"
+      ]
+    },
+    {
+      "id": "lisani-2027-third",
+      "date": "2026-12-11",
+      "category": "live",
+      "sources": [
+        "https://eplus.jp/lisani2027/",
+        "https://www.lisani.jp/live/"
+      ],
+      "target": "live",
+      "ja": [
+        "LISANI！TOKYO 2027　3次先着先行",
+        "millsageと一家Dumb Rock!は2月20日（土）に出演。3次先行は12月11日12:00から25日23:59まで。先着順で、抽選ではありません。"
+      ],
+      "zh-Hans": [
+        "LISANI！TOKYO 2027 第三轮先到先得预售",
+        "millsage 与一家Dumb Rock! 参加 2 月 20 日周六场。第三轮预售从 12 月 11 日 12:00 至 25 日 23:59，按申请顺序售票。"
+      ],
+      "zh-Hant": [
+        "LISANI！TOKYO 2027 第三輪先到先得預售",
+        "millsage 與一家Dumb Rock! 參加 2 月 20 日週六場。第三輪預售從 12 月 11 日 12:00 至 25 日 23:59，依申請順序售票。"
+      ],
+      "until": "2026-12-26T00:00:00+09:00",
+      "offline": true
+    },
+    {
+      "id": "byakuya-handout",
+      "date": "2026-12-10",
+      "category": "music",
+      "sources": [
+        "https://bushiroad-music.com/topics/24284/"
+      ],
+      "target": "editions",
+      "ja": [
+        "「白夜奏曲」合同お渡し会、全9日程",
+        "2027年1月30日から3月14日まで、各日13:30と15:30の2部制を予定。薬師寺李有、橘めい、涼泉桜花が出演。当日店頭で両バンドの対象CDを各1枚以上予約・購入。先着の参加整理券と特典引換券が必要です。millsageのカードは全10種からランダム。事前受付の有無は会場ごとにご確認ください。"
+      ],
+      "zh-Hans": [
+        "《白夜奏曲》联合特典手渡会公布九个日期",
+        "2027 年 1 月 30 日至 3 月 14 日，各活动日预计 13:30、15:30 分两场。药师寺李有、橘めい、涼泉桜花出席。当天在店内预订或购买两团指定单曲各至少一张，需同时持先到先得的参加整理券与特典兑换券。millsage 角色卡共十款，随机发放。部分场地另有提前登记。"
+      ],
+      "zh-Hant": [
+        "《白夜奏曲》聯合特典手渡會公布九個日期",
+        "2027 年 1 月 30 日至 3 月 14 日，各活動日預計 13:30、15:30 分兩場。藥師寺李有、橘めい、涼泉桜花出席。當天在店內預訂或購買兩團指定單曲各至少一張，須同時持先到先得的參加整理券與特典兌換券。millsage 角色卡共十款，隨機發放。部分場地另有事前登記。"
+      ],
+      "tags": [
+        "goods",
+        "other"
+      ],
+      "until": "2027-03-15T00:00:00+09:00",
+      "offline": true
+    },
+    {
+      "id": "byakuya-badge",
+      "date": "2026-12-10",
+      "category": "music",
+      "sources": [
+        "https://bushiroad-music.com/topics/24287/",
+        "https://bang-dream.com/discographies/4309/"
+      ],
+      "ja": [
+        "「白夜奏曲」2形態同時購入特典",
+        "対象店舗でType-AとType-Bを同時に予約・購入すると、先着で全5種＋シークレット1種から缶バッジ1個をランダムでプレゼント。予約期間は2027年1月17日23:59まで。"
+      ],
+      "target": "editions",
+      "until": "2027-01-18T00:00:00+09:00",
+      "zh-Hans": [
+        "《白夜奏曲》双版本联购特典",
+        "在指定店铺同时预订或购买 Type-A 和 Type-B，可随机获赠一枚徽章，含五款常规和一款隐藏，送完即止。预约期至 2027 年 1 月 17 日 23:59。"
+      ],
+      "zh-Hant": [
+        "《白夜奏曲》雙版本聯購特典",
+        "於指定店鋪同時預訂或購買 Type-A 和 Type-B，可隨機獲贈一枚徽章，含五款一般款和一款隱藏款，送完為止。預約期至 2027 年 1 月 17 日 23:59。"
+      ],
+      "tags": [
+        "goods"
+      ]
+    },
+    {
+      "id": "dramaturgy-release",
+      "date": "2026-12-04",
+      "category": "music",
+      "sources": [
+        "https://bang-dream.com/discographies/4306/"
+      ],
+      "ja": [
+        "「ドラマツルギー」配信開始",
+        "Eveの楽曲をmillsageがカバー。編曲はT4K。"
+      ],
+      "target": "music",
+      "zh-Hans": [
+        "翻唱《ドラマツルギー》上线",
+        "millsage 翻唱 Eve 的作品，由 T4K 编曲。"
+      ],
+      "zh-Hant": [
+        "翻唱《ドラマツルギー》上線",
+        "millsage 翻唱 Eve 的作品，由 T4K 編曲。"
+      ]
+    },
+    {
+      "id": "light-event",
+      "date": "2026-11-29",
+      "category": "game",
+      "sources": [
+        "https://bang-dream.com/discographies/4302/"
+      ],
+      "ja": [
+        "「光、ゆびのすきまから。」と「反照は背理」",
+        "朋花を中心に描く物語と、その一曲。全7話とふたつの後日談を読む。"
+      ],
+      "target": "light",
+      "zh-Hans": [
+        "《光、ゆびのすきまから。》与《反照は背理》",
+        "跟随朋花的视角，回看第二期活动的七话正篇与两篇番外。"
+      ],
+      "zh-Hant": [
+        "《光、ゆびのすきまから。》與《反照は背理》",
+        "跟隨朋花的視角，回顧第二期活動的七話正篇與兩篇番外。"
+      ],
+      "tags": [
+        "music"
+      ],
+      "until": "2026-12-08T15:00:00+09:00"
+    }
+  ]
+}
