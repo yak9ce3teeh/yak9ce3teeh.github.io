@@ -6,6 +6,6 @@ These independent, noncommercial fan pages share song selection and reading cont
 
 ## Music
 
-The NetEase Cloud Music catalog snapshot from 2026-12-29 contains 252 entries. Each release has its own song ID. Tracks sort by comments, then by red hearts. The alternate sort reverses the priority. The music menu opens NetEase Cloud Music, Spotify or QQ Music only when a visitor chooses a service. Availability depends on the service, subscription and region.
+The NetEase Cloud Music catalog snapshot from 2026-12-30 contains 253 entries. Each release has its own song ID. Tracks sort by comments, then by red hearts. The alternate sort reverses the priority. The music menu opens NetEase Cloud Music, Spotify or QQ Music only when a visitor chooses a service. Availability depends on the service, subscription and region.
 
 Keep `tracks[].src` empty. Do not publish recordings or direct audio URLs. The player builds a NetEase song link from each release ID. Use `spotify` and `qq` only for verified track pages of the same release. Omit uncertain links so the interface labels them as searches. Preserve array order when editing the catalog, as `cueMap` and event cues reference array positions.
