@@ -14,7 +14,7 @@ const visit=1, egg=i=>2<<i, story=i=>16<<i;
 const flags=parse(get(storeKey)),merge=vs=>vs.forEach((q,i)=>flags[i]|=q);
 const save=()=>{merge(parse(get(storeKey)));return set(storeKey,pack(flags))};
 const dest=new URL(location.href), modes=['auto','day','dusk','night'], quality=['auto','low','medium','high'], companies=['netease','spotify','qq'];
-// Fragments do not go to the host. Only 5 bit masks and fixed-choice preferences travel between the two Render origins.
+// Fragments do not go to the host. Only 5 bit masks and fixed-choice preferences travel between the public site and the Pages mirror.
 const jump=/^#journey-([0-9a-f]{15})-([0-3])([0-3])([0-3])$/.exec(dest.hash);
 if(jump){
  merge(parse(jump[1]));save();set('on-light',modes[+jump[2]]);set('on-quality',quality[+jump[3]]);
@@ -24,7 +24,7 @@ if(jump){
 if(N>=0){flags[N]|=visit;save()}
 const pref=(k,choices)=>Math.max(0,choices.indexOf(get(k)));
 function travel(){
- const recipients=['https://millsage-website.onrender.com','https://ournotes-fans.onrender.com','https://yak9ce3teeh.github.io'];
+ const recipients=['https://ournotes-fans.onrender.com','https://yak9ce3teeh.github.io'];
  for(const a of all('a.jr-family,a.beacon,a.pin')){
   const u=new URL(a.href,location.href);
   if(u.origin===location.origin||!recipients.includes(u.origin)||!recipients.includes(location.origin))continue;

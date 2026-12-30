@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcfaf8"><meta name="description" content="millsageの音楽と物語をたどる非公式ファンサイト。五人の現在、沢海奏多の記憶、そして祝福のその奥へ。">
+  <meta property="og:title" content="millsage — 祝福の、その奥へ。"><meta property="og:description" content="五人の今に、ひとりの不在。音楽とともにたどる、花と記憶の物語。">
+  <meta property="og:image" content="https://ournotes-fans.onrender.com/assets/event-hotaru.webp">
+  <meta property="og:url" content="https://ournotes-fans.onrender.com/millsage">
+  <link rel="canonical" href="https://ournotes-fans.onrender.com/millsage">
+<script>
+// Keep old bookmarks, search parameters and in-room destinations on the same document.
+{
+ const prefix=location.hostname==='ournotes-fans.onrender.com'?'/':
+  location.hostname==='yak9ce3teeh.github.io'?'/our-notes/':null;
+ const path=prefix&&prefix+'millsage';
+ if(path&&(location.pathname===path+'.html'||location.pathname===path+'/'))
+  history.replaceState(history.state,'',path+location.search+location.hash);
+}
+</script>
+  <title>millsage — 祝福の、その奥へ。</title>
+  <script>window.onSet=!new URLSearchParams(location.search).has("archive");if(window.onSet)document.documentElement.id="atlas";</script>
+<script>
+if(window.onSet&&!navigator.connection?.saveData){
+ const slug='millsage',digest='159f66e4b35104e716aa33691015a804afe89e208cb32226c1a859afc23ea276';
+ const engine=import('./lens.js?v=910ed3440c');
+ // Look up only this room. A speculative download before the lookup would
+ // undo the benefit of storing the decoded scene.
+ const early=(async()=>{
+  try{
+   if(globalThis.crypto?.subtle&&globalThis.caches){
+    const hit=await caches.match(slug+'-scene.bin?decoded=1',{cacheName:'our-notes-geometry-v1'});
+    if(hit?.headers.get('X-Model')===digest)return hit;
+   }
+  }catch{}
+  if(typeof DecompressionStream==='function'&&typeof WebAssembly==='object'){
+   const p=document.createElement('link');
+   p.rel='preload';p.as='fetch';p.crossOrigin='anonymous';p.fetchPriority='high';
+   p.href=slug+'-scene.bin?v='+digest.slice(0,10);document.head.append(p);
+  }
+ })();
+ engine.then(lib=>lib.prepare(slug,early)).catch(()=>{});
+ for(const src of ["assets/hotaru-official.png","assets/natsume-official.png","assets/nagi-official.png","assets/mahoro-official.png","assets/houka-official.png"]){
+  const img=document.createElement('link');
+  img.rel='preload';img.as='image';img.href=src;img.fetchPriority='low';document.head.append(img);
+ }
+}
+</script>
+<link rel="icon" href="assets/flower.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="nocturne.css?v=22"><script src="i18n.js?v=20261228" defer></script><script src="app.js?v=083ccec11a" defer></script><script src="news.js?v=22" defer></script>
+  <style>
+    #news #goods details:not([open]) > summary i::before{content:"+"}
+    #goods [data-product]{padding:.65rem 0;border-bottom:1px solid #4932612e}
+    #news #goods [data-product] .news-category{font-size:.9rem}
+    #goods > div > p{font:1rem/1.85 var(--sans);margin-bottom:.75rem}
+    #goods details p{margin-block:.75rem}
+    .chapter-pairing .pairing-song{font:inherit;text-align:left;display:inline-flex;align-items:center;gap:.45em;min-height:36px}
+    .chapter-pairing .pairing-song svg{width:15px;height:15px}
+    .chapter-pairing .pairing-song:hover{color:var(--accent)}
+    #player-dock .dock-heading .dock-title-group{max-width:100%}
+    #player-dock .dock-heading .dock-track{gap:9px}
+    #player-dock #mini-sleeve{display:block;width:40px;height:40px;object-fit:cover;flex:none;border-radius:4px}
+    #player-dock #dock-close{width:38px;height:38px;font:24px/1 var(--sans)}
+    #player-dock .player-cue{margin-bottom:8px}
+    #player-dock .player-status{font:12px/1.65 var(--sans);color:var(--muted);margin:6px 0 9px}
+    #player-dock .listen-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    #player-dock .listen-services a{display:grid;place-content:center;gap:4px;text-align:center;min-height:62px;font:600 13px/1.4 var(--sans);letter-spacing:0;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--accent) 6%,transparent);transition:background .24s ease}
+    #player-dock .listen-services a:hover,#player-dock .listen-services a:focus-visible{background:color-mix(in srgb,var(--accent) 17%,transparent);border-color:var(--accent)}
+    #player-dock .listen-services small{color:var(--muted);font:12px/1.35 var(--sans)}
+    #player-dock .dock-controls{padding:6px 0;align-items:center}
+    #player-dock .dock-controls>button:not(#dock-close){width:40px;height:40px;padding:10px}
+    #player-dock .track-index{font:12px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+    #player-dock .dock-controls #player-seek-hint{margin-left:auto;text-align:right;max-width:50%}
+    #player-dock .player-reading-controls button{min-height:42px;line-height:1.5}
+    #player-dock .player-details-inner{overflow-wrap:anywhere}
+    #player-dock :is(a,button):focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+    @media(max-width:390px){#player-dock .listen-services a{font-size:12px}#player-dock .listen-services{gap:4px}#player-dock #mini-sleeve{width:32px;height:32px}}
+  </style>
+
+<link rel="stylesheet" href="millsage-route.css?v=2bd0dbb28f">
+
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="flower" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M50 51C28 27 36 8 50 2c14 12 19 31 0 49ZM50 51C30 52 7 39 4 23c23-5 43 4 46 28ZM50 51C34 67 10 70 1 57c15-18 37-23 49-6ZM50 51c3-25 25-37 45-31-4 20-24 34-45 31ZM50 51c19-5 40 6 47 23-21 9-41-2-47-23ZM50 51c13 17 11 38-2 47-15-15-13-36 2-47Z"/><path d="M50 53 38 31m12 22 16-22M50 53l23 10M50 53 29 62"/><circle cx="38" cy="31" r="2"/><circle cx="66" cy="31" r="2"/><circle cx="73" cy="63" r="2"/><circle cx="29" cy="62" r="2"/></g></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zm7 0h4v14h-4z" fill="currentColor"/></symbol>
+    <symbol id="previous" viewBox="0 0 24 24"><path d="M6 6v12m12-12L8 12l10 6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M18 6v12M6 6l10 6-10 6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Zm12-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Zm13 1 4 4m0-4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="lily" viewBox="0 0 200 200"><g fill="currentColor" fill-opacity=".035" stroke="currentColor" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"><path d="M100 108C71 77 76 39 100 14c24 25 29 63 0 94Z"/><path d="M100 108C61 101 34 77 20 50c36-7 76 10 80 58Z"/><path d="M100 108C62 91 29 112 12 144c39 5 70-7 88-36Z"/><path d="M100 108c39-7 66-31 80-58-36-7-76 10-80 58Z"/><path d="M100 108c38-17 71 4 88 36-39 5-70-7-88-36Z"/><path d="M100 108c-26 24-31 54-5 78 27-23 32-50 5-78Z"/><path d="m100 108-7-57m7 57L53 76m47 32-56 20m56-20 47-32m-47 32 56 20m-56-20-2 58" opacity=".35"/><path d="m99 109-9-34m10 34 18-31m-18 31 31-14m-32 14L72 92"/><ellipse cx="90" cy="74" rx="2.5" ry="4" transform="rotate(-18 90 74)"/><ellipse cx="119" cy="76" rx="2.5" ry="4" transform="rotate(28 119 76)"/><ellipse cx="133" cy="94" rx="4" ry="2.5" transform="rotate(-25 133 94)"/><ellipse cx="70" cy="91" rx="4" ry="2.5" transform="rotate(30 70 91)"/></g></symbol>
+    <symbol id="listen" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z" fill="currentColor"/></symbol>
+  <symbol id="motif-rainbow" viewBox="0 0 140 80"><g fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M14 67a56 56 0 0 1 112 0" style="stroke:var(--rainbow-1,#be8396)"/><path d="M19 67a51 51 0 0 1 102 0" style="stroke:var(--rainbow-2,#cda27b)"/><path d="M24 67a46 46 0 0 1 92 0" style="stroke:var(--rainbow-3,#d7c983)"/><path d="M29 67a41 41 0 0 1 82 0" style="stroke:var(--rainbow-4,#8fa78d)"/><path d="M34 67a36 36 0 0 1 72 0" style="stroke:var(--rainbow-5,#8ba8b5)"/><path d="M39 67a31 31 0 0 1 62 0" style="stroke:var(--rainbow-6,#9a96bc)"/><path d="M44 67a26 26 0 0 1 52 0" style="stroke:var(--rainbow-7,#b29fbb)"/></g></symbol><symbol id="part-keys" viewBox="0 0 120 120"><rect x="12" y="27" width="96" height="66" rx="4"/><path d="M26 27v66m14-66v66m14-66v66m14-66v66m14-66v66m14-66v66"/><path d="M22 28v34h8V28m6 0v34h8V28m20 0v34h8V28m6 0v34h8V28m6 0v34h8V28"/></symbol><symbol id="part-guitar" viewBox="0 0 120 120"><path d="m73 14 12 4-21 45c15 18-3 42-21 43-18 2-33-14-29-30 2-9 11-14 19-14 1-12 9-18 21-14Z"/><circle cx="44" cy="78" r="9"/><path d="m33 93 44-75m-40 78 44-75M73 14l7-8 15 7-10 5"/></symbol><symbol id="part-bass" viewBox="0 0 120 120"><path d="m75 10 13 5-28 51c8 9 7 25-5 32-16 11-39 4-42-10-2-10 3-18 14-21 4-1 12 0 17-1l-3-18 11 6Z"/><path d="m29 91 51-76m-46 79 51-76m-46 78 51-77M29 78l22 13m19-77 12-9 14 9-9 7"/></symbol><symbol id="part-drums" viewBox="0 0 120 120"><ellipse cx="59" cy="62" rx="38" ry="20"/><path d="M21 62v27c4 15 66 18 76 0V62M24 78c13 12 58 13 71 0M36 95l-5 16m48-16 7 16M14 10l59 46m32-47L48 55"/><ellipse cx="95" cy="26" rx="18" ry="5"/><path d="M95 31v24"/></symbol></defs></svg>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="place-rainbow-bridge" viewBox="0 0 1200 320"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M28 220h1144M35 226h1130M299 243V61h10v182m25 0V61h10v182m-45-171h45m-45 18h45m-45 99h45M845 243V61h10v182m25 0V61h10v182m-45-171h45m-45 18h45m-45 99h45"/><path d="M44 218C134 205 243 139 304 65M339 65C453 223 735 223 850 65M885 65c64 81 171 142 273 153"/><path d="M85 212v8m45-18v18m45-35v35m45-59v59m45-94v94m104-118v118m44-77v77m44-50v50m44-33v33m44-23v23m44-19v19m44-23v23m44-33v33m44-50v50m44-77v77m44-118v118m99-94v94m44-59v59m44-35v35m44-18v18m44-8v8"/><path d="M285 243h70m-75 7h80m470-7h70m-75 7h80M66 238h109v-47h20v47h31v-71h32v71m655 0h28v-55h24v55h23v-84h45v84h31v-34h19v34h59M73 267h132m31 5h81m41-7h148m53 16h133m37-13h139m29 7h140m-781 21h143m208-3h187m37-8h65"/></g></symbol>
+    <symbol id="place-street-piano" viewBox="0 0 600 500"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M55 420V72h495v348M55 135h495M55 235h495M55 335h495M150 72v348M250 72v348M350 72v348M450 72v348M30 420h540M75 460h470M150 420l-25 60m325-60 25 60M190 420l-10 60m230-60 10 60"/><path d="M212 245h186v147H212Zm-6-8h198v8H206Zm6 23h186M223 271h164v36H223Zm-11 44h186v19H212Zm0 19h186M226 334v45m158-45v45M221 392v9m170-9v9M239 315v19m14-19v19m14-19v19m14-19v19m14-19v19m14-19v19m14-19v19m14-19v19m14-19v19m14-19v19m14-19v19M254 365h91v9h-91Zm6 9-4 32m83-32 4 32"/></g></symbol>
+    <symbol id="place-waterfront" viewBox="0 0 900 300"><g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 188h860M20 211h860M20 247h860M20 285h860M85 211l-18 74m132-74-11 74m130-74-5 74m130-74v74m130-74 5 74m130-74 11 74m130-74 18 74"/><path d="M111 183h115v9H111Zm5 9v17h105v-17m-105-9v-8q0-8 8-8h9v16m73 0v-16h9q8 0 8 8v8M540 183h115v9H540Zm5 9v17h105v-17m-105-9v-8q0-8 8-8h9v16m73 0v-16h9q8 0 8 8v8"/><path d="M54 208V42q0-22 13-22t13 22v19m-10 11 10-11 10 11ZM453 208V26q0-22 13-22t13 22v19m-10 11 10-11 10 11ZM841 208V42q0-22 13-22t13 22v19m-10 11 10-11 10 11Z"/><path d="M30 142c110-11 198 9 294 0s173-6 245 0 179-11 288-1M90 158h107m59-4h98m71 9h125m65-8h101m29 8h88M77 117V86h51v31m20 0V71h67v46m21 0V98h42v19m28 0V84h44v33m351 0V76h32v41m21 0V92h46v25"/></g></symbol>
+  </defs></svg>
+  <div class="world-light" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="millsage ホーム"><img src="assets/millsage-logo.svg" class="official-logo" width="540" height="150" alt="millsage"></a>
+    <nav class="main-nav" id="main-nav" aria-label="メインナビゲーション"><a href="#news">News</a><a href="#story">バンドストーリー</a><a href="#members">五人の音</a><a href="#events">活動記録</a><a href="#music">楽曲</a><a href="#live">Live記録</a></nav>
+    <label class="language-picker" for="language-select"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12H21"/></svg><select id="language-select" aria-label="表示言語"><option value="ja" lang="ja">日本語</option><option value="zh-Hans" lang="zh-Hans">简体中文</option><option value="zh-Hant" lang="zh-Hant">繁體中文</option></select></label>
+    <button class="sound-switch" id="sound-toggle" type="button" aria-pressed="false"><i class="sound-bars" aria-hidden="true"><b></b><b></b><b></b></i><span id="sound-label">配信で聴く</span></button>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="メニューを開く" aria-controls="main-nav" aria-expanded="false"><span></span><span></span></button>
+  </header>
+  <aside class="chapter-rail" aria-label="現在の章"><span id="chapter-label">序章</span><div class="reading-line"><i id="reading-progress"></i></div><span id="reading-number">00</span></aside>
+
+  <main id="main">
+    <section class="hero sound-scene palette-anchor" id="home" data-cue="home" data-sound="kishi" data-palette="250,249,247" data-chapter="序章" aria-labelledby="hero-title">
+      <div class="folio-art" id="folio-art">
+        <img class="chosen" src="assets/event-hotaru.webp" alt="ピアノを弾く蛍" width="1920" height="1080" loading="lazy">
+        <img src="assets/event-nagi-water.png" alt="夕暮れの水面" width="1920" height="1080" aria-hidden="true" loading="lazy">
+        <img src="winter-5.webp" alt="ふたりの笑顔" width="1920" height="1080" aria-hidden="true" loading="lazy">
+      </div>
+      <svg class="filaments" aria-hidden="true" viewBox="0 0 1440 800" preserveAspectRatio="none" fill="none">
+        <g stroke="currentColor" stroke-width=".9">
+          <path d="M-10 605 Q347 999 896 622T1586 282"/>
+          <path d="M-50 566 Q326 1020 924 629T1586 296"/>
+          <path d="M-50 677 Q344 920 957 650T1570 221"/>
+        </g>
+      </svg>
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="folio-copy">
+        <p class="mastline"><span aria-hidden="true"></span>BanG Dream! &nbsp; Our Notes</p>
+        <h1 id="hero-title">祝福の、<br><span>その奥へ。</span></h1>
+        <p class="verse">五人の今に、ひとりの不在。<br>白い花が咲く、その理由をたどる。</p>
+        <div class="opening-actions">
+          <a href="#story">物語をたどる<svg viewBox="0 0 30 16" width="26" height="16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 8h27m-7-7 7 7-7 7"/></svg></a>
+          <button type="button" class="chapter-auto" data-auto-chapter="home" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>自動で読む</span></button>
+        </div>
+      </div>
+      <div class="folio-nav">
+        <button type="button" aria-label="前の写真" aria-controls="folio-art" id="folio-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H4m6-6-6 6 6 6"/></svg></button>
+        <span aria-live="polite" aria-atomic="true"><b id="folio-number">01</b><i></i>03</span>
+        <button type="button" aria-label="次の写真" aria-controls="folio-art" id="folio-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h15m-6-6 6 6-6 6"/></svg></button>
+      </div>
+      <a href="#news" class="downnote" aria-label="News ↓">SCROLL <i></i></a>
+      <small class="credit-mark">非公式ファンサイト</small>
+    </section>
+
+    <section id="news" class="palette-anchor" data-chapter="News" data-palette="250,249,247" aria-labelledby="news-title">
+<header><h2 id="news-title">News</h2><p id="news-stamp"></p><div id="news-filters" role="group" aria-labelledby="news-title"></div></header>
+<div><div id="news-list"></div><button id="news-more" type="button" hidden aria-controls="news-list"></button>
+<details id="goods" style="scroll-margin-top:100px;margin-top:1.5rem">
+<summary><span class="news-when">2026.12.25</span><span class="news-category">68</span><strong>グッズと購入特典</strong><i></i></summary><div style="line-height:1.85;padding-bottom:1.25rem">
+<p>2026.12.25 確認　／　ブシロード オンラインストアは日本国内配送のみ。税込価格と1人あたりの上限を記載。在庫は確認時点、売切品の上限は販売時の記録です。</p>
+<p>PACKは絵柄を選べません。全種が揃うのは未開封BOXのみ。箱と同数を注文しても、単包で届く場合があります。</p>
+<details><summary><span class="news-when">2026.12.25</span><span class="news-category">6</span><strong>LIVE 001「極夜」</strong><i></i></summary><div style="padding:0 0 1.3rem;line-height:1.8;overflow-wrap:anywhere"><div class="news-links"><a href="https://bushiroad-store.com/collections/millsage-live-001" target="_blank" rel="noopener noreferrer">LIVE 001 ↗</a><a href="https://bang-dream.com/events/millsage_1st/" target="_blank" rel="noopener noreferrer">Spotify O-WEST ↗</a></div><p>12月25日11時から在庫限り。1月9日頃お届け予定。12月28日の再確認時はシリコンバンドのみ予約可能。</p>
+<div data-product="2000337021370"><a lang="ja" href="https://bushiroad-store.com/collections/millsage-live-001/products/2000337021370" target="_blank" rel="noopener noreferrer">millsage LIVE 001「極夜」　Tシャツ Mサイズ ↗</a><br><span class="news-category">JPY 4,400　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">M</small></div>
+<div data-product="2000337021387"><a lang="ja" href="https://bushiroad-store.com/collections/millsage-live-001/products/2000337021387" target="_blank" rel="noopener noreferrer">millsage LIVE 001「極夜」　Tシャツ Lサイズ ↗</a><br><span class="news-category">JPY 4,400　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">L</small></div>
+<div data-product="2000337021394"><a lang="ja" href="https://bushiroad-store.com/collections/millsage-live-001/products/2000337021394" target="_blank" rel="noopener noreferrer">millsage LIVE 001「極夜」　Tシャツ XLサイズ ↗</a><br><span class="news-category">JPY 4,400　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">XL</small></div>
+<div data-product="2000337021400"><a lang="ja" href="https://bushiroad-store.com/collections/millsage-live-001/products/2000337021400" target="_blank" rel="noopener noreferrer">millsage LIVE 001「極夜」　マフラータオル ↗</a><br><span class="news-category">JPY 2,420　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">約 W1100 × H200 mm</small></div>
+<div data-product="2000337021417"><a lang="ja" href="https://bushiroad-store.com/collections/millsage-live-001/products/2000337021417" target="_blank" rel="noopener noreferrer">millsage LIVE 001「極夜」　記念キーホルダー ↗</a><br><span class="news-category">JPY 1,650　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">パーツ① 約 W100 × H30 mm　　　　パーツ② 約 W25 × H30 mm</small></div>
+<div data-product="2000337021424"><a lang="ja" href="https://bushiroad-store.com/collections/millsage-live-001/products/2000337021424" target="_blank" rel="noopener noreferrer">millsage LIVE 001「極夜」　シリコンバンド ↗</a><br><span class="news-category">JPY 770　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">約 W202 × H25 mm</small></div>
+</div></details>
+<details><summary><span class="news-when">2026.12.18</span><span class="news-category">20</span><strong>millsage × 一家Dumb Rock! SPECIAL LIVE</strong><i></i></summary><div style="padding:0 0 1.3rem;line-height:1.8;overflow-wrap:anywhere"><div class="news-links"><a href="https://bushiroad-store.com/pages/millsage_ikka-dumb-rock_special-live" target="_blank" rel="noopener noreferrer">SPECIAL LIVE ↗</a><a href="https://bang-dream.com/events/millsage_ikka-dumb-rock/" target="_blank" rel="noopener noreferrer">Kanadevia Hall ↗</a></div><p>12月18日15時から在庫限り。12月30日頃お届け予定。</p>
+<div data-product="2000337020984"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-1/products/2000337020984" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　Tシャツ millsage ver. Mサイズ ↗</a><br><span class="news-category">JPY 4,400　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">M</small></div>
+<div data-product="2000337020991"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-1/products/2000337020991" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　Tシャツ millsage ver. Lサイズ ↗</a><br><span class="news-category">JPY 4,400　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">L</small></div>
+<div data-product="2000337021004"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-1/products/2000337021004" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　Tシャツ millsage ver. XLサイズ ↗</a><br><span class="news-category">JPY 4,400　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">XL</small></div>
+<div data-product="2000337021042"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-1/products/2000337021042" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　マフラータオル ↗</a><br><span class="news-category">JPY 2,420　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">約 W1150 × H200 mm</small></div>
+<div data-product="2000337021059"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-1/products/2000337021059" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　シリコンバンド ↗</a><br><span class="news-category">JPY 770　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">約 W200 × H30 mm</small></div>
+<div data-product="2000337021080"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-2/products/2000337021080" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルスタンド 汐見蛍 ↗</a><br><span class="news-category">JPY 1,760　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">本体 約 W146 × H150 mm 以内　　　　台座 約 W70 × H36 mm 以内</small></div>
+<div data-product="2000337021097"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-2/products/2000337021097" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルスタンド 伊沢なつめ ↗</a><br><span class="news-category">JPY 1,760　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">本体 約 W146 × H150 mm 以内　　　　台座 約 W70 × H36 mm 以内</small></div>
+<div data-product="2000337021103"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-2/products/2000337021103" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルスタンド 琴平凪 ↗</a><br><span class="news-category">JPY 1,760　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">本体 約 W146 × H150 mm 以内　　　　台座 約 W70 × H36 mm 以内</small></div>
+<div data-product="2000337021110"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-2/products/2000337021110" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルスタンド 浜崎まほろ ↗</a><br><span class="news-category">JPY 1,760　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">本体 約 W146 × H150 mm 以内　　　　台座 約 W70 × H36 mm 以内</small></div>
+<div data-product="2000337021127"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-2/products/2000337021127" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルスタンド 和泉朋花 ↗</a><br><span class="news-category">JPY 1,760　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">本体 約 W146 × H150 mm 以内　　　　台座 約 W70 × H36 mm 以内</small></div>
+<div data-product="2000337021189"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-3/products/2000337021189" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルブロックキーホルダー 汐見蛍 ↗</a><br><span class="news-category">JPY 880　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">約 W20 × H57 mm 以内</small></div>
+<div data-product="2000337021196"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-3/products/2000337021196" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルブロックキーホルダー 伊沢なつめ ↗</a><br><span class="news-category">JPY 880　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">約 W20 × H57 mm 以内</small></div>
+<div data-product="2000337021202"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-3/products/2000337021202" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルブロックキーホルダー 琴平凪 ↗</a><br><span class="news-category">JPY 880　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">約 W20 × H57 mm 以内</small></div>
+<div data-product="2000337021219"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-3/products/2000337021219" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルブロックキーホルダー 浜崎まほろ ↗</a><br><span class="news-category">JPY 880　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">約 W20 × H57 mm 以内</small></div>
+<div data-product="2000337021226"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-3/products/2000337021226" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　アクリルブロックキーホルダー 和泉朋花 ↗</a><br><span class="news-category">JPY 880　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">約 W20 × H57 mm 以内</small></div>
+<div data-product="2000337021066"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-4/products/2000337021066" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　記念プレイリストキーホルダー ↗</a><br><span class="news-category">JPY 1,650　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">全長 約 85 mm（ホルダー含む）　　　　直径 約 42 mm</small></div>
+<div data-product="2000337021073"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-4/products/2000337021073" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　クリアホルダー ↗</a><br><span class="news-category">JPY 770　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">A4 · Wポケット</small></div>
+<div data-product="2000337021318"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-4/products/2000337021318" target="_blank" rel="noopener noreferrer">BanG Dream!　スカーフ millsage 『起死開戦』 ↗</a><br><span class="news-category">JPY 3,300　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>3</span></span>　<small lang="ja">約 700 × 700 mm 以内</small></div>
+<div data-product="2000337021288"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-5/products/2000337021288" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　トレーディング缶バッジ millsage ver. 【PACK】 ↗</a><br><span class="news-category">JPY 550　<span>予約受付中</span>　<span>ランダム</span>　<span>上限</span> <span>50</span></span>　<small lang="ja">直径 約 56 mm · 10種 · 10 PACK / BOX</small></div>
+<div data-product="2000337021301"><a lang="ja" href="https://bushiroad-store.com/collections/millsage_ikka-dumb-rock_special-live-5/products/2000337021301" target="_blank" rel="noopener noreferrer">millsage×一家Dumb Rock! SPECIAL LIVE　トレーディングチケット風カード【PACK】 ↗</a><br><span class="news-category">JPY 770　<span>予約受付中</span>　<span>ランダム</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">約 W140 × H70 mm 以内 · 10種 · 10 PACK / BOX</small></div>
+</div></details>
+<details><summary><span class="news-when">CD</span><span class="news-category">4</span><strong>「白夜奏曲」 / 「鳴らす」</strong><i></i></summary><div style="padding:0 0 1.3rem;line-height:1.8;overflow-wrap:anywhere"><div class="news-links"><a href="https://bang-dream.com/discographies/4309/" target="_blank" rel="noopener noreferrer">白夜奏曲 ↗</a><a href="https://bushiroad-music.com/topics/24287/" target="_blank" rel="noopener noreferrer">Type-A + B ↗</a><a href="https://shibuyatsutaya.tsite.jp/article/3030.html" target="_blank" rel="noopener noreferrer">SHIBUYA TSUTAYA ↗</a><a href="https://bushiroad-music.com/topics/24284/" target="_blank" rel="noopener noreferrer">合同お渡し会 ↗</a></div><p>2月17日発売。表題曲に加え、Aは「Odd Dice」、Bは「反照は背理」。初回分は各仕様のキャラクターカード1枚、ゲーム内ステッカー交換コード、LIVE 002最速先行抽選申込券入り。</p><p>公式通販は各盤にダイカットステッカー1枚（各5種）。セットの缶バッジは商品ページに5種、キャンペーン告知に5種＋シークレット1種と記載。特典は先着順。</p><p>店舗別缶バッジはアニメイトが蛍、ゲーマーズがなつめ（各56 mm）、タワーレコードが凪、HMVがまほろ、楽天ブックスが朋花（各57 mm）。一部店舗を除き、各盤で絵柄が異なります。</p><p>SHIBUYA TSUTAYAは各盤にミニフォト（54×86 mm）。地下2階での予約分の受取は2027年2月16日〜3月1日。</p><p>「鳴らす」は「カーネーションの咲く日に」と両曲のインストも収録。公式通販のL判ブロマイドは配布終了。</p>
+<div data-product="2000336467438"><a lang="ja" href="https://bushiroad-store.com/collections/p-bd-fair/products/2000336467438" target="_blank" rel="noopener noreferrer">millsage 2nd Single「白夜奏曲」【Type-A】 ↗</a><br><span class="news-category">JPY 1,650　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">CD</small></div>
+<div data-product="2000336467445"><a lang="ja" href="https://bushiroad-store.com/collections/bang-dream_cd/products/2000336467445" target="_blank" rel="noopener noreferrer">millsage 2nd Single「白夜奏曲」【Type-B】 ↗</a><br><span class="news-category">JPY 1,650　<span>予約受付中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">CD</small></div>
+<div data-product="2000336469111"><a lang="ja" href="https://bushiroad-store.com/collections/bang-dream_cd/products/2000336469111" target="_blank" rel="noopener noreferrer">【Type-A・B同時購入セット】millsage 2nd Single「白夜奏曲」 ↗</a><br><span class="news-category">JPY 3,300　<span>予約受付中</span>　<span>A + B</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">CD</small></div>
+<div data-product="2000305457514"><a lang="ja" href="https://bushiroad-store.com/products/2000305457514" target="_blank" rel="noopener noreferrer">millsage 1st Single「鳴らす」 ↗</a><br><span class="news-category">JPY 1,650　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">CD</small></div>
+</div></details>
+<details><summary><span class="news-when">C108</span><span class="news-category">12</span><strong>Our Notes　私服 ver.</strong><i></i></summary><div style="padding:0 0 1.3rem;line-height:1.8;overflow-wrap:anywhere"><div class="news-links"><a href="https://bushiroad-store.com/collections/bangdream_store-millsage" target="_blank" rel="noopener noreferrer">BanG Dream! STORE ↗</a></div>
+<div data-product="2000319635342"><a lang="ja" href="https://bushiroad-store.com/collections/shiomi-hotaru/products/2000319635342" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　アクリルスタンド 私服ver. 汐見 蛍 ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W60 × H45 mm 以内</small></div>
+<div data-product="2000319635359"><a lang="ja" href="https://bushiroad-store.com/collections/izawa-natsume/products/2000319635359" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　アクリルスタンド 私服ver. 伊沢 なつめ ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W60 × H45 mm 以内</small></div>
+<div data-product="2000319635366"><a lang="ja" href="https://bushiroad-store.com/collections/bos-5th-anniversary-special/products/2000319635366" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　アクリルスタンド 私服ver. 琴平 凪 ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W60 × H45 mm 以内</small></div>
+<div data-product="2000319635373"><a lang="ja" href="https://bushiroad-store.com/collections/bang-dream/products/2000319635373" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　アクリルスタンド 私服ver. 浜崎 まほろ ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W60 × H45 mm 以内</small></div>
+<div data-product="2000319635380"><a lang="ja" href="https://bushiroad-store.com/collections/izumi-houka/products/2000319635380" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　アクリルスタンド 私服ver. 和泉 朋花 ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W60 × H45 mm 以内</small></div>
+<div data-product="2000319635618"><a lang="ja" href="https://bushiroad-store.com/collections/bangdream_store-millsage/products/2000319635618" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　お名前アクリルバッジ 私服ver. 汐見 蛍 ↗</a><br><span class="news-category">JPY 990　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">約 W80 × H50 mm 以内</small></div>
+<div data-product="2000319635625"><a lang="ja" href="https://bushiroad-store.com/collections/bangdream_store-millsage/products/2000319635625" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　お名前アクリルバッジ 私服ver. 伊沢 なつめ ↗</a><br><span class="news-category">JPY 990　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">約 W80 × H50 mm 以内</small></div>
+<div data-product="2000319635632"><a lang="ja" href="https://bushiroad-store.com/collections/bangdream_store-millsage/products/2000319635632" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　お名前アクリルバッジ 私服ver. 琴平 凪 ↗</a><br><span class="news-category">JPY 990　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">約 W80 × H50 mm 以内</small></div>
+<div data-product="2000319635649"><a lang="ja" href="https://bushiroad-store.com/collections/bangdream_store-millsage/products/2000319635649" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　お名前アクリルバッジ 私服ver. 浜崎 まほろ ↗</a><br><span class="news-category">JPY 990　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">約 W80 × H50 mm 以内</small></div>
+<div data-product="2000319635656"><a lang="ja" href="https://bushiroad-store.com/collections/bangdream_store-millsage/products/2000319635656" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　お名前アクリルバッジ 私服ver. 和泉 朋花 ↗</a><br><span class="news-category">JPY 990　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">約 W80 × H50 mm 以内</small></div>
+<div data-product="2000319635731"><a lang="ja" href="https://bushiroad-store.com/collections/bangdream_store-millsage/products/2000319635731" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　トレーディングショートステッカー 私服ver. vol.1【PACK】 ↗</a><br><span class="news-category">JPY 440　<span>販売中</span>　<span>ランダム</span>　<span>上限</span> <span>100</span></span>　<small lang="ja">約 W55 × H85 mm · 10種 · 10 PACK / BOX</small></div>
+<div data-product="2000319635717"><a lang="ja" href="https://bushiroad-store.com/collections/bangdream_store-millsage/products/2000319635717" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　トレーディング缶バッジ 私服ver. vol.1【PACK】 ↗</a><br><span class="news-category">JPY 550　<span>販売中</span>　<span>ランダム</span>　<span>上限</span> <span>100</span></span>　<small lang="ja">直径 約 56 mm · 10種 · 10 PACK / BOX</small></div>
+</div></details>
+<details><summary><span class="news-when">C108</span><span class="news-category">8</span><strong>Our Notes　汐見 蛍 / Trading</strong><i></i></summary><div style="padding:0 0 1.3rem;line-height:1.8;overflow-wrap:anywhere"><div class="news-links"><a href="https://bushiroad-store.com/collections/shiomi-hotaru" target="_blank" rel="noopener noreferrer">汐見 蛍 ↗</a></div>
+<div data-product="2000319988745"><a lang="ja" href="https://bushiroad-store.com/collections/shiomi-hotaru/products/2000319988745" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　アクリルスタンド 汐見 蛍 ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">本体 約 W95 × H130 mm　　　　台座 約 W50 × H40 mm</small></div>
+<div data-product="2000319988844"><a lang="ja" href="https://bushiroad-store.com/collections/shiomi-hotaru/products/2000319988844" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　アクリルネームバッジ 汐見 蛍 ↗</a><br><span class="news-category">JPY 880　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">約 W92 × H45 mm</small></div>
+<div data-product="2000319988790"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000319988790" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　アクリルキーホルダー 汐見 蛍 ↗</a><br><span class="news-category">JPY 880　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>1</span></span>　<small lang="ja">本体 約 W75 × H75 mm 以内</small></div>
+<div data-product="2000319988707"><a lang="ja" href="https://bushiroad-store.com/collections/shiomi-hotaru/products/2000319988707" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　アクリルパネル ↗</a><br><span class="news-category">JPY 2,750　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">A6サイズ（約 W148 × H105 mm）</small></div>
+<div data-product="2000319988868"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000319988868" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　クリアファイル ↗</a><br><span class="news-category">JPY 550　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>2</span></span>　<small lang="ja">A4サイズ対応</small></div>
+<div data-product="2000319988882"><a lang="ja" href="https://bushiroad-store.com/collections/shiomi-hotaru/products/2000319988882" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　トレーディングミニクリア色紙【PACK】 ↗</a><br><span class="news-category">JPY 880　<span>販売中</span>　<span>ランダム</span>　<span>上限</span> <span>5</span></span>　<small lang="ja">約 W120 × H135 mm · 5種 · 5 PACK / BOX</small></div>
+<div data-product="2000319988875"><a lang="ja" href="https://bushiroad-store.com/collections/shiomi-hotaru/products/2000319988875" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　トレーディングアクリルブロック【PACK】 ↗</a><br><span class="news-category">JPY 990　<span>販売中</span>　<span>ランダム</span>　<span>上限</span> <span>5</span></span>　<small lang="ja">約 W70 × H50 × D8 mm · 5種 · 5 PACK / BOX</small></div>
+<div data-product="2000319988899"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000319988899" target="_blank" rel="noopener noreferrer">BanG Dream! Our Notes　トレーディングホログラム缶バッジ【PACK】 ↗</a><br><span class="news-category">JPY 550　<span>売切</span>　<span>ランダム</span>　<span>上限</span> <span>5</span></span>　<small lang="ja">直径 約 56 mm · 5種 · 5 PACK / BOX</small></div>
+</div></details>
+<details><summary><span class="news-when">atre</span><span class="news-category">18</span><strong>OurNotes　ライブ衣装 / key visual</strong><i></i></summary><div style="padding:0 0 1.3rem;line-height:1.8;overflow-wrap:anywhere"><div class="news-links"><a href="https://bushiroad-creative.com/topics/104468/" target="_blank" rel="noopener noreferrer">POP UP STORE 2026 ↗</a><a href="https://bushiroad-store.com/collections/all/%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97%E5%90%8D_millsage" target="_blank" rel="noopener noreferrer">millsage ↗</a></div><p>アトレ秋葉原の催事は10月1日に終了。下記は通販の状況です。</p>
+<div data-product="2000324922956"><a lang="ja" href="https://bushiroad-store.com/collections/shiomi-hotaru/products/2000324922956" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルスタンド ライブ衣装 ver. 汐見 蛍 ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W70 × H40 mm 以内</small></div>
+<div data-product="2000324922963"><a lang="ja" href="https://bushiroad-store.com/collections/izawa-natsume/products/2000324922963" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルスタンド ライブ衣装 ver. 伊沢 なつめ ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W70 × H40 mm 以内</small></div>
+<div data-product="2000324922970"><a lang="ja" href="https://bushiroad-store.com/collections/goods/products/2000324922970" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルスタンド ライブ衣装 ver. 琴平 凪 ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W70 × H40 mm 以内</small></div>
+<div data-product="2000324922987"><a lang="ja" href="https://bushiroad-store.com/collections/bang-dream_acrylicstand/products/2000324922987" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルスタンド ライブ衣装 ver. 浜崎 まほろ ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W70 × H40 mm 以内</small></div>
+<div data-product="2000324922994"><a lang="ja" href="https://bushiroad-store.com/collections/izumi-houka/products/2000324922994" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルスタンド ライブ衣装 ver. 和泉 朋花 ↗</a><br><span class="news-category">JPY 1,760　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">本体 約 W80 × H150 mm 以内　　　　台座 約 W70 × H40 mm 以内</small></div>
+<div data-product="2000324923205"><a lang="ja" href="https://bushiroad-store.com/collections/shiomi-hotaru/products/2000324923205" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルキーホルダー ライブ衣装 ver. 汐見 蛍 ↗</a><br><span class="news-category">JPY 1,100　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">約 W70 × H85 mm 以内</small></div>
+<div data-product="2000324923212"><a lang="ja" href="https://bushiroad-store.com/collections/izawa-natsume/products/2000324923212" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルキーホルダー ライブ衣装 ver. 伊沢 なつめ ↗</a><br><span class="news-category">JPY 1,100　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">約 W70 × H85 mm 以内</small></div>
+<div data-product="2000324923229"><a lang="ja" href="https://bushiroad-store.com/collections/goods/products/2000324923229" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルキーホルダー ライブ衣装 ver. 琴平 凪 ↗</a><br><span class="news-category">JPY 1,100　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">約 W70 × H85 mm 以内</small></div>
+<div data-product="2000324923236"><a lang="ja" href="https://bushiroad-store.com/collections/keyholder/products/2000324923236" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルキーホルダー ライブ衣装 ver. 浜崎 まほろ ↗</a><br><span class="news-category">JPY 1,100　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">約 W70 × H85 mm 以内</small></div>
+<div data-product="2000324923243"><a lang="ja" href="https://bushiroad-store.com/collections/izumi-houka/products/2000324923243" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes アクリルキーホルダー ライブ衣装 ver. 和泉 朋花 ↗</a><br><span class="news-category">JPY 1,100　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">約 W70 × H85 mm 以内</small></div>
+<div data-product="2000324922789"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000324922789" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes　カラビナアクリルキーホルダー millsage ↗</a><br><span class="news-category">JPY 1,650　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>10</span></span>　<small lang="ja">カラビナ 約 W50 × H60 mm 以内　　　　モチーフパーツ 約 W40 × H40 mm 以内　　　　ロゴパーツ 約 W80 × H40 mm 以内</small></div>
+<div data-product="2000324922734"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000324922734" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes　ビニールポーチ ライブ衣装 ver. millsage ↗</a><br><span class="news-category">JPY 1,760　<span>売切</span>　<span>単品</span>　<span>上限</span> <span>1</span></span>　<small lang="ja">約 W180 × H110 mm</small></div>
+<div data-product="2000324922697"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000324922697" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes　トレーディングメタリックチケット風カード ライブ衣装 ver.【PACK】 ↗</a><br><span class="news-category">JPY 550　<span>販売中</span>　<span>ランダム</span>　<span>上限</span> <span>50</span></span>　<small lang="ja">約 W210 × H80 mm · 5種 · 5 PACK / BOX</small></div>
+<div data-product="2000324922673"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000324922673" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes　トレーディング缶バッジ ライブ衣装 ver. vol.1【PACK】 ↗</a><br><span class="news-category">JPY 550　<span>販売中</span>　<span>ランダム</span>　<span>上限</span> <span>150</span></span>　<small lang="ja">直径 約 56 mm · 10種 · 10 PACK / BOX</small></div>
+<div data-product="2000324923335"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000324923335" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes　クリアファイルセット key visual ver. ↗</a><br><span class="news-category">JPY 1,100　<span>売切</span>　<span>SET</span>　<span>上限</span> <span>1</span></span>　<small lang="ja">A4サイズ対応</small></div>
+<div data-product="2000324923328"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000324923328" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes　メッシュライントートバッグ ↗</a><br><span class="news-category">JPY 3,300　<span>販売中</span>　<span>単品</span>　<span>上限</span> <span>1</span></span>　<small lang="ja">約 W380 × H480 × D130 mm</small></div>
+<div data-product="2000324923304"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000324923304" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes　トレーディング缶バッジ key visual ver. vol.1【PACK】 ↗</a><br><span class="news-category">JPY 550　<span>売切</span>　<span>ランダム</span>　<span>上限</span> <span>120</span></span>　<small lang="ja">直径 約 56 mm · 12種 · 12 PACK / BOX</small></div>
+<div data-product="2000324923311"><a lang="ja" href="https://bushiroad-store.com/collections/all/products/2000324923311" target="_blank" rel="noopener noreferrer">BanG Dream! OurNotes　トレーディング缶バッジ key visual ver. vol.2【PACK】 ↗</a><br><span class="news-category">JPY 550　<span>販売中</span>　<span>ランダム</span>　<span>上限</span> <span>120</span></span>　<small lang="ja">直径 約 56 mm · 12種 · 12 PACK / BOX</small></div>
+</div></details>
+<div class="news-links"><a href="https://prize.bushiroad-creative.com/product/11396/" target="_blank" rel="noopener noreferrer">2027年4月予定　ぷちっしゅ！ millsage　景品5種・約120 mm ↗</a></div></div></details>
+</div>
+<!-- NEWS START -->
+<noscript><ul><li><a href="https://eplus.jp/lisani2027/">LISANI！TOKYO 2027　3次先着先行 ↗</a></li><li><a href="https://bang-dream.com/news/2492/">「極夜」の公式プレイリスト ↗</a></li><li><a href="https://bushiroad-store.com/collections/millsage-live-001">「極夜」グッズの通販がスタート ↗</a></li><li><a href="https://bang-dream-on.bushimo.jp/news/post-19">薬師寺李有が「だんらんTV！」第2回に出演 ↗</a></li></ul></noscript>
+<script type="application/json" id="news-data">{
+  "updated": "2026-12-28",
+  "items": [
+    {
+      "id": "lisani-2027-general",
+      "date": "2026-12-27",
+      "category": "live",
+      "sources": [
+        "https://www.lisani.jp/0000325154/",
+        "https://eplus.jp/lisani2027/",
+        "https://www.lisani.jp/live/ticket/"
+      ],
+      "target": "live",
+      "until": "2027-02-16T18:00:00+09:00",
+      "ja": [
+        "LISANI！TOKYO 2027　土曜公演の一般発売",
+        "2月20日、TOYOTA ARENA TOKYOのUPCOMING ARTIST枠に一家Dumb Rock!と出演。国内の一般発売は1月8日12:00から2月16日18:00まで、先着順。全席指定13,200円、1人4枚まで。15:00開場、16:00はフェスの開演予定です。"
+      ],
+      "zh-Hans": [
+        "LISANI！TOKYO 2027 周六场一般售票",
+        "2 月 20 日，millsage 和一家Dumb Rock! 同登 TOYOTA ARENA TOKYO 的 UPCOMING ARTIST 舞台。日本国内一般售票从 1 月 8 日 12:00 至 2 月 16 日 18:00，先到先得。全席指定，票价 13,200 日元，每人限购 4 张。15:00 入场，16:00 是音乐节预计开演时间。"
+      ],
+      "zh-Hant": [
+        "LISANI！TOKYO 2027 週六場一般售票",
+        "2 月 20 日，millsage 和一家Dumb Rock! 同登 TOYOTA ARENA TOKYO 的 UPCOMING ARTIST 舞台。日本國內一般售票從 1 月 8 日 12:00 至 2 月 16 日 18:00，先到先得。全席對號，票價 13,200 日圓，每人限購 4 張。15:00 入場，16:00 是音樂節預計開演時間。"
+      ],
+      "offline": true
+    },
+    {
+      "id": "jp-new-year-event-2027",
+      "date": "2026-12-26",
+      "category": "game",
+      "sources": [
+        "https://bang-dream-on.bushimo.jp/news/post-20"
+      ],
+      "ja": [
+        "日本版「初茜さす、めいめいの祈りと白息」",
+        "12月29日15:00～1月7日14:59（日本時間）、日本版でゆめみた、一家と新年を迎える。イベントを進めるとイマーシブホームが全6シーン手に入る。報酬には伊沢なつめのSRスナップも。"
+      ],
+      "zh-Hans": [
+        "日本版「初茜さす、めいめいの祈りと白息」",
+        "12 月 29 日 15:00 至 1 月 7 日 14:59（JST），millsage、梦限大与一家共同出演日服新年活动。推进活动可解锁六个沉浸式主页场景，奖励包括伊沢なつめ的 SR 快照。"
+      ],
+      "zh-Hant": [
+        "日本版「初茜さす、めいめいの祈りと白息」",
+        "12 月 29 日 15:00 至 1 月 7 日 14:59（JST），millsage、夢限大與一家共同出演日服新年活動。推進活動可解鎖六個沉浸式首頁場景，獎勵包括伊沢なつめ的 SR 快照。"
+      ],
+      "until": "2027-01-07T15:00:00+09:00"
+    },
+    {
+      "id": "jp-new-year-ssr-2027",
+      "date": "2026-12-26",
+      "category": "game",
+      "sources": [
+        "https://bang-dream-on.bushimo.jp/news/post-20"
+      ],
+      "ja": [
+        "日本版「百花咲く新春の宴ガチャ」｜浜崎 まほろ",
+        "1月2日15:00～8日14:59（日本時間）、日本版に期間限定SSRメンバー「浜崎 まほろ」とSSRスナップ「millsage」が登場。どちらも12月29日からのミラスタフェスに先行登場する。"
+      ],
+      "zh-Hans": [
+        "日本版「百花咲く新春の宴ガチャ」｜浜崎 まほろ",
+        "1 月 2 日 15:00 至 8 日 14:59（JST），日服新年限定 SSR 成员「浜崎 まほろ」与 SSR 快照「millsage」登场。两者也会提前在 12 月 29 日开始的 Miracle Star Fes 中出现。"
+      ],
+      "zh-Hant": [
+        "日本版「百花咲く新春の宴ガチャ」｜浜崎 まほろ",
+        "1 月 2 日 15:00 至 8 日 14:59（JST），日服新年限定 SSR 成員「浜崎 まほろ」與 SSR 快照「millsage」登場。兩者也會提前在 12 月 29 日開始的 Miracle Star Fes 中出現。"
+      ],
+      "until": "2027-01-08T15:00:00+09:00"
+    },
+    {
+      "id": "kyokuya-report",
+      "date": "2026-12-26",
+      "category": "live",
+      "sources": [
+        "https://prtimes.com/main/html/rd/p/000009964.000014827.html",
+        "https://bushiroad.com/media/43f2cb0695bb3e78#page=2"
+      ],
+      "ja": [
+        "「極夜」全12曲のセットリスト",
+        "12月25日、Spotify O-WESTに響いた最初の一曲は「鳴らす」。本編を「白夜奏曲」で締めくくり、アンコールで「everscape」をライブ初披露。公演レポートには全12曲が並ぶ。"
+      ],
+      "zh-Hans": [
+        "「極夜」全12曲のセットリスト",
+        "12 月 25 日，Spotify O-WEST 的第一首歌是《鳴らす》。本篇以《白夜奏曲》作结，安可时《everscape》第一次在现场响起。官方演出报告收录全部 12 首曲目。"
+      ],
+      "zh-Hant": [
+        "「極夜」全12曲のセットリスト",
+        "12 月 25 日，Spotify O-WEST 的第一首歌是《鳴らす》。本篇以《白夜奏曲》作結，安可時《everscape》第一次在現場響起。官方演出報告收錄全部 12 首曲目。"
+      ],
+      "target": "live"
+    },
+    {
+      "id": "newyear-intl-2027",
+      "date": "2026-12-26",
+      "category": "game",
+      "sources": [
+        "https://www.youtube.com/watch?v=rQ-_ofsJef8",
+        "https://x.com/bangdreamon_EN/status/2136840850357604706"
+      ],
+      "ja": [
+        "海外版「Our Notes」でも新年を",
+        "海外版では12月29日15:00（UTC+9）から新春イベントが始まります。繁体字版の予告では、5バンドの限定SSRメンバーやスナップのほか、ログインとチャレンジライブへの参加で星鑽6,000個以上と無料30連が案内されました。"
+      ],
+      "zh-Hans": [
+        "国际服《交織的樂章》新年庆典",
+        "国际服新春活动于 12 月 29 日 15:00（UTC+9）开始。繁中版预告介绍了五团限定 SSR 团员和快照，登录并参与新年挑战 Live 可获 6,000 以上星钻与免费 30 抽。"
+      ],
+      "zh-Hant": [
+        "國際服《交織的樂章》新年慶典",
+        "國際服新春活動於 12 月 29 日 15:00（UTC+9）開始。繁中版預告介紹了五團限定 SSR 團員與快照，登入並參與新年挑戰 Live 可獲 6,000 以上星鑽與免費 30 抽。"
+      ]
+    },
+    {
+      "id": "winter-onair-2027",
+      "date": "2026-12-26",
+      "category": "media",
+      "sources": [
+        "https://bang-dream-on.bushimo.jp/news/post-21",
+        "https://bang-dream-on.bushimo.jp/news/post-20"
+      ],
+      "target": "story",
+      "ja": [
+        "年明けの物語と、薬師寺李有のラジオ出演",
+        "1月2日20:00、バンドリちゃんねる☆でmillsageのバンドストーリー全編を公開予定。1月8日20:00〜20:30、TOKYO FM「バンドリ！アワーノーツオンエアー！」初回では、佐々木李子のもとに汐見蛍役の薬師寺李有が登場します。響での配信は9日13:00から。"
+      ],
+      "zh-Hans": [
+        "新年重读乐队故事，再听药师寺李有做客电台",
+        "1 月 2 日 20:00，YouTube「バンドリちゃんねる☆」将公开 millsage 乐队故事全篇。1 月 8 日 20:00 至 20:30，汐见蛍的声优药师寺李有将做客佐佐木李子主持的 TOKYO FM《バンドリ！アワーノーツオンエアー！》首期节目。響从 9 日 13:00 起上线。"
+      ],
+      "zh-Hant": [
+        "新年重讀樂團故事，再聽藥師寺李有上廣播",
+        "1 月 2 日 20:00，YouTube「バンドリちゃんねる☆」將公開 millsage 樂團故事全篇。1 月 8 日 20:00 至 20:30，汐見蛍的聲優藥師寺李有將作客佐佐木李子主持的 TOKYO FM《バンドリ！アワーノーツオンエアー！》首集節目。響從 9 日 13:00 起上架。"
+      ]
+    },
+    {
+      "id": "kyokuya-shop",
+      "date": "2026-12-25",
+      "category": "goods",
+      "sources": [
+        "https://bushiroad-store.com/collections/millsage-live-001",
+        "https://bang-dream.com/events/millsage_1st/"
+      ],
+      "target": "goods",
+      "ja": [
+        "「極夜」グッズの通販がスタート",
+        "12月25日11:00から在庫限り。28日確認時点ではシリコンバンドのみ予約可能。マフラータオル、Tシャツ全3サイズ、記念キーホルダーは売り切れです。お届けは1月9日頃。"
+      ],
+      "zh-Hans": [
+        "《極夜》周边开放网售",
+        "12 月 25 日 11:00 开售。28 日复核时，长毛巾已售罄，三种尺码的 T 恤和纪念钥匙扣也已售罄。仅硅胶手环仍可预订，预计 1 月 9 日前后送达。"
+      ],
+      "zh-Hant": [
+        "《極夜》周邊開放網售",
+        "12 月 25 日 11:00 開賣。28 日查核時，長毛巾已售罄，三種尺寸的 T 恤和紀念鑰匙圈也已售罄。僅矽膠手環仍可預訂，預計 1 月 9 日前後送達。"
+      ],
+      "tags": [
+        "live"
+      ],
+      "dateType": "event"
+    },
+    {
+      "id": "kyokuya-merch",
+      "date": "2026-12-25",
+      "category": "live",
+      "sources": [
+        "https://bang-dream.com/events/millsage_1st/"
+      ],
+      "ja": [
+        "LIVE 001「極夜」物販と入場のご案内",
+        "Spotify O-WEST。物販はチケット所持者のみ。14:00頃に先行整理券を配布予定。販売は14:30〜17:30と18:00から開演まで。終演後の販売はなく、光る応援グッズの持ち込み・使用も不可。"
+      ],
+      "target": "live",
+      "dateType": "event",
+      "until": "2026-12-25T19:00:00+09:00",
+      "zh-Hans": [
+        "LIVE 001《極夜》现场物贩与入场须知",
+        "Spotify O-WEST 仅向持票者售卖周边。预计 14:00 派发优先整理券，销售时段为 14:30–17:30 和 18:00 至开演，散场后不再销售。禁止携带或使用发光应援物。"
+      ],
+      "zh-Hant": [
+        "LIVE 001《極夜》現場物販與入場須知",
+        "Spotify O-WEST 僅向持票者販售周邊。預計 14:00 發放優先整理券，販售時段為 14:30–17:30 和 18:00 至開演，散場後不再販售。禁止攜帶或使用發光應援物。"
+      ],
+      "tags": [
+        "goods"
+      ],
+      "offline": true
+    },
+    {
+      "id": "beautiful-fin-cover",
+      "date": "2026-12-24",
+      "category": "music",
+      "sources": [
+        "https://bang-dream.com/news/2499/",
+        "https://bmu.lnk.to/millsage_BeautifulFinwe",
+        "https://bang-dream-on.bushimo.jp/news/post-20",
+        "https://bang-dream.com/discographies/4322/"
+      ],
+      "ja": [
+        "「美しい鰭」カバー配信決定",
+        "12月31日午前0時から、millsageが歌う「美しい鰭」が各音楽サービスで順次配信。日本版のゲームには同日15時に加わる（日本時間）。"
+      ],
+      "zh-Hans": [
+        "「美しい鰭」カバー配信決定",
+        "12 月 31 日零点起，millsage 翻唱的《美しい鰭》陆续上线各音乐平台。日服游戏在同日 15:00 加曲，均为日本时间。"
+      ],
+      "zh-Hant": [
+        "「美しい鰭」カバー配信決定",
+        "12 月 31 日零點起，millsage 翻唱的《美しい鰭》陸續上架各音樂平台。日服遊戲在同日 15:00 加曲，均為日本時間。"
+      ],
+      "tags": [
+        "game"
+      ]
+    },
+    {
+      "id": "kyokuya-playlist",
+      "date": "2026-12-22",
+      "category": "live",
+      "sources": [
+        "https://bang-dream.com/news/2492/",
+        "https://bmu.lnk.to/millsage_1stlivewe"
+      ],
+      "target": "live",
+      "ja": [
+        "「極夜」の公式プレイリスト",
+        "12月25日のSpotify O-WEST公演から一部楽曲を除いて収録。Apple Music、Spotify、YouTube Music、Amazon Music、LINE MUSICで聴けます。公式記事の表示日は12月22日です。"
+      ],
+      "zh-Hans": [
+        "《極夜》官方演出歌单",
+        "歌单选自 12 月 25 日 Spotify O-WEST 公演，未收录全部曲目。可在 Apple Music、Spotify、YouTube Music、Amazon Music 和 LINE MUSIC 收听。官网文章标注日期为 12 月 22 日。"
+      ],
+      "zh-Hant": [
+        "《極夜》官方演出歌單",
+        "歌單選自 12 月 25 日 Spotify O-WEST 公演，未收錄全部曲目。可在 Apple Music、Spotify、YouTube Music、Amazon Music 和 LINE MUSIC 收聽。官網文章標示日期為 12 月 22 日。"
+      ],
+      "tags": [
+        "music"
+      ]
+    },
+    {
+      "id": "akihabara-dec",
+      "date": "2026-12-21",
+      "category": "other",
+      "sources": [
+        "https://x.com/bang_dream_on/status/2134967202235420911"
+      ],
+      "until": "2027-01-04T00:00:00+09:00",
+      "ja": [
+        "秋葉原駅で出会うmillsage",
+        "JR秋葉原駅の新電気街口、J･ADビジョンで1月3日まで広告を掲出。駅や駅係員へのお問い合わせはご遠慮ください。"
+      ],
+      "zh-Hans": [
+        "在秋叶原站遇见 millsage",
+        "JR 秋叶原站新电气街口的 J･AD ビジョン将展示 millsage 广告至 1 月 3 日。请勿向车站或工作人员询问。"
+      ],
+      "zh-Hant": [
+        "在秋葉原站遇見 millsage",
+        "JR 秋葉原站新電氣街口的 J･AD ビジョン將展示 millsage 廣告至 1 月 3 日。請勿向車站或工作人員詢問。"
+      ],
+      "offline": true
+    },
+    {
+      "id": "special-live-shop",
+      "date": "2026-12-18",
+      "category": "goods",
+      "sources": [
+        "https://bushiroad-store.com/pages/millsage_ikka-dumb-rock_special-live",
+        "https://bang-dream.com/events/millsage_ikka-dumb-rock/"
+      ],
+      "target": "goods",
+      "ja": [
+        "合同ライブの先行通販とチケット受付状況",
+        "1月11日の合同公演は一般発売の受付終了。通販は12月18日15:00から在庫限り、12月30日頃にお届け予定。5人のアクリルスタンドとキーホルダーはキャラクター別。缶バッジとチケット風カードはランダムです。"
+      ],
+      "zh-Hans": [
+        "联合演出周边预售与票务更新",
+        "1 月 11 日公演的一般售票已结束。周边自 12 月 18 日 15:00 起售，售完即止，预计 12 月 30 日前后送达。五人立牌及钥匙扣可选角色，徽章和票根风卡片为随机款。"
+      ],
+      "zh-Hant": [
+        "聯合演出周邊預售與票務更新",
+        "1 月 11 日公演的一般售票已結束。周邊自 12 月 18 日 15:00 起售，售完為止，預計 12 月 30 日前後送達。五人立牌及鑰匙圈可選角色，徽章和票根風卡片為隨機款。"
+      ],
+      "tags": [
+        "live"
+      ],
+      "dateType": "event"
+    },
+    {
+      "id": "kyokuya-login",
+      "date": "2026-12-18",
+      "category": "game",
+      "sources": [
+        "https://x.com/bang_dream_on/status/2133759174135644309",
+        "https://bang-dream.com/events/millsage_1st/",
+        "https://x.com/bang_dream_on/status/2136296582459039784",
+        "https://x.com/bang_dream_on/status/2136297147939324185",
+        "https://bushiroad.com/media/43f2cb0695bb3e78#page=7"
+      ],
+      "ja": [
+        "「極夜」ログインボーナスとミッションパス",
+        "日本版は12月25日12:00〜1月1日20:59。ログインしてスター50個とロゴステッカーをプレゼントボックスから受け取れます。同期間のパスミッションにはmillsageのEXスナップも。来場者用の別柄ステッカーのコードは2027年12月25日23:59まで有効です。"
+      ],
+      "target": "live",
+      "zh-Hans": [
+        "《極夜》登录奖励与通行证任务",
+        "日服从 12 月 25 日 12:00 至 1 月 1 日 20:59，登录后在礼物箱领取 50 颗星与演出标志贴纸。同期通行证任务可获得 millsage EX 快照。到场观众另有专属贴纸，日服兑换码有效至 2027 年 12 月 25 日 23:59。"
+      ],
+      "zh-Hant": [
+        "《極夜》登入獎勵與通行證任務",
+        "日服從 12 月 25 日 12:00 至 1 月 1 日 20:59，登入後在禮物箱領取 50 顆星與演出標誌貼紙。同期通行證任務可獲得 millsage EX 快照。到場觀眾另有專屬貼紙，日服兌換碼有效至 2027 年 12 月 25 日 23:59。"
+      ],
+      "tags": [
+        "live"
+      ],
+      "until": "2027-01-01T21:00:00+09:00"
+    },
+    {
+      "id": "kyokuya-trade",
+      "date": "2026-12-18",
+      "category": "live",
+      "sources": [
+        "https://bang-dream.com/events/millsage_1st/",
+        "https://trade.tixplus.jp/artists/tour/15847"
+      ],
+      "ja": [
+        "「極夜」公式チケットトレード",
+        "受付期間は12月18日12:00から12月21日11:59まで。期間中は毎日正午に抽選。"
+      ],
+      "until": "2026-12-21T12:00:00+09:00",
+      "zh-Hans": [
+        "《極夜》官方票务转让",
+        "受理时间为 12 月 18 日 12:00 至 12 月 21 日 11:59，期间每日中午抽选。"
+      ],
+      "zh-Hant": [
+        "《極夜》官方票券轉讓",
+        "受理時間為 12 月 18 日 12:00 至 12 月 21 日 11:59，期間每日中午抽選。"
+      ],
+      "offline": true
+    },
+    {
+      "id": "danran-tv-2",
+      "date": "2026-12-17",
+      "category": "media",
+      "sources": [
+        "https://bang-dream-on.bushimo.jp/news/post-19",
+        "https://youtube.com/live/6TjIh-Ldc58",
+        "https://bushiroad.com/media/be76eaa0eec843b0#page=2",
+        "https://bang-dream-on.bushimo.jp/news/post-20"
+      ],
+      "ja": [
+        "薬師寺李有が「だんらんTV！」第2回に出演",
+        "12月26日20:00に配信された第2回に汐見蛍役の薬師寺李有が出演。年末年始のゲーム情報は公式のまとめから、番組はYouTubeのアーカイブからどうぞ。"
+      ],
+      "until": "2026-12-27T00:00:00+09:00",
+      "zh-Hans": [
+        "药师寺李有出演第 2 期《だんらんTV！》",
+        "汐见蛍的声优药师寺李有出演了 12 月 26 日 20:00 播出的第二期节目。可在 YouTube 看回放，跨年游戏消息另有官方汇总。"
+      ],
+      "zh-Hant": [
+        "藥師寺李有出演第 2 期《だんらんTV！》",
+        "汐見蛍的聲優藥師寺李有參與了 12 月 26 日 20:00 播出的第二集節目。可在 YouTube 看回放，跨年遊戲消息另有官方整理。"
+      ]
+    },
+    {
+      "id": "lisani-2027-third",
+      "date": "2026-12-11",
+      "category": "live",
+      "sources": [
+        "https://eplus.jp/lisani2027/",
+        "https://www.lisani.jp/live/"
+      ],
+      "target": "live",
+      "ja": [
+        "LISANI！TOKYO 2027　3次先着先行",
+        "millsageと一家Dumb Rock!は2月20日（土）に出演。3次先行は12月11日12:00から25日23:59まで。先着順で、抽選ではありません。"
+      ],
+      "zh-Hans": [
+        "LISANI！TOKYO 2027 第三轮先到先得预售",
+        "millsage 与一家Dumb Rock! 参加 2 月 20 日周六场。第三轮预售从 12 月 11 日 12:00 至 25 日 23:59，按申请顺序售票。"
+      ],
+      "zh-Hant": [
+        "LISANI！TOKYO 2027 第三輪先到先得預售",
+        "millsage 與一家Dumb Rock! 參加 2 月 20 日週六場。第三輪預售從 12 月 11 日 12:00 至 25 日 23:59，依申請順序售票。"
+      ],
+      "until": "2026-12-26T00:00:00+09:00",
+      "offline": true
+    },
+    {
+      "id": "byakuya-handout",
+      "date": "2026-12-10",
+      "category": "music",
+      "sources": [
+        "https://bushiroad-music.com/topics/24284/"
+      ],
+      "target": "editions",
+      "ja": [
+        "「白夜奏曲」合同お渡し会、全9日程",
+        "2027年1月30日から3月14日まで、各日13:30と15:30の2部制を予定。薬師寺李有、橘めい、涼泉桜花が出演。当日店頭で両バンドの対象CDを各1枚以上予約・購入。先着の参加整理券と特典引換券が必要です。millsageのカードは全10種からランダム。事前受付の有無は会場ごとにご確認ください。"
+      ],
+      "zh-Hans": [
+        "《白夜奏曲》联合特典手渡会公布九个日期",
+        "2027 年 1 月 30 日至 3 月 14 日，各活动日预计 13:30、15:30 分两场。药师寺李有、橘めい、涼泉桜花出席。当天在店内预订或购买两团指定单曲各至少一张，需同时持先到先得的参加整理券与特典兑换券。millsage 角色卡共十款，随机发放。部分场地另有提前登记。"
+      ],
+      "zh-Hant": [
+        "《白夜奏曲》聯合特典手渡會公布九個日期",
+        "2027 年 1 月 30 日至 3 月 14 日，各活動日預計 13:30、15:30 分兩場。藥師寺李有、橘めい、涼泉桜花出席。當天在店內預訂或購買兩團指定單曲各至少一張，須同時持先到先得的參加整理券與特典兌換券。millsage 角色卡共十款，隨機發放。部分場地另有事前登記。"
+      ],
+      "tags": [
+        "goods",
+        "other"
+      ],
+      "until": "2027-03-15T00:00:00+09:00",
+      "offline": true
+    },
+    {
+      "id": "byakuya-badge",
+      "date": "2026-12-10",
+      "category": "music",
+      "sources": [
+        "https://bushiroad-music.com/topics/24287/",
+        "https://bang-dream.com/discographies/4309/"
+      ],
+      "ja": [
+        "「白夜奏曲」2形態同時購入特典",
+        "対象店舗でType-AとType-Bを同時に予約・購入すると、先着で全5種＋シークレット1種から缶バッジ1個をランダムでプレゼント。予約期間は2027年1月17日23:59まで。"
+      ],
+      "target": "editions",
+      "until": "2027-01-18T00:00:00+09:00",
+      "zh-Hans": [
+        "《白夜奏曲》双版本联购特典",
+        "在指定店铺同时预订或购买 Type-A 和 Type-B，可随机获赠一枚徽章，含五款常规和一款隐藏，送完即止。预约期至 2027 年 1 月 17 日 23:59。"
+      ],
+      "zh-Hant": [
+        "《白夜奏曲》雙版本聯購特典",
+        "於指定店鋪同時預訂或購買 Type-A 和 Type-B，可隨機獲贈一枚徽章，含五款一般款和一款隱藏款，送完為止。預約期至 2027 年 1 月 17 日 23:59。"
+      ],
+      "tags": [
+        "goods"
+      ]
+    },
+    {
+      "id": "dramaturgy-release",
+      "date": "2026-12-04",
+      "category": "music",
+      "sources": [
+        "https://bang-dream.com/discographies/4306/"
+      ],
+      "ja": [
+        "「ドラマツルギー」配信開始",
+        "Eveの楽曲をmillsageがカバー。編曲はT4K。"
+      ],
+      "target": "music",
+      "zh-Hans": [
+        "翻唱《ドラマツルギー》上线",
+        "millsage 翻唱 Eve 的作品，由 T4K 编曲。"
+      ],
+      "zh-Hant": [
+        "翻唱《ドラマツルギー》上線",
+        "millsage 翻唱 Eve 的作品，由 T4K 編曲。"
+      ]
+    },
+    {
+      "id": "light-event",
+      "date": "2026-11-29",
+      "category": "game",
+      "sources": [
+        "https://bang-dream.com/discographies/4302/"
+      ],
+      "ja": [
+        "「光、ゆびのすきまから。」と「反照は背理」",
+        "朋花を中心に描く物語と、その一曲。全7話とふたつの後日談を読む。"
+      ],
+      "target": "light",
+      "zh-Hans": [
+        "《光、ゆびのすきまから。》与《反照は背理》",
+        "跟随朋花的视角，回看第二期活动的七话正篇与两篇番外。"
+      ],
+      "zh-Hant": [
+        "《光、ゆびのすきまから。》與《反照は背理》",
+        "跟隨朋花的視角，回顧第二期活動的七話正篇與兩篇番外。"
+      ],
+      "tags": [
+        "music"
+      ],
+      "until": "2026-12-08T15:00:00+09:00"
+    }
+  ]
+}</script>
+<!-- NEWS END -->
+</section>
+    <section class="story" id="story" aria-labelledby="story-title">
+      <div class="section-intro wrap palette-anchor" data-palette="238,233,242" data-chapter="物語"><svg class="place-sketch place-sketch--piano" viewBox="0 0 600 500" aria-hidden="true" focusable="false"><use href="#place-street-piano"/></svg><p class="eyebrow">01 / 花飾りのためのデコール</p><h2 id="story-title">きれいなだけでは、<br><em>終われない。</em></h2><p class="intro-note">柔らかな白に、重たい影が重なる。<br>millsageが描くのは、答えの出ない「幸せ」。<br>音楽を愛する少女たちの、祝福と喪失の物語。</p><button type="button" class="chapter-auto" data-auto-chapter="story" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>自動で読む</span></button></div>
+      <div class="story-flow wrap">
+        <div class="story-stage" aria-label="公式映像のビジュアル"><div class="story-stills"><img class="story-still current" data-still="encounter" src="assets/pretender-official.jpg" width="1280" height="720" alt="夕暮れの街で振り返る蛍。公式カバー映像『Pretender』より" loading="lazy"><img class="story-still" data-still="absence" src="assets/narasu-official.jpg" width="1280" height="720" alt="銀白の水面。公式MV『鳴らす』より" loading="lazy"><img class="story-still" data-still="wish" src="assets/kishi-official.jpg" width="1280" height="720" alt="百合と蛍。公式MV『起死開戦』より" loading="lazy"><img class="story-still" data-still="afterimage" src="assets/lower-official.jpg" width="1280" height="720" alt="重なり合う手と、こちらを見つめる蛍。公式カバー映像『ロウワー』より" loading="lazy"></div><div class="stage-outline" aria-hidden="true"></div><div class="stage-caption"><span id="still-caption">出会い / 記憶のはじまり</span><span id="still-counter">01 — 04</span></div><svg class="stage-lily" aria-hidden="true"><use href="#lily"/></svg></div>
+        <div class="story-steps">
+          <article class="story-step sound-scene palette-anchor" id="encounter" data-cue="encounter" data-sound="everscape" data-palette="230,223,236" data-chapter="出会い" data-art="encounter"><span class="step-no">01</span><p class="eyebrow">出会い</p><h3>もう一度、<br>鍵盤にふれる。</h3><p>演奏することに迷いを抱いていた蛍。ストリートピアノで出会った沢海奏多は、音楽を自由に楽しみ、周りの人を笑顔にしていた。</p><p class="soft">ふたりで並んだ鍵盤が、<br>蛍の世界を少しずつ変えていく。</p><div class="chapter-pairing" data-pairing="encounter"><span>この章の音</span><button type="button" class="pairing-song" data-track="everscape"><strong>everscape</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div></article>
+          <article class="story-step sound-scene palette-anchor" id="absence" data-cue="absence" data-sound="everscape" data-palette="209,199,221" data-chapter="不在" data-art="absence"><span class="step-no">02</span><p class="eyebrow">不在</p><h3>真ん中に、<br>空いた場所。</h3><p>奏多を失い、残された四人。蛍は、彼女が大切にしていたmillsageを終わらせたくないと願う。</p><p class="soft">失った人の代わりには、なれない。<br>それでも、音をつなごうとする。</p><div class="chapter-pairing" data-pairing="absence"><span>この章の音</span><button type="button" class="pairing-song" data-track="everscape"><strong>everscape</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div></article>
+          <article class="story-step sound-scene palette-anchor" id="wish" data-cue="wish" data-sound="everscape" data-palette="167,153,185" data-chapter="願い" data-art="wish"><span class="step-no">03</span><p class="eyebrow">願い</p><h3>誰のための、<br>ハッピーエンド。</h3><p>五人で進むことと、奏多を想い続けること。同じ「幸せ」を見ているはずなのに、その意味は少しずつすれ違う。</p><p class="soft">白い花は、祝福にも、追悼にもなる。<br>この美しさの奥には、まだ影がある。</p><div class="chapter-pairing" data-pairing="wish"><span>この章の音</span><button type="button" class="pairing-song" data-track="everscape"><strong>everscape</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div></article>
+          <article class="story-step sound-scene palette-anchor" id="afterimage" data-cue="afterimage" data-sound="everscape" data-palette="64,53,84" data-chapter="残響" data-art="afterimage"><span class="step-no">04</span><p class="eyebrow">残響</p><h3>遺された声は、<br>まだ消えない。</h3><p>笑顔の中に、言えなかったことがある。祝福のそばに、叶わなかった願いがある。</p><p class="soft">物語をたどるほど、<br>同じ音が違う響きを帯びていく。</p><a class="line-link" href="#kanata">残された音へ <span aria-hidden="true">↓</span></a><div class="chapter-pairing" data-pairing="afterimage"><span>この章の音</span><button type="button" class="pairing-song" data-track="everscape"><strong>everscape</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="kanata wrap sound-scene palette-anchor" id="kanata" data-transition-part="kanata" data-cue="kanata" data-sound="everscape" data-palette="40,34,56" data-chapter="残された音" aria-labelledby="kanata-title">
+      <figure class="memory-art mv-memory" id="everscape-memory" data-version="empty">
+        <div class="mv-memory-scene" role="img" aria-label="二つのeverscape MVに描かれた、窓辺の病床と鍵盤">
+          <div class="mv-bed-frame"><div class="mv-frame-layer mv-empty"><svg class="mv-bed-sheet" viewBox="12 438 618 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/everscape-bed-frames.jpg" width="1296" height="1529"/></svg></div><div class="mv-frame-layer mv-presence"><svg class="mv-bed-sheet" viewBox="664.542 442.692 617.578 279.809" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/everscape-bed-frames.jpg" width="1296" height="1529"/></svg></div></div>
+          <div class="mv-piano-frame"><div class="mv-frame-layer mv-empty"><svg class="mv-piano-sheet" viewBox="12 788 618 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/everscape-piano-frames.jpg" width="1296" height="1528"/></svg></div><div class="mv-frame-layer mv-presence"><svg class="mv-piano-sheet" viewBox="659 822 635.657 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/everscape-piano-frames.jpg" width="1296" height="1528"/></svg></div></div>
+        </div>
+        <figcaption class="mv-memory-caption"><span>everscape</span><p>同じ光の中に、確かにいた。</p></figcaption>
+      </figure>
+      <div class="memory-copy"><p class="eyebrow">02 / 残された音</p><h2 id="kanata-title"><small>バンドストーリー</small>音が、<br>残る場所。</h2><div class="fine-line"></div><p>病室に差す白い光。触れられることのない鍵盤。<br>残された四人と、新しく加わった蛍。<br>そのあいだにある空白も、millsageの物語の一部。</p><p class="soft">「いない」ことは、<br>「いなかった」ことにはならない。</p>
+<div class="chapter-pairing" data-pairing="kanata"><span>この章の音</span><button type="button" class="pairing-song" data-track="everscape"><strong>everscape</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div>
+        <details class="memory-file" id="memory-file"><summary><span>物語の奥をひらく<small>第20話の核心に触れます</small></span><svg aria-hidden="true"><use href="#arrow"/></svg></summary><div class="memory-file-content"><span class="file-label">記憶 / キーホルダーの中に</span><p>奏多のキーホルダーはUSBメモリでもあった。曲のメモに混じっていたのは、仲間には伝えなかった、死への恐怖と、自分が中心でなくなることへの痛み。</p><p>蛍はその言葉をひとりで受け止め、自分の幸せを捨て、仲間を彗星ライジングへ導いた先でmillsageを終わらせようと決める。</p><p class="file-question">それは、本当に、<br>みんなのハッピーエンドなのだろうか。</p></div></details>
+      </div>
+    </section>
+
+    <div class="breathing-space palette-anchor place-interlude" data-palette="189,179,203" aria-hidden="true"><svg class="place-sketch place-sketch--bridge" viewBox="0 0 1200 320" focusable="false"><use href="#place-rainbow-bridge"/></svg><svg class="scroll-bloom"><use href="#lily"/></svg><span>それぞれの音に、それぞれの願い。</span></div>
+    <section class="members wrap sound-scene palette-anchor" id="members" data-cue="members" data-sound="kishi" data-palette="239,235,244" data-chapter="五人の音" aria-labelledby="members-title">
+      <div class="section-heading"><div><p class="eyebrow">03 / 五人の音</p><h2 id="members-title">重なる音。<br><em>重ならない心。</em></h2></div><p>同じステージに立つ、<br>違う願いを抱いた五人。</p></div>
+<div class="chapter-pairing" data-pairing="members"><span>この章の音</span><button type="button" class="pairing-song" data-track="kishi"><strong>起死開戦</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div><button type="button" class="chapter-auto" data-auto-chapter="members" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>自動で読む</span></button>
+      <div class="member-tabs" role="tablist" aria-label="メンバーを選ぶ">
+        <button id="tab-hotaru" class="member-tab active" type="button" role="tab" aria-selected="true" aria-controls="member-panel" data-member="hotaru" data-motif="hotaru"><small>01 / KEY. & VO.</small><span>汐見 蛍</span><span class="tab-motif" aria-hidden="true"><svg class="motif-rainbow tab-rainbow" aria-hidden="true"><use href="#motif-rainbow"/></svg><svg class="tab-part"><use href="#part-keys"/></svg><span class="motif-water tab-water"><b></b><i></i><i></i><i></i><i></i><i></i></span><i class="tab-drum-ring"></i></span></button><button id="tab-natsume" class="member-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="member-panel" data-member="natsume" data-motif="natsume"><small>02 / GUITAR</small><span>伊沢 なつめ</span><span class="tab-motif" aria-hidden="true"><svg class="motif-rainbow tab-rainbow" aria-hidden="true"><use href="#motif-rainbow"/></svg><svg class="tab-part"><use href="#part-guitar"/></svg><span class="motif-water tab-water"><b></b><i></i><i></i><i></i><i></i><i></i></span><i class="tab-drum-ring"></i></span></button><button id="tab-nagi" class="member-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="member-panel" data-member="nagi" data-motif="nagi"><small>03 / GUITAR</small><span>琴平 凪</span><span class="tab-motif" aria-hidden="true"><svg class="motif-rainbow tab-rainbow" aria-hidden="true"><use href="#motif-rainbow"/></svg><svg class="tab-part"><use href="#part-guitar"/></svg><span class="motif-water tab-water"><b></b><i></i><i></i><i></i><i></i><i></i></span><i class="tab-drum-ring"></i></span></button><button id="tab-mahoro" class="member-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="member-panel" data-member="mahoro" data-motif="mahoro"><small>04 / BASS</small><span>浜崎 まほろ</span><span class="tab-motif" aria-hidden="true"><svg class="motif-rainbow tab-rainbow" aria-hidden="true"><use href="#motif-rainbow"/></svg><svg class="tab-part"><use href="#part-bass"/></svg><span class="motif-water tab-water"><b></b><i></i><i></i><i></i><i></i><i></i></span><i class="tab-drum-ring"></i></span></button><button id="tab-houka" class="member-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="member-panel" data-member="houka" data-motif="houka"><small>05 / DRUMS</small><span>和泉 朋花</span><span class="tab-motif" aria-hidden="true"><svg class="motif-rainbow tab-rainbow" aria-hidden="true"><use href="#motif-rainbow"/></svg><svg class="tab-part"><use href="#part-drums"/></svg><span class="motif-water tab-water"><b></b><i></i><i></i><i></i><i></i><i></i></span><i class="tab-drum-ring"></i></span></button>
+<button class="kanata-presence" id="kanata-presence" type="button" aria-label="奏多の記憶にふれる" aria-expanded="false" aria-controls="kanata-memory-card" data-motif="kanata"><svg aria-hidden="true"><use href="#lily"/></svg><span>余韻にふれる</span><i aria-hidden="true">K.</i><span class="tab-motif" aria-hidden="true"><svg class="motif-rainbow tab-rainbow" aria-hidden="true"><use href="#motif-rainbow"/></svg><svg class="tab-part"><use href="#part-keys"/></svg><span class="motif-water tab-water"><b></b><i></i><i></i><i></i><i></i><i></i></span><i class="tab-drum-ring"></i></span></button>
+      </div>
+      <div class="member-panel-wrap">
+      <div id="member-panel" class="member-panel" role="tabpanel" aria-labelledby="tab-hotaru" aria-busy="false" tabindex="0">
+        <div class="member-visual" id="member-visual"><div class="instrument-stroke" aria-hidden="true"><svg class="motif-rainbow member-rainbow" aria-hidden="true"><use href="#motif-rainbow"/></svg><div class="motif-water member-water"><b></b><i></i><i></i><i></i><i></i><i></i></div><svg class="part-drawing"><use id="member-instrument" href="#part-keys"/></svg><div class="member-note-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div><svg class="part-bloom"><use href="#lily"/></svg><span class="note-ring"></span></div><span id="portrait-name" class="portrait-name" aria-hidden="true">HOTARU</span><svg class="portrait-flower" aria-hidden="true"><use href="#lily"/></svg><div class="portrait-window"><img id="member-image" src="assets/hotaru-official.png" class="full-portrait" alt="汐見蛍の公式立ち絵" width="1800" height="2160" loading="lazy"></div><span class="portrait-index" id="portrait-index">01 — 05</span></div>
+        <div class="member-copy"><div class="member-details"><p class="eyebrow" id="member-role">キーボード＆ボーカル</p><p class="member-roman" id="member-roman">Shiomi Hotaru</p><h3 id="member-name">汐見 蛍</h3><p class="member-cv" id="member-cv">CV. 薬師寺 李有</p><div class="fine-line"></div><p id="member-tagline" class="member-tagline">誰かの幸せを、音に願って。</p><p id="member-description" class="member-description">幼い頃からクラシックピアノに親しんできた少女。奏多との出会いをきっかけに、誰かを幸せにする音楽を求めてmillsageへ。ハッピーエンドを願う、その心の奥にあるものは。</p><button type="button" class="line-link member-story-link" id="member-story" data-transition-part="keys" aria-disabled="true" disabled><span id="member-story-label">個別活動は未収録</span><i id="member-story-symbol" aria-hidden="true">—</i></button><a class="line-link" id="member-official" href="https://bdon.biligames.com/character/millsage/" target="_blank" rel="noopener noreferrer">公式プロフィール <span aria-hidden="true">↗</span></a></div><div class="member-pagination"><button class="round-button" id="member-prev" type="button" aria-label="前のメンバー">←</button><span id="member-counter">01 / 05</span><button class="round-button" id="member-next" type="button" aria-label="次のメンバー">→</button></div></div>
+      </div>
+<aside class="kanata-memory-card" id="kanata-memory-card" aria-labelledby="kanata-memory-name" aria-hidden="true" inert><div class="memory-portrait"><div class="memory-halo"></div><div class="kanata-crop"><img src="assets/kanata-official.webp" alt="沢海奏多の公式立ち絵" width="710" height="710" loading="lazy"></div><svg class="memory-petal-outline" aria-hidden="true"><use href="#lily"/></svg><svg class="motif-rainbow memory-rainbow monochrome-rainbow" aria-hidden="true"><use href="#motif-rainbow"/></svg><div class="memory-key-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="memory-trace">音は、ここに。</span></div><div class="memory-profile"><button class="memory-dismiss" id="kanata-memory-close" type="button" aria-label="奏多の記憶を閉じる">×</button><p class="eyebrow">もうひとつの、忘れられない音。</p><p class="member-roman">Sawami Kanata</p><h3 id="kanata-memory-name">沢海 奏多</h3><p class="member-cv">かつてのキーボード＆ボーカル · CV. 飯田 ヒカル</p><div class="fine-line"></div><p class="member-tagline">いなくても、音はここに。</p><p class="member-description">millsageを結成し、蛍に自由な音楽の楽しさを伝えた人。五人の現在に重なりながら、同じ場所には戻らない、その記憶。</p><a class="line-link" href="#kanata" data-transition-part="kanata">バンドストーリーへ <span>↓</span></a><span class="memory-activity-note">個別活動は未収録</span></div></aside>
+      </div>
+    </section>
+
+<section class="event-record wrap sound-scene palette-anchor" id="events" data-cue="events" data-sound="odddice" data-palette="236,222,225" data-chapter="活動記録" aria-labelledby="events-title">
+<svg class="place-sketch place-sketch--shore" viewBox="0 0 900 300" aria-hidden="true" focusable="false"><use href="#place-waterfront"/></svg>
+<div class="section-heading"><div><p class="eyebrow">04 / OUR NOTES</p><h2 id="events-title">活動記録</h2></div><p>ふたつの物語、それぞれの一曲。</p></div><nav class="event-index" aria-label="Our Notes"><div class="story-choice">
+ <a class="summary-choice" href="#sidearm" data-transition-part="nagi"><img src="assets/event-nagi-dawn.png" alt="" loading="lazy"><div><small>01　 /　2026.10　 ·　 NAGI</small><span lang="ja">お願い、サイドスロー</span></div></a>
+ <a class="episode-choice" href="#event-nagi" data-transition-part="nagi" title="努力が、怖い理由"><strong>琴平 凪</strong><span>第3話へ</span><small>ネタバレあり</small></a></div><div class="story-choice">
+ <a class="summary-choice" href="#light" data-transition-part="houka"><img src="winter-0.webp" alt="" loading="lazy"><div><small>02　 /　2026.11　 ·　 HOUKA</small><span lang="ja">光、ゆびのすきまから。</span></div></a>
+ <a class="episode-choice" href="#event-houka" data-transition-part="houka" title="待ち続けた光"><strong>和泉 朋花</strong><span>第2話へ</span><small>ネタバレあり</small></a></div></nav><p class="other-leads"><span>個別活動は未収録</span>　<span>汐見 蛍</span>、<span>伊沢 なつめ</span>、<span>浜崎 まほろ</span></p><article id="sidearm" class="event-feature" data-transition-caption="お願い、サイドスロー"><div class="event-cover"><img src="assets/event-nagi-dawn.png" width="1440" height="1920" alt="琴平凪「薄明を裂いて」の公式カードイラスト" loading="lazy"><span>EVENT 01 / NAGI</span></div><div class="event-feature-copy"><p class="eyebrow">millsage EVENT 01</p><p class="event-dates">日服 · 2026.10.09 15:00 — 10.17 14:59 JST</p><h3 lang="ja">お願い、<br>サイドスロー</h3><p class="event-subtitle">再始動の先で、選べなかったもの。</p><p class="event-intro">再始動したmillsageは、彗星ライジングに向けて新曲を準備する。前へ進む仲間たちの隣で、凪だけが踏み出せずにいた。努力した先の失敗も、自分だけ取り残されることも怖い。水面へ投げた石が、偶然には委ねられない気持ちを浮かび上がらせる。</p><div class="chapter-pairing" data-pairing="events"><span>この章の音</span><button data-track="odddice" type="button"><svg aria-hidden="true"><use href="#listen"/></svg>Odd Dice</button></div><button type="button" class="chapter-auto" data-auto-chapter="events" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>自動で読む</span></button><a class="line-link" href="#event-nagi" data-transition-part="nagi">凪の第3話へ <span aria-hidden="true">↗</span></a></div></article><details class="event-spoilers" id="event-full-story"><summary><span>全7話の記録をひらく<small>結末までの内容を含みます</small></span><i aria-hidden="true">＋</i></summary><div class="event-full-copy"><span class="story-anchor" id="event-hotaru" data-transition-part="keys" data-transition-caption="翳り"></span><article class="event-episode sound-scene" id="event-sidearm-01" data-sound="odddice" data-cue="event-sidearm-01" data-transition-part="keys" data-transition-caption="翳り"><div class="event-episode-number">01</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 01</p><h3>翳り</h3><p>彗星ライジングの音源審査へ向け、なつめが新曲のデモを届ける。蛍はピアノ編曲を考え、仲間たちは意気込むが、凪は難しいフレーズに戸惑う。蛍もまた、自分の好みを抑えながら音を整えていた。</p><a class="event-source" href="https://bdon.moe/ja/story/10955" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div><figure class="event-wide-art"><img src="assets/event-hotaru.webp" width="1920" height="1080" alt="汐見蛍「光、手をかざして」の公式スナップイラスト" loading="lazy"><figcaption>SNAP / 光、手をかざして</figcaption></figure></article><article class="event-episode sound-scene" id="event-sidearm-02" data-sound="odddice" data-cue="event-sidearm-02" data-transition-part="guitar" data-transition-caption="４と１"><div class="event-episode-number">02</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 02</p><h3>４と１</h3><p>練習でフレーズを省いていたことを指摘され、凪は仲間の助けにも負い目を感じる。まほろの個人練習への誘いをかわして帰宅すると、姉の樹が帰省していた。その明るい様子が、凪の過去を呼び起こす。</p><a class="event-source" href="https://bdon.moe/ja/story/10956" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div></article><span class="story-anchor" id="event-nagi" data-transition-part="nagi" data-transition-caption="がんばるということ"></span><article class="event-episode sound-scene" id="event-sidearm-03" data-sound="odddice" data-cue="event-sidearm-03" data-transition-part="nagi" data-transition-caption="がんばるということ"><div class="event-episode-number">03</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 03</p><h3>がんばるということ</h3><p>幼い凪の世界には、奏多とまほろ、そして憧れの姉・樹がいた。バスケの強い中学へ進んだ樹は練習を重ねても最後の大会でベンチに入れず、競技をやめる。その挫折を見た凪に、努力への恐れが残った。</p><a class="event-source" href="https://bdon.moe/ja/story/10957" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div></article><span class="story-anchor" id="event-kanata" data-transition-part="keys" data-transition-caption="背を向ける"></span><article class="event-episode sound-scene" id="event-sidearm-04" data-sound="odddice" data-cue="event-sidearm-04" data-transition-part="nagi" data-transition-caption="背を向ける"><div class="event-episode-number">04</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 04</p><h3>背を向ける</h3><p>期待して傷つくことを避けるようになった凪。奏多が始めたバンドには、現実を変える奇跡を一度だけ期待した。しかし奏多を失い、その期待も崩れる。新曲を磨き続ける仲間の連絡を前に、凪は進みたくないと感じる。</p><a class="event-source" href="https://bdon.moe/ja/story/10958" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div></article><span class="story-anchor" id="event-mahoro" data-transition-part="bass" data-transition-caption="見えない"></span><span class="story-anchor" id="sidearm-houka" data-transition-part="drums" data-transition-caption="見えない"></span><article class="event-episode sound-scene" id="event-sidearm-05" data-sound="odddice" data-cue="event-sidearm-05" data-transition-part="bass" data-transition-caption="見えない"><div class="event-episode-number">05</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 05</p><h3>見えない</h3><p>凪の異変を感じたまほろは、事情を聞けないまま朋花へ相談する。器用に見えても、話せないことがあるのかもしれない。自分と同じやり方では届かないと気づいたまほろは、別の支え方を考え始める。</p><a class="event-source" href="https://bdon.moe/ja/story/10959" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div><figure class="event-wide-art"><img src="assets/event-mahoro-nagi.webp" width="1920" height="1080" alt="まほろと凪「きみのため」の公式スナップイラスト" loading="lazy"><figcaption>SNAP / きみのため</figcaption></figure></article><span class="story-anchor" id="event-natsume" data-transition-part="guitar" data-transition-caption="波、逆巻いて"></span><article class="event-episode sound-scene" id="event-sidearm-06" data-sound="odddice" data-cue="event-sidearm-06" data-transition-part="nagi" data-transition-caption="波、逆巻いて"><div class="event-episode-number">06</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 06</p><h3>波、逆巻いて</h3><p>練習の圧力で手が震え、凪は弾けなくなる。連れ出したまほろは、苦しいならバンドを抜けてもよいと伝える。努力も孤独も選べない凪は、水切りの回数に答えを求める。偶数なら続ける、奇数ならやめる。</p><a class="event-source" href="https://bdon.moe/ja/story/10960" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div><figure class="event-wide-art"><img src="assets/event-nagi-water.png" width="1920" height="1080" alt="琴平凪「赤橙の中」の公式スナップイラスト" loading="lazy"><figcaption>SNAP / 赤橙の中</figcaption></figure></article><article class="event-episode sound-scene" id="event-sidearm-07" data-sound="odddice" data-cue="event-sidearm-07" data-transition-part="nagi" data-transition-caption="羽化を待つ"><div class="event-episode-number">07</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 07</p><h3>羽化を待つ</h3><p>水切りは五回。やめるはずの結果に、凪は納得できなかった。ひとりになることに耐えられず、自分のギターのもとへ戻り、練習を続ける。恐怖が消えたわけではない。それでも、今度は自分で選んだ。</p><a class="event-source" href="https://bdon.moe/ja/story/10961" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div></article><div class="event-ending"><svg aria-hidden="true"><use href="#lily"/></svg><div><h3>恐れは、消えていない。</h3><p>凪は、偶然の答えをそのまま受け入れなかった。苦しさを抱えたままギターへ戻る、その選択を記録する。</p></div></div><div class="event-anothers-heading"><p class="eyebrow">本編のあとに残る、ふたつの視点。</p></div><div class="event-anothers"><article><p class="eyebrow">ANOTHER</p><h4>凪になる</h4><p>3年前、凪は服装や振る舞いを変え、余裕のある姿で自分を包む。新しい挑戦から距離を取る内面と、大人びた外見が重なる。</p><a class="event-source" href="https://bdon.moe/ja/story/10962" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></article><article><p class="eyebrow">ANOTHER</p><h4>anesthetic</h4><p>練習後の甘い時間にも、蛍のまぶしさは凪との距離を映す。普段は選ばない甘味に、痛みをしばらく預ける。</p><a class="event-source" href="https://bdon.moe/ja/story/10963" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></article></div></div></details><div class="event-record-sources"><a href="https://x.com/bang_dream_on/status/2108489363491627359" target="_blank" rel="noopener noreferrer">公式告知 <span aria-hidden="true">↗</span></a><a href="https://bdon.moe/ja/events/2/" target="_blank" rel="noopener noreferrer">活動資料（非公式アーカイブ）<span aria-hidden="true">↗</span></a></div></section>
+
+    <figure id="interlude" data-cue="interlude" class="visual-interlude sound-scene palette-anchor" data-sound="odddice" data-palette="200,186,207" data-chapter="音の向こう"><img src="assets/event-nagi-water.png" width="1920" height="1080" alt="琴平凪「赤橙の中」の公式スナップイラスト" loading="lazy"><div><svg aria-hidden="true"><use href="#lily"/></svg><p>まだ怖い。<br>それでも、自分で選ぶ。</p></div><div class="chapter-pairing" data-pairing="interlude"><span>この章の音</span><button type="button" class="pairing-song" data-track="odddice"><strong>Odd Dice</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div><figcaption>『赤橙の中』公式スナップビジュアル</figcaption></figure>
+
+    <section class="event-record wrap sound-scene palette-anchor" id="light" data-cue="light" data-sound="reflection" data-palette="231,226,240" data-chapter="活動記録" data-transition-part="houka" data-transition-caption="光、ゆびのすきまから。" aria-labelledby="light-title">
+<article class="event-feature"><div class="event-cover"><img src="winter-0.webp" width="1440" height="1920" alt="和泉 朋花 · 終わりをくれる光" loading="lazy"><span>EVENT 02 / HOUKA</span></div>
+<div class="event-feature-copy"><p class="eyebrow">millsage EVENT 02</p><p class="event-dates">JP · 2026.11.29 15:00 — 12.08 14:59 JST</p>
+<h3 id="light-title" lang="ja">光、<br>ゆびのすきまから。</h3><p class="event-subtitle">あの日の光を、もう一度だけ。</p><p class="event-intro">彗星ライジングの一次審査へ向けて、五人はスタジオに集まった。録音が始まっても、朋花の視線は蛍から離れない。彼女は、どんな音を待っているのだろう。</p>
+<div class="chapter-pairing" data-pairing="light"><span>この章の音</span><button data-track="reflection" type="button"><svg aria-hidden="true"><use href="#listen"/></svg>反照は背理</button></div>
+<button type="button" class="chapter-auto" data-auto-chapter="light" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>自動で読む</span></button>
+<a class="line-link" href="#event-houka" data-transition-part="houka">朋花の第2話へ <span aria-hidden="true">↗</span></a></div></article>
+<details class="event-spoilers" id="light-story"><summary><span>全7話の記録をひらく<small>結末までの内容を含みます</small></span><i aria-hidden="true">＋</i></summary>
+<div class="event-full-copy"><article class="event-episode sound-scene" id="reflection-01" data-sound="reflection" data-cue="reflection-01" data-transition-part="houka" data-transition-caption="あの光を、もう一度"><div class="event-episode-number">01</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 01　 /　 11:10</p><h3>あの光を、もう一度</h3><p>初審用の録音が始まる。朋花はドラムで蛍に呼びかけるが、あの日の応答が返ってこない。</p><a class="event-source" href="https://bdon.moe/ja/story/10991" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div></article>
+<span class="story-anchor" id="event-houka" data-transition-part="houka" data-transition-caption="ただひとつの望み"></span><article class="event-episode sound-scene" id="reflection-02" data-sound="reflection" data-cue="reflection-02" data-transition-part="houka" data-transition-caption="ただひとつの望み"><div class="event-episode-number">02</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 02　 /　 8:00</p><h3>ただひとつの望み</h3><p>帰り道、朋花は求めている光について語る。蛍にとってそれは、自分に禁じてきた演奏だった。</p><a class="event-source" href="https://bdon.moe/ja/story/10992" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div><figure class="event-wide-art light-portrait"><img src="winter-1.webp" alt="汐見 蛍 · 願いのため、光となる" width="1440" height="1920" loading="lazy"><figcaption>CARD / 汐見 蛍 · 願いのため、光となる</figcaption></figure></article>
+<article class="event-episode sound-scene" id="reflection-03" data-sound="reflection" data-cue="reflection-03" data-transition-part="houka" data-transition-caption="偽物の証明"><div class="event-episode-number">03</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 03　 /　 13:08</p><h3>偽物の証明</h3><p>別のバンドから誘いが届く。腕を買われるほど、朋花は周囲の期待と自己評価のずれに苦しむ。</p><a class="event-source" href="https://bdon.moe/ja/story/10993" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div></article>
+<article class="event-episode sound-scene" id="reflection-04" data-sound="reflection" data-cue="reflection-04" data-transition-part="houka" data-transition-caption="救いのない世界"><div class="event-episode-number">04</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 04　 /　 6:59</p><h3>救いのない世界</h3><p>脱退を口にした朋花に、なつめが食い下がる。次のライブまで、五人にはまだ時間がある。</p><a class="event-source" href="https://bdon.moe/ja/story/10994" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div><figure class="event-wide-art light-portrait"><img src="winter-2.webp" alt="浜崎 まほろ · 瞳の奥に抱えるもの" width="1440" height="1920" loading="lazy"><figcaption>CARD / 浜崎 まほろ · 瞳の奥に抱えるもの</figcaption></figure></article>
+<article class="event-episode sound-scene" id="reflection-05" data-sound="reflection" data-cue="reflection-05" data-transition-part="houka" data-transition-caption="輝きは見えない"><div class="event-episode-number">05</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 05　 /　 7:40</p><h3>輝きは見えない</h3><p>練習のたびに細部を詰める五人。蛍は演奏の糸口を探し続け、朋花の思いは奏多に戻る。</p><a class="event-source" href="https://bdon.moe/ja/story/10995" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div></article>
+<article class="event-episode sound-scene" id="reflection-06" data-sound="reflection" data-cue="reflection-06" data-transition-part="houka" data-transition-caption="この道を選んだのは"><div class="event-episode-number">06</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 06　 /　 13:56</p><h3>この道を選んだのは</h3><p>本番前日。なつめの言葉をきっかけに、蛍は怒りや悲しみも音にできると気づく。</p><a class="event-source" href="https://bdon.moe/ja/story/10996" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div><figure class="event-wide-art "><img src="winter-4.webp" alt="伊沢 なつめ · 凍りつくほどの旋律" width="1920" height="1080" loading="lazy"><figcaption>SNAP / 伊沢 なつめ · 凍りつくほどの旋律</figcaption></figure></article>
+<article class="event-episode sound-scene" id="reflection-07" data-sound="reflection" data-cue="reflection-07" data-transition-part="houka" data-transition-caption="黒く眩しい光"><div class="event-episode-number">07</div><div class="event-episode-copy"><p class="eyebrow">EPISODE 07　 /　 10:46</p><h3>黒く眩しい光</h3><p>ステージで蛍が聴かせた音は、朋花を引き留めた。練習に戻ったまほろには小さな違和感が残る。</p><a class="event-source" href="https://bdon.moe/ja/story/10997" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></div><figure class="event-wide-art "><img src="winter-3.webp" alt="和泉 朋花 · 歓喜と恍惚の中で" width="1920" height="1080" loading="lazy"><figcaption>SNAP / 和泉 朋花 · 歓喜と恍惚の中で</figcaption></figure></article>
+
+<div class="event-ending"><svg aria-hidden="true"><use href="#lily"/></svg><div><h3>数え始める、もう一度。</h3><p>朋花のカウントで、五人の練習が始まる。あの夜の蛍の音を、まほろだけがまだ気にしている。</p></div></div>
+<div class="event-anothers-heading"><p class="eyebrow">本編のあとに残る、ふたつの視点。</p></div><div class="event-anothers"><article><p class="eyebrow">ANOTHER　 /　 5:51</p><h4>私だけの、閃光</h4><p>かつて奏多のバンドに入ろうとした朋花。あの日の決意と、今の蛍から届く言葉が交差する。</p><a class="event-source" href="https://bdon.moe/ja/story/10998" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></article><article><p class="eyebrow">ANOTHER　 /　 7:34</p><h4>歩みの果ては</h4><p>一次審査を通過した五人はファミレスへ。凪の演奏がどう変わったか、仲間たちが話し始める。</p><a class="event-source" href="https://bdon.moe/ja/story/10999" target="_blank" rel="noopener noreferrer">資料を読む <span aria-hidden="true">↗</span></a></article></div></div></details>
+<div class="event-record-sources"><a href="https://ournotes.stonebg.cn/jp/en/events/7/" rel="noopener noreferrer" target="_blank">OtoNote · CARD / SNAP ↗</a><a href="https://bdon.moe/ja/story/event/11" rel="noopener noreferrer" target="_blank">Moenotes · STORY ↗</a><a href="https://bang-dream.com/discographies/4302/" rel="noopener noreferrer" target="_blank">反照は背理 ↗</a></div></section>
+<figure id="light-outro" data-cue="light-outro" class="visual-interlude sound-scene palette-anchor" data-sound="reflection" data-palette="214,213,231" data-chapter="音の向こう"><img src="winter-5.webp" width="1920" height="1080" alt="凪 & まほろ · 喜びをかわして" loading="lazy"><div><svg aria-hidden="true"><use href="#lily"/></svg><p>五人で、次のステージへ。</p></div><div class="chapter-pairing" data-pairing="light-outro"><span>この章の音</span><button type="button" class="pairing-song" data-track="reflection"><strong>反照は背理</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div><figcaption>SNAP / 喜びをかわして</figcaption></figure>
+<section class="music wrap sound-scene palette-anchor" id="music" data-cue="music" data-sound="odddice" data-palette="238,232,243" data-chapter="楽曲" aria-labelledby="music-title">
+      <div class="section-heading"><div><p class="eyebrow">05 / 音の記録</p><h2 id="music-title">その響きに、<br><em>もう一度ふれる。</em></h2></div><p>オリジナル 6曲 / カバー 6曲<br><span class="tiny">DISCOGRAPHY</span></p></div>
+      <div class="chapter-pairing" data-pairing="music"><span>この章の音</span><button type="button" class="pairing-song" data-track="odddice"><strong>Odd Dice</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div><button type="button" class="chapter-auto" data-auto-chapter="music" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>自動で読む</span></button><div class="music-layout"><div class="record"><div class="record-frame"><img id="record-image" src="assets/odddice-official.jpg" alt="Odd Dice 公式ビジュアル" width="1280" height="720" loading="lazy"><button type="button" id="record-play" class="record-play" data-track="odddice" aria-label="Odd Dice の配信リンク"><svg aria-hidden="true"><use href="#listen"/></svg></button></div><div class="record-caption"><span id="record-type">オリジナル / 2026.10</span><span id="record-date">2026.10.18</span></div><h3 id="record-title">Odd Dice</h3><p id="record-note">水面に広がる波紋のように、いまのmillsageにふれる。</p><button type="button" class="line-link follow-button" id="music-follow" aria-pressed="true">章の選曲に合わせる <span>ON</span></button></div>
+        <div class="music-library"><a class="disc-link" href="https://bang-dream.com/discographies/?artist=millsage">Official discography ↗</a><div class="music-filters" role="group" aria-label="曲の種類で絞り込む"><button type="button" data-filter="all" aria-pressed="true" class="active">すべて <small>12</small></button><button type="button" data-filter="original" aria-pressed="false">オリジナル <small>6</small></button><button type="button" data-filter="cover" aria-pressed="false">カバー <small>6</small></button></div><div class="tracklist" id="tracklist"><button class="track" type="button" data-track="reflection" data-sound="reflection" data-kind="original" aria-label="反照は背理 の配信リンク" aria-pressed="false"><span class="track-no">01</span><img class="track-thumbnail" loading="lazy" src="winter-6.webp" width="1000" height="1000" alt=""><span class="track-info"><strong>反照は背理</strong><small>藤井健太郎　·　光、ゆびのすきまから。</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="odddice" data-sound="odddice" data-kind="original" aria-label="Odd Dice の配信リンク" aria-pressed="false"><span class="track-no">02</span><img class="track-thumbnail" src="assets/odddice-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>Odd Dice</strong><small>オリジナル / 2026.10 · 公式Topic音源</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="narasu" data-sound="narasu" data-kind="original" aria-label="鳴らす の配信リンク" aria-pressed="false"><span class="track-no">03</span><img class="track-thumbnail" src="assets/narasu-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>鳴らす</strong><small>オリジナル / 1st Single · 公式MV</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="everscape" data-sound="everscape" data-kind="original" aria-label="everscape の配信リンク" aria-pressed="false"><span class="track-no">04</span><img class="track-thumbnail" src="assets/everscape-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>everscape</strong><small>オリジナル · 公式MV</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="carnation" data-sound="carnation" data-kind="original" aria-label="カーネーションの咲く日に の配信リンク" aria-pressed="false"><span class="track-no">05</span><img class="track-thumbnail" src="assets/carnation-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>カーネーションの咲く日に</strong><small>オリジナル · 公式Topic音源</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="kishi" data-sound="kishi" data-kind="original" aria-label="起死開戦 の配信リンク" aria-pressed="false"><span class="track-no">06</span><img class="track-thumbnail" src="assets/kishi-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>起死開戦</strong><small>オリジナル · 公式MV</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="dramaturgy" data-sound="dramaturgy" data-kind="cover" aria-label="ドラマツルギー の配信リンク" aria-pressed="false"><span class="track-no">07</span><img class="track-thumbnail" loading="lazy" src="winter-7.webp" width="1000" height="1000" alt=""><span class="track-info"><strong>ドラマツルギー</strong><small>Eve　·　Arr. T4K</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="lower" data-sound="lower" data-kind="cover" aria-label="ロウワー の配信リンク" aria-pressed="false"><span class="track-no">08</span><img class="track-thumbnail" src="assets/lower-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>ロウワー</strong><small>カバー / 期間限定 · 公式カバー映像・期間限定</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="pretender" data-sound="pretender" data-kind="cover" aria-label="Pretender の配信リンク" aria-pressed="false"><span class="track-no">09</span><img class="track-thumbnail" src="assets/pretender-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>Pretender</strong><small>カバー · 公式カバー映像</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="aonosumika" data-sound="aonosumika" data-kind="cover" aria-label="青のすみか の配信リンク" aria-pressed="false"><span class="track-no">10</span><img class="track-thumbnail" src="assets/aonosumika-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>青のすみか</strong><small>カバー · 公式Topic音源</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="unravel" data-sound="unravel" data-kind="cover" aria-label="unravel の配信リンク" aria-pressed="false"><span class="track-no">11</span><img class="track-thumbnail" src="assets/unravel-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>unravel</strong><small>カバー · 公式Topic音源</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button>
+<button class="track" type="button" data-track="stellar" data-sound="stellar" data-kind="cover" aria-label="Stellar Stellar の配信リンク" aria-pressed="false"><span class="track-no">12</span><img class="track-thumbnail" src="assets/stellar-official.jpg" width="1280" height="720" alt="" loading="lazy"><span class="track-info"><strong>Stellar Stellar</strong><small>カバー · 公式カバー映像</small></span><span class="track-play"><svg aria-hidden="true"><use href="#listen"/></svg></span></button></div><p class="audio-collection-note">全12曲 · 曲を選ぶと配信サービスのリンクが表示されます。</p></div>
+      </div>
+    <div id="editions"><img src="winter-8.webp" width="800" height="800" loading="lazy" alt="白夜奏曲">
+<div><small>2027.02.17　/　2nd SINGLE</small><h3><a href="https://bang-dream.com/discographies/4309/">白夜奏曲 ↗</a></h3>
+<p>初回生産分にはどちらも LIVE 002 最速先行抽選申込券を封入。</p>
+<p><a href="https://bushiroad-music.com/topics/24287/" target="_blank" rel="noopener noreferrer">Type-A ＋ B　/　特製缶バッジ ↗</a></p>
+<p><a href="https://bushiroad-music.com/topics/24284/" target="_blank" rel="noopener noreferrer">合同お渡し会　1.30 – 3.14 ↗</a>　<a href="#goods">店舗別特典</a></p>
+<div class="sides"><button data-track="odddice" type="button">A　/　Odd Dice <svg aria-hidden="true"><use href="#listen"/></svg></button><button data-track="reflection" type="button">B　/　反照は背理 <svg aria-hidden="true"><use href="#listen"/></svg></button></div></div>
+<div><small>STREAMING</small><a href="https://bmu.lnk.to/millsage_Dramaturgywe">ドラマツルギー ↗</a>　<a href="https://www.youtube.com/watch?v=k6DqehuKFu0" target="_blank" rel="noopener noreferrer">MV ↗</a><p>2026.12.04　/　Eve　·　Arr. T4K</p>
+<a href="https://bmu.lnk.to/millsage_Reflectionwe">反照は背理 ↗</a><p>2026.11.29　/　藤井健太郎</p></div></div></section>
+
+    <div class="breathing-space palette-anchor last-bloom" data-palette="157,146,179" aria-hidden="true"><svg class="scroll-bloom"><use href="#lily"/></svg><span>夜の中にも、咲く花がある。</span></div>
+    <section class="live live-records wrap sound-scene palette-anchor" id="live" data-cue="live" data-sound="kishi" data-palette="43,37,59" data-chapter="Live記録" aria-labelledby="live-title">
+      <div class="section-heading"><div><p class="eyebrow">06 / 音が出会った、音が出会う場所</p><h2 id="live-title">Live記録</h2></div><p>はじまりのステージから、次の夜まで。</p></div>
+      <div class="live-toolbar"><div class="live-filters" role="group" aria-label="公演の時期を選ぶ"><button type="button" data-live-filter="upcoming" aria-pressed="true">本日以降 <small>04</small></button><button type="button" data-live-filter="past" aria-pressed="false">これまで <small>04</small></button></div><p>左右に切り替えて、公演の記録をたどる。</p></div>
+      <div class="live-carousel" id="live-carousel" role="region" aria-roledescription="カルーセル" aria-label="millsageの公演記録" tabindex="0">
+        <article class="live-record-card" id="live-card" aria-live="polite" aria-atomic="true">
+          <figure class="live-record-visual"><img id="live-image" src="assets/live.jpg" width="800" height="418" alt="millsage LIVE 001『極夜』公式告知ビジュアル" loading="lazy"><figcaption id="live-image-caption">millsage LIVE 001 / OFFICIAL VISUAL</figcaption><svg aria-hidden="true"><use href="#lily"/></svg></figure>
+          <div class="live-record-copy"><div class="live-card-tags"><span id="live-event-status">これまでの公演</span><span id="live-event-role">単独公演</span></div><p class="live-date" id="live-event-date">2026.12.25</p><h3 id="live-card-title" lang="ja">millsage LIVE 001「極夜」</h3><p class="live-record-venue"><strong id="live-event-venue">Spotify O-WEST</strong><span id="live-event-city">東京</span></p><p id="live-event-note" class="live-record-note"></p><p id="live-event-performers" class="live-record-performers"></p><p id="live-setlist" class="live-record-setlist"></p><p class="live-times" id="live-event-times"></p><div class="live-actions"><a class="line-link" id="live-official" href="https://bang-dream.com/events/millsage_1st/" target="_blank" rel="noopener noreferrer">公演の公式情報 <span aria-hidden="true">↗</span></a><a class="line-link" id="live-report" href="https://bushiroad.com/media/43f2cb0695bb3e78#page=2" target="_blank" rel="noopener noreferrer" hidden>公式公演レポート <span aria-hidden="true">↗</span></a><button class="line-link" type="button" id="calendar-button">カレンダーに追加 <span aria-hidden="true">＋</span></button></div></div>
+        </article>
+        <div class="live-carousel-controls"><button type="button" class="live-arrow" id="live-prev" aria-label="前の公演"><svg aria-hidden="true"><use href="#previous"/></svg></button><span id="live-position">01 / 04</span><div id="live-dots" class="live-dots" role="group" aria-label="公演を選ぶ"></div><button type="button" class="live-arrow" id="live-next" aria-label="次の公演"><svg aria-hidden="true"><use href="#next"/></svg></button></div>
+      </div>
+      <div class="live-countdown" id="live-countdown"><p>この公演の開演まで<span>日本時間</span></p><div id="countdown" role="timer" aria-label="公演までの時間"><span><strong id="countdown-days">—</strong><small>日</small></span><i>:</i><span><strong id="countdown-hours">—</strong><small>時間</small></span><i>:</i><span><strong id="countdown-minutes">—</strong><small>分</small></span></div></div>
+      <div class="chapter-pairing" data-pairing="live"><span>この章の音</span><button type="button" class="pairing-song" data-track="kishi"><strong>起死開戦</strong><svg aria-hidden="true"><use href="#listen"/></svg></button></div><button type="button" class="chapter-auto" data-auto-chapter="live" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span>自動で読む</span></button>
+
+    </section>
+    <footer class="site-footer wrap"><div class="footer-top"><p>祝福の、その先に。<br><em>あなたは、何を聴く。</em></p><a href="#home" class="round-button back-top" aria-label="ページの先頭へ">↑</a></div><div class="footer-links"><a href="https://x.com/millsage_ofc" target="_blank" rel="noopener noreferrer">公式 X ↗</a><a href="https://www.youtube.com/@millsage_ofc" target="_blank" rel="noopener noreferrer">公式 YouTube ↗</a><a href="https://bdon.biligames.com/character/millsage/" target="_blank" rel="noopener noreferrer">公式プロフィール ↗</a></div><img class="footer-logo official-logo" src="assets/millsage-logo.svg" alt="millsage" width="540" height="150"><div class="footer-bottom"><span>非公式ファンサイト<br>©BDP ©FTK ©BUSHI</span><details class="credits"><summary>物語・映像・素材の出典 <span>＋</span></summary><div><p>本サイトは非公式のファン表現です。見出しや問いかけは創作文。あらすじは公開資料を参照した要約で、公式台詞や歌詞の転載ではありません。画像・映像・楽曲の権利は各権利者に帰属します。</p><a href="https://www.famitsu.com/article/202609/89014?page=1" target="_blank" rel="noopener noreferrer">開発陣が語る「明るい闇」↗</a><a href="https://x.com/bang_dream_on/status/2103108822449688660" target="_blank" rel="noopener noreferrer">沢海奏多・公式紹介 ↗</a><a href="https://bdon.biligames.com/character/millsage/" target="_blank" rel="noopener noreferrer">公式立ち絵・ロゴ ↗</a><a href="https://bdon.moe/ja/story/10060" target="_blank" rel="noopener noreferrer">第1話・資料アーカイブ（非公式）↗</a><a href="https://bdon.moe/ja/story/10073" target="_blank" rel="noopener noreferrer">第14話・資料アーカイブ（非公式）↗</a><a href="https://bdon.moe/ja/story/10079" target="_blank" rel="noopener noreferrer">第20話・資料アーカイブ（非公式）↗</a><a href="https://www.youtube.com/@millsage_ofc" target="_blank" rel="noopener noreferrer">公式MV・カバー映像 ↗</a><a href="https://www.youtube.com/watch?v=yLM6PcfD-_Y" target="_blank" rel="noopener noreferrer">everscape / 2026.08.31 ↗</a><a href="https://www.youtube.com/watch?v=nPv1dBYawZQ" target="_blank" rel="noopener noreferrer">everscape / 2026.10.02 ↗</a><a href="https://x.com/yuushin46625961/status/2105996044916212210" target="_blank" rel="noopener noreferrer">MV静止画の参照元（非公式投稿）↗</a></div></details></div></footer>
+  </main>
+
+  <aside class="player-dock native-player" id="player-dock" aria-label="配信で聴く" hidden>
+    <div class="dock-heading">
+      <span class="dock-track"><img id="mini-sleeve" alt="" src="assets/kishi-official.jpg" width="40" height="40"><span class="dock-title-group"><small id="dock-status">millsage</small><strong id="dock-title" aria-live="polite">起死開戦</strong></span></span>
+      <div class="dock-actions">
+        <button id="dock-expand" type="button" aria-expanded="false" aria-controls="player-details" aria-label="リンクをひらく"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 14 6-6 6 6" stroke="currentColor" stroke-width="1.3"/></svg></button>
+        <button id="dock-close" type="button" aria-label="閉じる">×</button>
+      </div>
+    </div>
+    <div class="player-details" id="player-details" aria-hidden="true" inert><div class="player-details-inner">
+      <p class="player-cue" id="player-cue"></p>
+      <div class="listen-services" id="listen-services"></div>
+      <p id="player-status" class="player-status">リンクは新しいタブで開きます。配信状況は地域により異なります。</p>
+      <div class="player-chapters" id="player-chapters" role="group" aria-label="音楽と物語のしおり" hidden></div>
+      <div class="dock-controls">
+        <button type="button" id="player-prev" aria-label="前の曲"><svg aria-hidden="true"><use href="#previous"/></svg></button>
+        <span class="track-index" id="track-index"></span>
+        <button type="button" id="player-next" aria-label="次の曲"><svg aria-hidden="true"><use href="#next"/></svg></button>
+        <span class="player-seek-hint" id="player-seek-hint"></span>
+      </div>
+      <div class="player-reading-controls"><button type="button" id="player-follow" aria-pressed="true">章の選曲に合わせる <span>ON</span></button><button type="button" id="player-auto-read" aria-pressed="false">自動で読む <span>OFF</span></button></div>
+    </div></div>
+  </aside>
+  <div class="page-transition" id="page-transition" aria-hidden="true"><div class="curtain-wash"></div><div class="petal-field"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="curtain-center"><div class="transition-score" aria-hidden="true"><svg class="motif-rainbow transition-rainbow" aria-hidden="true"><use href="#motif-rainbow"/></svg><svg class="score-part" viewBox="0 0 120 120"><use id="transition-instrument" href="#part-keys"/></svg><svg class="score-morph" viewBox="0 0 320 320"><path style="--angle:0deg;--offset:-30.0px;--delay:0.0s" d="M40 160 C110 160 210 160 280 160 C280 160 280 160 280 160"/><path style="--angle:60deg;--offset:-18.0px;--delay:0.035s" d="M40 160 C110 160 210 160 280 160 C280 160 280 160 280 160"/><path style="--angle:120deg;--offset:-6.0px;--delay:0.07s" d="M40 160 C110 160 210 160 280 160 C280 160 280 160 280 160"/><path style="--angle:180deg;--offset:6.0px;--delay:0.10500000000000001s" d="M40 160 C110 160 210 160 280 160 C280 160 280 160 280 160"/><path style="--angle:240deg;--offset:18.0px;--delay:0.14s" d="M40 160 C110 160 210 160 280 160 C280 160 280 160 280 160"/><path style="--angle:300deg;--offset:30.0px;--delay:0.17500000000000002s" d="M40 160 C110 160 210 160 280 160 C280 160 280 160 280 160"/></svg><div class="skip-stone"></div><div class="score-ripples"><i></i><i></i><i></i><i></i><i></i></div></div><svg><use href="#lily"/></svg><img src="assets/millsage-logo.svg" class="official-logo" width="540" height="150" alt=""><span id="transition-caption">物語</span></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div><noscript><p class="noscript">JavaScriptを有効にすると、メンバーの切り替え、章に連動する音楽、花のトランジションを楽しめます。</p></noscript>
+
+
+<script type="application/json" id="set-data">{"slug":"millsage","zones":{"1":[[-3.235,1.874,-2.678,0.216,1.436,2.131],[-3.231,1.637,-0.016,0.202,0.37,1.532]],"2":[[-2.947,0.719,-0.093,0.604,1.417,1.734],[-2.589,0.818,-0.093,0.331,0.406,1.634],[-2.215,0.282,-0.093,0.458,0.527,0.778],[-2.997,1.454,-0.583,0.38,0.357,0.674],[-3.194,2.216,-0.013,0.193,0.556,0.571]],"3":[[-0.691,0.019,-0.486,4.478,0.052,4.136]],"4":[[-0.613,2.724,-4.47,5.413,0.218,4.137],[-1.84,3.206,-3.287,1.432,0.76,1.271],[-0.412,3.218,-3.562,1.467,0.783,1.364],[1.147,3.321,-3.599,1.39,0.961,1.306],[-0.608,3.342,-6.141,3.081,1.406,0.788],[-0.68,3.082,-4.76,1.448,0.542,0.901],[-2.581,3.59,-5.256,0.658,1.467,0.642],[-0.604,4.048,-2.452,5.436,0.087,0.076]],"5":[[-2.959,0.576,1.803,0.518,1.144,0.936],[-2.728,0.596,2.371,0.391,1.196,0.362],[-2.281,0.068,1.988,0.519,0.143,0.37],[1.14,0.58,-3.358,0.973,1.153,0.565],[1.687,0.368,-1.962,0.39,0.742,0.804],[1.521,0.706,-1.502,0.457,1.365,0.359],[1.123,0.088,-2.742,0.451,0.199,0.405]],"6":[[-1.482,0.507,-2.399,1.949,1.007,1.178],[-1.473,1.123,-2.571,2.441,0.437,1.292],[-0.567,0.203,-2.154,0.663,0.463,0.592],[-1.647,0.52,-3.168,1.012,0.916,0.677]]},"views":[{"name":"车库全景","eye":[1.584,1.446,7.01],"point":[-0.551,1.335,0],"anchor":[-0.551,1.335,0],"title":["车库","ガレージ","車庫"]},{"name":"海报墙","eye":[-1.615,1.801,-2.239],"point":[-3.204,1.865,-2.657],"anchor":[-3.18,1.928,-2.734],"title":["海报墙","ポスターの壁","海報牆"]},{"name":"琴边的挂件","eye":[-1.429,1.262,0.233],"point":[-2.689,1.014,-0.39],"anchor":[-2.568,1.13,-0.611],"title":["琴边的挂件","ピアノの飾り","琴邊的掛件"]},{"name":"排练地毯","eye":[-0.644,1.283,5.508],"point":[-0.659,1.153,1.003],"anchor":[-0.626,0.109,0.875],"title":["排练地毯","練習スペース","排練地毯"]},{"name":"夹层休息角","eye":[0.957,4.858,-2.276],"point":[-0.789,3.452,-4.688],"anchor":[-0.402,3.436,-3.364],"title":["夹层休息角","ロフト","夾層休息角"]},{"name":"音箱与效果器","eye":[-1.441,1.034,2.924],"point":[-2.892,0.601,1.794],"anchor":[-2.802,0.832,1.805],"title":["黑音箱","アンプ","黑音箱"]},{"name":"双底鼓","eye":[-0.359,1.421,0.258],"point":[-1.527,0.689,-2.424],"anchor":[-1.101,0.576,-2.172],"title":["蓝色双底鼓","青いツーバス","藍色雙低音鼓"]}],"actors":[-0.65,0.025,1.03,2.19,0.85],"portraits":[{"name":"汐見 蛍","src":"assets/hotaru-official.png","clr":"#99ff99","rect":[319,159,1460,1806],"size":[1800,2160],"head":903,"foot":858,"pose":[-0.65,0.0252,1.19,2.0805,0.007],"slot":2,"face":[0.487,0.11],"sole":[[0.42553,0.17,0.9961]]},{"name":"伊沢 なつめ","src":"assets/natsume-official.png","clr":"#ff4444","rect":[550,159,1436,1889],"size":[1800,2160],"head":883,"foot":848,"pose":[-1.558,0.0248,0.705,2.2842,0.078],"slot":1,"face":[0.4,0.118],"sole":[[0.1929,0.1597,0.9805],[0.52633,0.0741,0.9961]]},{"name":"琴平 凪","src":"assets/nagi-official.png","clr":"#5555ff","rect":[540,134,1276,1863],"size":[1800,2160],"head":999,"foot":855,"pose":[0.218,0.027,0.818,2.2447,-0.067],"slot":3,"face":[0.48,0.112],"sole":[[0.41527,0.17,0.9961]]},{"name":"浜崎 まほろ","src":"assets/mahoro-official.png","clr":"#77ffff","rect":[554,55,1294,1835],"size":[1800,2160],"head":1017,"foot":890,"pose":[1.111,0.0271,1.233,2.2119,-0.137],"slot":4,"face":[0.49,0.166],"sole":[[0.46305,0.1141,0.9961]]},{"name":"和泉 朋花","src":"assets/houka-official.png","clr":"#ee99ee","rect":[657,149,1150,1904],"size":[1800,2160],"head":914,"foot":943,"pose":[-2.334,0.0244,1.118,2.2447,0.14],"slot":0,"face":[0.48,0.105],"sole":[[0.33956,0.0684,0.9961],[0.82326,0.0684,0.9922]]}],"pin0":[[0.367339883589744,0.4194987733718105],[0.32985434594536267,0.529442554989574],[0.4586864514223624,0.7534917517198683],[0.5885681110182135,0.2255648730628545],[0.1467533821462903,0.6108075827442045],[0.5092008621738489,0.6012290135208797]],"pin3":[[0.5015900131614601,0.8480328337129956,0.6430405230485923],[0.34673697110455237,0.8091776976600127,0.6352691946872246],[0.6535556347533853,0.8173142154811159,0.6399614991631164],[0.8396140201748137,0.8518350218956354,0.6920921745539275],[0.18758407452919373,0.8415023205148098,0.6823083044247876]],"homefeet":[[0.4415546254722875,0.7843128083355786,0.44670424031925804],[0.3614338583650383,0.7525483920827944,0.43928853641255255],[0.5647779774595901,0.778990226476058,0.4743142501080759],[0.6788292595634541,0.8135549634762901,0.5214798972318119],[0.2531684300445086,0.7594071623222259,0.44240223942725476]]}</script>
+<script src="journal.js?v=995770ef40"></script>
+<script src="route.js?v=ff934e60a9" defer></script>
+</body>
+</html>

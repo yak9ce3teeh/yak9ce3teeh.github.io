@@ -50,8 +50,7 @@ const themeLabels={
  3:['从屏幕那边来','画面の向こうから','從螢幕那邊來']
 };
 const names={'mygo':'MyGO!!!!!','ave-mujica':'Ave Mujica','ikka':'一家Dumb Rock!','yumemita':'夢限大みゅーたいぷ','millsage':'millsage'};
-const homepage='https://millsage-website.onrender.com/';
-const related=Object.entries(names).filter(([s])=>s!==d.slug).map(([s,n])=>'<a href="'+(s==='millsage'?homepage:location.pathname.endsWith('/'+d.slug)?s:s+'.html')+'">'+n+' ↗</a>').join('');
+const related=Object.entries(names).filter(([s])=>s!==d.slug).map(([s,n])=>'<a href="'+(location.pathname.endsWith('/'+d.slug)?s:s+'.html')+'">'+n+' ↗</a>').join('');
 const official='https://bang-dream-on.bushimo.jp/character/'+d.ident+'/';
 const title=(id,subtitle)=>'<div class="section-title"><div><small>'+pad(menu.findIndex(k=>k[0]===id)+1)+' / '+T(subtitle)+'</small><h2>'+menu.find(k=>k[0]===id)[1]+'</h2></div><div class="rule"></div>'+badge+'</div>';
 const arrows=(k,n=1,total=3)=>'<div class="arrows" id="'+k+'"><button class="prev" aria-label="Previous">'+arrow+'</button><span class="count">'+pad(n)+' / '+pad(total)+'</span><button class="next" aria-label="Next">'+arrow+'</button></div>';

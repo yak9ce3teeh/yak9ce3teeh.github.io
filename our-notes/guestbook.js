@@ -569,7 +569,7 @@ function guestDesign(slug) {
  async function notifyOwner(formID,created){
    if(typeof formID!=='string'||!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(formID)||!Number.isSafeInteger(created))return;
    const band=bands[slug][0];
-   const url=(slug==='millsage'?'https://millsage-website.onrender.com/':'https://ournotes-fans.onrender.com/'+slug)+'?guestbook=1';
+   const url='https://ournotes-fans.onrender.com/'+slug+'?guestbook=1';
    const when=new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'medium',timeZone:'Asia/Taipei',hourCycle:'h23'}).format(created);
    const body=new FormData();
    body.set('access_key',formID);

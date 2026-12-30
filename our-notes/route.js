@@ -681,4 +681,4 @@ window.addEventListener('notes:quality',e=>{
 })();
 
 // Keep visitor notes independent of the 3D engine and the archive view.
-import('./guestbook.js?v=1').catch(err=>console.warn('Guestbook',err));
+import('./guestbook.js?v=a7cf69f834').catch(err=>console.warn('Guestbook',err));

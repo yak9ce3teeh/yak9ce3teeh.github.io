@@ -1,0 +1,158 @@
+{
+  "officialVersions": [
+    {
+      "videoId": "yLM6PcfD-_Y",
+      "url": "https://www.youtube.com/watch?v=yLM6PcfD-_Y",
+      "publishedJst": "2026-08-31",
+      "channel": "millsage",
+      "channelId": "UCvhViFXvb5Y83YGEpRX1cvg",
+      "makerPortfolio": "https://fori.io/works/2603288"
+    },
+    {
+      "videoId": "nPv1dBYawZQ",
+      "url": "https://www.youtube.com/watch?v=nPv1dBYawZQ",
+      "publishedJst": "2026-10-02",
+      "channel": "millsage",
+      "channelId": "UCvhViFXvb5Y83YGEpRX1cvg",
+      "makerPortfolio": "https://fori.io/works/2668396",
+      "officialReleasePost": "https://x.com/millsage_ofc/status/2105976096587972755"
+    }
+  ],
+  "screenshotReproductions": [
+    {
+      "file": "old-bed.png",
+      "url": "https://images.plurk.com/3Zot7v55NE6xEC9vt3MpQn.png",
+      "contextUrl": "https://www.pttweb.cc/bbs/C_Chat/M.1788178945.A.FE5",
+      "content": "Old MV opening: empty bed with lily and diagonal window light; clean/no lyrics; 60px dark letterbox at top/bottom."
+    },
+    {
+      "file": "old-piano.png",
+      "url": "https://images.plurk.com/2WtkTML6ElieeAUT3wWd3d.png",
+      "contextUrl": "https://www.pttweb.cc/bbs/C_Chat/M.1788178945.A.FE5",
+      "content": "Old MV: Hotaru from behind at grand piano; window light and blackboard. Vertical lyric text near stool."
+    },
+    {
+      "file": "comparison-original-1.jpg",
+      "url": "https://pbs.twimg.com/media/HToAOhDaoAAveV1?format=jpg&name=orig",
+      "contextUrl": "https://x.com/yuushin46625961/status/2105996044916212210",
+      "content": "Two-MV screenshot comparison. Left old/right new. Row 2 old empty bed vs Kanata lying in same bed scene. These are real screenshot reproductions; not direct official-hosted stills.",
+      "candidateViewBoxes": {
+        "oldBedFullCell": [
+          0,
+          385,
+          650,
+          385
+        ],
+        "newBedFullCell": [
+          650,
+          385,
+          646,
+          385
+        ],
+        "newBedVisiblePicture": [
+          650,
+          438,
+          646,
+          288
+        ]
+      },
+      "timeNote": "Opening image; exact second was not verified by playback."
+    },
+    {
+      "file": "comparison-original-3.jpg",
+      "url": "https://pbs.twimg.com/media/HToAOhDakAAUIrY?format=jpg&name=orig",
+      "contextUrl": "https://x.com/yuushin46625961/status/2105996044916212210",
+      "content": "Row 3 old piano back view vs new group watching Kanata at window/piano; row 4 new Kanata side portrait with piano/sunset.",
+      "candidateViewBoxes": {
+        "oldPianoFullCell": [
+          0,
+          770,
+          650,
+          384
+        ],
+        "newPianoFullCell": [
+          650,
+          770,
+          646,
+          430
+        ],
+        "newPianoVisiblePicture": [
+          659,
+          822,
+          637,
+          288
+        ],
+        "newKanataSidePortrait": [
+          650,
+          1200,
+          646,
+          290
+        ]
+      },
+      "timeNote": "Exact seconds unverified; public comments mention close-up near 2:15 but do not treat as verified cue."
+    }
+  ],
+  "files": [
+    {
+      "file": "old-bed.png",
+      "width": 1920,
+      "height": 1200,
+      "bytes": 378266,
+      "sha256": "dcc85f57c21996ec02f1acc775bacc8421e9df401708e8adcc4c30300577887e"
+    },
+    {
+      "file": "old-piano.png",
+      "width": 1920,
+      "height": 1200,
+      "bytes": 665429,
+      "sha256": "bcf643453303d292e4f7ec007aa612e303199acc4b3a4c3c6775565bc0afd70c"
+    },
+    {
+      "file": "comparison-original-1.jpg",
+      "width": 1296,
+      "height": 1529,
+      "bytes": 234556,
+      "sha256": "953a42d6705ae956448ffbcd0e3bbcf7f27819376336877e069a0d9426de5976"
+    },
+    {
+      "file": "comparison-original-2.jpg",
+      "width": 1296,
+      "height": 1536,
+      "bytes": 285007,
+      "sha256": "1b4135c4e6ded28773242c5e86e1096fd6608e53e082193981b7720e71664c29"
+    },
+    {
+      "file": "comparison-original-3.jpg",
+      "width": 1296,
+      "height": 1528,
+      "bytes": 224148,
+      "sha256": "e1e31afb1c6e15d4c233bacb70783cea107a0525b4c797b5f05e5f897b4efec3"
+    },
+    {
+      "file": "comparison-original-4.jpg",
+      "width": 1296,
+      "height": 1529,
+      "bytes": 252598,
+      "sha256": "527fdcbc345d8e4f1fa9f6278b32866aaf9ea12554f979e9fb7f9264b4e1b203"
+    },
+    {
+      "file": "old-portfolio-thumb.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 13813,
+      "sha256": "bf226d5a59756d2e9d3b9ee5aeecd0d420c45f79a09fd81f92175267378a1987"
+    },
+    {
+      "file": "new-portfolio-thumb.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 13871,
+      "sha256": "660747251f31a3186ebf53909632091f89dfc4eb9e9d461da0a258b8c4f1b90a"
+    }
+  ],
+  "limitations": [
+    "These historical screenshots were obtained from public discussion reproductions; official MV and retrieval context URLs are preserved separately.",
+    "Poster viewBox coordinates select relevant original imagery. No AI generation, repainting or upscaling was used.",
+    "Bilibili moving excerpts have been removed. Official YouTube playback files remain unavailable through the current network; see mv-motion-sources.json for the aligned still presentation and incomplete moving-source replacement."
+  ]
+}
